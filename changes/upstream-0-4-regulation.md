@@ -46,6 +46,24 @@
 - Touch of the Sanguinarch, Gift of the Sanguinarch, Touch of Benevolence and Gift of Magnanimity take 90% less physical and arts damage. The unit blocking them gets +1 block per one it blocks, up to 6. Before: they had neither [src: enemies.json talents dmg_res / buff_to_blocker].
 - Enemies that appear when another one is defeated (the Sanguinarch spawns from Sarkaz Heirbearers, split children, the Parasite's gift) cost LP when they leak. They still don't count toward the wave's enemy total. Before: they leaked for free.
 
+### 规程 playtest fixes, part 4 (2026-11-26)
+
+- Arcane at 3 operators strips stealth from every enemy inside an Arcane operator's attack range, for as long as it stays there. Before: only a stealth that started inside a range was removed, so enemies that walked in already stealthed stayed hidden.
+- Bestial Hou stays in the middle of the field instead of walking the route. Its Time Shift buffs are gone with the movement they depended on [src: David's playtest].
+- Bestial Ju's extra blast when it gets blocked fires once per block. Before: it repeated every 2 s for as long as it stayed blocked, a 2× ATK area on top of its trample, which wiped most lineups [src: enemies.json enemy_2124_dyjsfg CombatAoe cooldown, combat_atk_scale].
+- Light / Heavy Rapid Crossbowmen fire their Straight Strike: 3 bolts at the first unit in their row or column, at any distance. Before: they had no ability, and with no range they never attacked [src: BWIKI 速射劲弩手].
+- Mateo's Guard's two bombs reach the first unit in line at any distance and blast a 1.1 radius around it. Before: the blast radius was read as its reach, so it fired only at units within 1.1 tiles [src: BWIKI 马特奥的近卫].
+- The Impetuous Grenadier throws one bomb down each of the four directions the first time it is hit while unblocked (200% ATK, 1.1 radius), then speeds up and loses 2 weight. Before: it had no ability.
+- Sarkaz Heirbearer Bombardiers / Annihilators fire delayed shells. Each attack lands where its target stands and explodes 4 s later, dealing the attack's physical damage within 1.1 tiles. Before: an ordinary ranged hit [src: BWIKI 萨卡兹子裔毁击者].
+- Divicellular Hoarders split once below half HP: one copy at the same HP ratio, which does not split again [src: BWIKI 异光体集养者].
+- Jessica the Liberated casts her S3 once an enemy is within its range, as she already did in the other seasons. Season 3's data triggers it only when she takes damage, and her taunting Mobile Shield takes most hits, so she cast it seemingly at random (a deliberate change from the official trigger).
+
+### 规程 playtest fixes, part 5 (2026-11-27)
+
+- Raging Direswines and Bounty Hunter 'Knight's speed up as they walk. The Direswine gains +33.3% every 0.333 s, up to 35 times, after a 3 s wind-up; the Knight gains +50% every 0.5 s, up to 25 times. A stun or a bind clears it. Their first hit on a blocker adds damage scaled by their speed, physical for the Direswine and arts for the Knight. The Direswine also damages each unit it runs over, and only a unit with 2 block can stop it. Before: neither had any ability [src: BWIKI 狂暴凶豕兽, 赏金猎人“大骑士”].
+- Brave Palladulis charges the nearest unit in its row or column every 10 s (first at 5 s) while unblocked. It can't be blocked during the charge and deals 200% ATK on contact. Before: no ability [src: Arknights Terra Wiki, Palladulis].
+- The 'Catapult' and 'Mortar' throw their snowball: the first attack reaches 2.5 tiles and hits the target and the four tiles around it for 150% ATK. After that they only fight what blocks them. Before: their range was 0, so the throw never happened [src: BWIKI “投石机”].
+
 ### Official effects come with the release art
 
 - `npm run assets:release-local` now also installs `data/local-fx.json`, the file list of the official battle effects, when the release zip has one (v0.4.0 does). Before: the effects' files arrived but were never served, so the board drew the game's own effects and the "Official Effects" setting stayed hidden.
