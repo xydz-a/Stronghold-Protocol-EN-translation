@@ -173,13 +173,15 @@ import { stepClipBounds, clipBoundsBudget, clipBoundsSpentMs } from './spine.js'
 import { loadClipBoundsTable } from './clipBoundsTable.js';
 import { loadThree, loadBoardPack, loadScenePack, webgl2Available, boardArtListed } from './board3d/load.js';
 import { BoardScene } from './board3d/scene.js';
-import { layoutPen, penSignature } from './pen.js';
+import { layoutPen, penSignature, parsePenRect } from './pen.js';
+import { arenaField, arenaViewOf } from './arenaView.js';
 import { IDENTITY, bossPrepField, tilesToDisp, leaderStand } from './prepfield.js';
 import { pickOnTile, pickBattle, hitTiles } from './pick.js';
 import { promotionsOf } from './promote.js';
 import { ensurePixi } from './app/pixi.js';
 import { advanceEffectClock } from './app/playback.js';
 import { createWindUpLookahead } from './app/windup.js';
+import { markAreaAttacks } from './facing.js';
 import { pieceDirOf, pickUnitOf } from './app/pick.js';
 import { CAMERA_MS, BOARD3D_STABLE_MS, BOARD3D_RETRY_MS, PEN_CAMERA_MS, RANGE_GROUPS, LEADER_HIT_STYLE, DRAG_HOLD_TILES, CHAIN_KINDS, DROP_PENDING_MS, DEPLOY_REPLAY_MS } from './app/tune.js';
 import { boardPreference, switchableBox, bandFor, fieldRows, boardArea, viewKind, restView, flightView } from './app/view.js';
@@ -337,7 +339,8 @@ export async function createFieldView(host, options = {}) {
   };
 
   let mode = 'idle';          // 'idle' | 'prep' | 'battle'
-  let stageRec = null;
+  let stageData = null;       // the stage set (data/stages.json)
+  let stageRec = null;        // the stage drawn: stageData, or the piece of a 规程 arena the view shows (render/arenaView.js)
   let cam = presetCamera('prep', { width: s0.width, height: s0.height, padding: defaultPadding('prep', s0) }, { hud: hudBands('prep', s0) });
   let camFrom = null, camTo = null, camT0 = 0, camKind = 'prep', camOpts = {}, camMs = CAMERA_MS;
   let pendingView = null;     // tile band/focus to apply when the camera transition ends
@@ -357,6 +360,9 @@ export async function createFieldView(host, options = {}) {
   // dead units for DIE_ANIM_TIME), which must not bring the view back; a spawn / deploy / live sample clears it
   const gone = new Set();
   const woundUp = new WeakSet(); // atk event tuples whose attack wind-up already started
+  // atk event tuples of area attacks (more than one distinct target of one source in a batch, render/facing.js
+  // markAreaAttacks): an operator's model does not turn for them (DESIGN §37.329)
+  const areaAtk = new WeakSet();
   const interp = new SnapshotBuffer({ delay: 0.1, rate: 2 });
   // (fork) the dev sandbox's pause (setFrozen): the battle shows the newest frame and holds still — units, effects and
   // particles get only the game time a frame step added, so a step of one tick shows exactly that tick
@@ -476,6 +482,7 @@ export async function createFieldView(host, options = {}) {
   layers.vfxOver.addChild(ofx.over);
   const wiring = new FxWiring(ofx, {
     speed: projSpeed,
+    stage: () => stageRec,
     // the index unit of a battle unit: the drawn operator (a stand-in's, a 自选 pick's), the chess' operator, the enemy / token
     unitKey: (info) => {
       if (!info) return null;
@@ -583,7 +590,7 @@ export async function createFieldView(host, options = {}) {
       b.setArea(boardArea(viewKind(camKind, camOpts)));
       if (stageRec) { b.setStage(stageRec); useOfficialScene(stageRec); }
       b.setFocus(camRect());
-      b.setBattleRect(mode === 'battle' && battleMeta ? battleMeta.rect : null);
+      b.setBattleRect(mode === 'battle' && battleMeta && !battleMeta.prep ? battleMeta.rect : null);
       tiles.project(cam, true);
       recover.since = performance.now();
       for (const [g, r] of hlReq) drawHighlight(r.tiles, r.style, g);
@@ -699,7 +706,7 @@ export async function createFieldView(host, options = {}) {
 
   function camRect() {
     const k = viewKind(camKind, camOpts);
-    if (k === 'pen') return { r0: 14, r1: 18, c0: 7, c1: 13 };
+    if (k === 'pen') return (stageRec?.scenePiece && parsePenRect(stageRec.config?.enemy_place_rect)) || { r0: 14, r1: 18, c0: 7, c1: 13 };
     // prep lights the bench (hand row 7 / temp row 8) with the field, like the official prep view
     if (camOpts.rect) { const r = normRect(camOpts.rect); return k === 'prep' ? { ...r, r0: Math.min(r.r0, GEO.HAND_ROW) } : r; }
     // the boss round's prep lights the whole boss field: the pair partner's half is shown with its pieces (item 51)
@@ -717,6 +724,8 @@ export async function createFieldView(host, options = {}) {
     // — `shop: false` (the folded shop, public issue #5) = the official shop-collapsed camera, clear of the folded
     // shop's HUD band (re-evaluated on resize: camOpts keep the flag)
     const vk = viewKind(kind, o); // (a 'prep' camera on the boss rows = the Final Assault prep)
+    // a 规程 view's pen is beside its road (render/arenaView.js), not where the official enemy camera looks: fit it
+    if (k === 'pen' && stageRec?.scenePiece) return presetCamera(k, { width: sz.width, height: sz.height, padding: o.padding || defaultPadding(k, sz) }, { rect: camRect(), fit: true });
     return presetCamera(k, { width: sz.width, height: sz.height, padding: o.padding || defaultPadding(k, sz) }, {
       rect, side: o.side, half: !!o.half, shop: o.shop, fit: !!o.fit, config: stageRec?.config || null,
       hud: hudBands(vk, sz, { shop: o.shop ?? true }),
@@ -743,6 +752,7 @@ export async function createFieldView(host, options = {}) {
     camOpts = { ...o };
     // the field actually shown (a 'prep' camera on the boss rows is the Final Assault prep: boss field built / drawn)
     const vk = viewKind(camKind, camOpts);
+    showField(vk);
     if (vk === 'prep') setPrepField(IDENTITY);
     else if (vk === 'bossPrep') setPrepField(bossPrepField(camOpts.side === 'R' ? 'R' : 'L'));
     const target = targetCamera(camKind, camOpts);
@@ -837,15 +847,32 @@ export async function createFieldView(host, options = {}) {
 
   function setStage(st) {
     if (!st || typeof st !== 'object' || !Array.isArray(st.rows)) return false;
+    stageData = st;
+    drawStage(arenaField(st, arenaViewFor(viewKind(camKind, camOpts))));
+    return true;
+  }
+
+  /** 规程: the piece of the arena a view kind shows (render/arenaView.js); a stage without an arena stays as it is. */
+  function showField(vk) {
+    if (!stageData) return;
+    const st = arenaField(stageData, arenaViewFor(vk));
+    if (st !== stageRec) drawStage(st);
+  }
+
+  function arenaViewFor(vk) {
+    const origin = camBeforePen ? viewKind(camBeforePen.kind, camBeforePen.opts) : null;
+    return arenaViewOf(vk, origin);
+  }
+
+  function drawStage(st) {
     stageRec = st;
     tiles.setStage(st);
-    tiles.setBattleRect(mode === 'battle' && battleMeta ? battleMeta.rect : null);
-    if (board3d) { board3d.setStage(st); board3d.setBattleRect(mode === 'battle' && battleMeta ? battleMeta.rect : null); useOfficialScene(st); }
+    tiles.setBattleRect(mode === 'battle' && battleMeta && !battleMeta.prep ? battleMeta.rect : null);
+    if (board3d) { board3d.setStage(st); board3d.setBattleRect(mode === 'battle' && battleMeta && !battleMeta.prep ? battleMeta.rect : null); useOfficialScene(st); }
     tiles.project(cam, true);
     // a pen laid out before the stage arrived (setPrep / a scouting board first) used the default zones and the old
     // tile heights: lay it out again on this stage
     if (penList) { const l = penList; clearPen(); setPenList(l); }
-    return true;
   }
 
   // ---- views ----------------------------------------------------------------------------------------------
@@ -1035,6 +1062,8 @@ export async function createFieldView(host, options = {}) {
       v._home = w;
       v.dimmed = false;
       if (info.kind === 'item' && v.setIcon) v.setIcon(info.icon); // an icon the manifest named late (onAssets)
+      // Reused views must restore full size when the operator leaves the hand.
+      if (v instanceof UnitView) v.bench = e.area === 'hand' && info.kind === 'op';
       if (v.setCount) v.setCount(e.piece.kind === 'token' ? e.piece.count : 0);
       if (v.setItemProgress) v.setItemProgress(pieceItemProgress(e.piece));
       if (v.setItems) v.setItems(Array.isArray(e.piece.items) ? e.piece.items.map((it) => { const r = data.item(it?.id); return assets.itemIcon ? assets.itemIcon(r ? { trapId: r.trapId, iconId: r.iconId } : it?.id) : null; }) : []);
@@ -1373,7 +1402,7 @@ export async function createFieldView(host, options = {}) {
   /**
    * Draw a BOARD-space highlight group: range previews never light the bench / temp pads (rows 7–8: no battle
    * happens there), the prep field transform maps the tiles onto the boss field in the Final Assault prep, and the 2D
-   * board stripes range previews under the units (the 3D board gets them from the direction wheel's layer).
+   * board stripes range previews under the units (the 3D board gets them from the shared RangeStripes layer).
    */
   function drawHighlight(list, style, group) {
     const key = hlKey(style, group);
@@ -1650,12 +1679,13 @@ export async function createFieldView(host, options = {}) {
     // own preview, bounties excluded); a real battle empties the pen (the enemies are about to spawn)
     if (battleMeta.prep) setPenList(Array.isArray(meta.nextEnemies) ? meta.nextEnemies : (ownPen || []).filter((x) => x && x.source !== 'bounty' && x.source !== 'effect'));
     else setPenList(null);
-    if (meta.stageId && (!stageRec || stageRec.id !== meta.stageId)) {
+    if (meta.stageId && (!stageData || stageData.id !== meta.stageId)) {
       const st = data.stage(meta.stageId);
       if (st) setStage(st);
     }
-    tiles.setBattleRect(rect);
-    board3d?.setBattleRect(rect);
+    const deviceRect = battleMeta.prep ? null : rect;
+    tiles.setBattleRect(deviceRect);
+    board3d?.setBattleRect(deviceRect);
     for (const u of Array.isArray(meta.units) ? meta.units : []) applyInfo(u);
     // the official effects of this battle's units load now (the prep → battle switch), the board's heights for their
     // depth-tested materials
@@ -1759,7 +1789,7 @@ export async function createFieldView(host, options = {}) {
     if (!info || gone.has(id)) return null;
     v = info.kind === 'device' && !modelDevice(info) ? new DeviceView(ctx, info)
       : info.kind === 'item' ? new ItemView(ctx, scoutItemInfo(info))
-      : new UnitView(ctx, modelDevice(info) ? { ...info, kind: 'enemy' } : info, { prep: !!battleMeta?.prep && info.side === 'ally' });
+      : new UnitView(ctx, modelDevice(info) ? { ...info, kind: 'enemy' } : info, { prep: !!battleMeta?.prep && info.side === 'ally', bench: info.area === 'hand' && info.kind === 'op' });
     // a teammate's operator shows its equipped items like the own prep bench does (item pips; user playtest #2:
     // at the unit, not only in the detail card) — prep surfaces only, the battle HUD stays as it is
     if (v.setItems && battleMeta?.prep && Array.isArray(info.items) && info.items.length) {
@@ -1797,6 +1827,8 @@ export async function createFieldView(host, options = {}) {
     }
     // the official effects of units joining the battle load ahead of their first attack (render/vfx/wiring.js more)
     if (fresh) wiring.more(fresh);
+    // the batch's area attacks, before anything reads them: the look-ahead and a late strike alike (DESIGN §37.329)
+    markAreaAttacks(list, areaAtk);
     return interp.pushEvents(attackRateEvents(list), performance.now() / 1000, t);
   }
 
@@ -1806,7 +1838,7 @@ export async function createFieldView(host, options = {}) {
 
   // attack wind-ups: an 'atk' still queued in the buffer starts its Spine clip early enough for the strike frame to
   // land when the event is rendered (app/windup.js; the official cast effects play with the clip — vfx/wiring.js castStart)
-  const lookahead = createWindUpLookahead({ views, woundUp, castStart: (v, tv, kind, o) => wiring.castStart(v, tv, kind, o),
+  const lookahead = createWindUpLookahead({ views, woundUp, areaAtk, castStart: (v, tv, kind, o) => wiring.castStart(v, tv, kind, o),
     skip: isQuietNoteAttack, attackClip: (v, tv, kind, on) => wiring.attackClip(v, tv, kind, on),
     // (fork) a skill whose activation replaces the next attack (ReplacementSkill*): its clip may start before that attack
     skillNext: (v) => !v.isEnemy && /^ReplacementSkill/.test(wiring.skills?.of(v)?.plan?.rootClass || ''),
@@ -1858,7 +1890,7 @@ export async function createFieldView(host, options = {}) {
         const tgt = views.get(e[2]) || battleView(e[2]);
         // chain / chainHeal bounces: the "source" is the previous target of the bounce, not an attacker
         if (src?.actor && !woundUp.has(e)) src.actor.attackVariant = wiring.attackClip(src, tgt, e[3], undefined, true);
-        if (src && !CHAIN_KINDS.has(e[3])) src.onAttack?.(tgt, now, e[3]);
+        if (src && !CHAIN_KINDS.has(e[3])) src.onAttack?.(tgt, now, e[3], woundUp.has(e), areaAtk.has(e));
         if (e[3] === 'none' || !e[3]) { if (tgt && src) meleePending.set(tgt.id, { src, t: now }); }
         // the unit's official attack (casts, projectile, melee hits — render/vfx/wiring.js) or a chain's bounce (the line of
         // the official shot that opened the chain: wiring.chain), else the procedural one

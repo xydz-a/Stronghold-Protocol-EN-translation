@@ -85,7 +85,7 @@ export const NET_DEFAULTS = Object.freeze({
  * version — every page then downloads that version's data.
  * (fork) room.skins is upstream's (dormant here: no skin plugin, the fork dresses operators with room.outfits).
  */
-export const HEAVY_TYPES = new Set(['g.watch', 'room.loadout', 'room.ownership', 'room.diy', 'room.spectate', 'room.setPlugins', 'room.outfits', 'room.skins', 'room.card', 'room.rerollSetup', 'room.proposeVersion', 'state.resync', 'room.setOneForAll']);
+export const HEAVY_TYPES = new Set(['g.watch', 'room.loadout', 'room.ownership', 'room.diy', 'room.spectate', 'room.setPlugins', 'plugins.preview', 'room.outfits', 'room.skins', 'room.card', 'room.rerollSetup', 'room.proposeVersion', 'state.resync', 'room.setOneForAll']);
 
 /** Close codes (see header). */
 export const CLOSE = Object.freeze({ REPLACED: 4001, HELLO_TIMEOUT: 4002, POLICY: 1008, SHUTDOWN: 1001 });
@@ -700,7 +700,7 @@ export class Network {
       // surface as an error toast in the browser)
       if (msg.t === 'b.progress' && !validRid(rid)) return;
       this.reply(conn, errorMsg(isErrCode(res.error) ? res.error : ERR.INTERNAL, rid, res.detail));
-    } else if (validRid(rid)) this.reply(conn, { t: 'ok', rid });
+    } else if (validRid(rid)) this.reply(conn, res && typeof res === 'object' && res.reply && typeof res.reply === 'object' ? { ...res.reply, t: 'ok', rid } : { t: 'ok', rid });
   }
 
   /** @param {Connection} conn @param {any} msg @param {number} now */

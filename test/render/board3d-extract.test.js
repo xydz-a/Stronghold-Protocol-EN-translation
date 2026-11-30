@@ -221,8 +221,9 @@ describe('extracted board files (when a local client was extracted)', { skip: !m
   test('the WebP copies the manifest lists are on disk with their PNGs beside them (DIRECT_WEBP folders: WebP only)', { skip: !hasFiles && 'files not extracted' }, () => {
     assert.ok(DIRECT_WEBP.has('avatar'), `extract.py DIRECT_WEBP read: ${[...DIRECT_WEBP]}`);
     for (const [g, entries] of Object.entries(manifest.groups)) {
-      // the official theme packs (extract.py --only theme, docs/ASSETS.md) are WebP-only, not WebP copies of PNGs
-      if (g.startsWith('themes/')) continue;
+      // the official theme packs (extract.py --only theme, docs/ASSETS.md) and 规程's opening (season_entry.py:
+      // ui/season/<season>/entry, §37.147) are WebP-only, not WebP copies of PNGs
+      if (g.startsWith('themes/') || /^ui\/season\/[^/]+\/entry$/.test(g)) continue;
       for (const [n, e] of Object.entries(entries)) {
         if (!/\.webp$/.test(e?.path || '')) continue;
         assert.ok(existsSync(onDisk(e.path)), `${g}/${n}`);

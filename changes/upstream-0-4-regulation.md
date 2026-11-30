@@ -88,6 +88,14 @@ Also:
 - Blemishine casts her S3 once an enemy is within its range, as she already did in the other seasons. Season 3's data triggers it only when she takes damage, and her Sword and Shield Knight talent fills that skill's SP on attack too, so a full skill waited for her to get hit.
 - Touch's Field Medic appears in battle on every player's field. Before: when an AI or another player took Touch, the others saw the medic in preparation but not in battle.
 
+### Upstream merge: dev at 4c623070 (2026-11-28, toward 0.4.1)
+
+- Merged upstream `dev` at [`4c623070`](https://github.com/sganggs/Stronghold-Protocol/commit/4c623070f76b0c892d612e19263a0b30e01ff03d) (378 commits since the 0.4.0 merge).
+- New from upstream: Settings split into tabs with a search box; operators turn to face the enemy they attack; the team panel's alliance bond quick view; the canvas shop for the Closure theme and the optional PRTS cursor; spectator seats per room as a server setting; the room's last "AI teammates pick last" choice is remembered; an iPhone / iPad Home Screen guide behind the fullscreen button; name cards of other seasons resolve in the band draft and the room.
+- Gameplay from upstream: Ursus's temporary layers now count in battle; 规程 co-op round stats and per-item equipment caps; Hoshiguma's S3 saw; Kazimierz II / Aegir II bench fixes; many 规程 enemy abilities rebuilt from PRTS (the crossbowmen, the Grenadier, the Bombardiers, Palladulis's charge, the Direswine, the Divicellular Hoarders, the Sanguinarch spawns, the supply carts).
+- Kept from the fork over upstream: the battle effects engine (upstream's round 86–88 official effects are not included; those skills keep the fork's effects or the procedural ones), the straight-line shooters' unlimited reach, Palladulis charging at 1.5 tiles/s, leaked spawns and splits costing LP, the Frost Guard's delayed cold blast and the Soul Remnants' pickup and beam, the fit-to-width bond strip, outfits and outfit voices, and the always-on damage meter.
+- Touch's Field Medic now follows upstream's rule: every player of the match gets it, the holder included after changing commands.
+
 ### Official effects come with the release art
 
 - `npm run assets:release-local` now also installs `data/local-fx.json`, the file list of the official battle effects, when the release zip has one (v0.4.0 does). Before: the effects' files arrived but were never served, so the board drew the game's own effects and the "Official Effects" setting stayed hidden.

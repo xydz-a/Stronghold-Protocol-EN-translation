@@ -35,6 +35,9 @@ export const TEXT_SIZES = Object.freeze(['sm', 'md', 'lg', 'xl']);
  *  (fork) no combatMetrics: upstream's 设置「作战统计」 (PR #618) is removed — the meter is always on; a stored key is dropped.
  *  bondTimers: selected-unit timed bond readouts (#746), off by default. [ASSUMED] Convenience HUD absent from
  *  the official game; maintainer approved 2026-10-18. Stored with the other preferences in sp.pref.settings.
+ *  watchDuringBattle: 设置「作战中查看队友」 (PR #971), off by default: while the own battle still runs, a teammate row
+ *  may open that field (or the other boss group) — a second simulation in this page (battle/observe.js observeTarget).
+ *  After the own battle, watching needs no switch. A pure client preference (never sent).
  *  prepDeployFold: 设置「部署时收起商店」 — picking up a piece on the own prep board folds the shop and zooms
  *  (GitHub #602, PR #646). Upstream default on (the 0.3.0 behaviour); (fork) default off. Off: the pickup changes neither the shop's fold nor the
  *  camera. #692 adds 'partial': keep the shop at 70%, with halfway camera offsets. [ASSUMED] this middle level.
@@ -56,8 +59,15 @@ export const TEXT_SIZES = Object.freeze(['sm', 'md', 'lg', 'xl']);
  *  'full' (the user, 2026-11-22: "have it be auto/half/full").
  *  uiTheme: 设置「界面主题」 (docs/THEMES.md). Empty is the built-in 卫戍协议终端. A stored id is this browser's
  *  pack only — never sent, and it does not change a match.
+ *  shopMarkSkill / shopMarkStandIn / shopMarkProgress: 设置 → 外观「卡面标记」 (the canvas shop's DOM
+ *  overlay): the skill badge, 替补 / 自选, and the 可晋升 + owned-copy pips together. All on by default; only an
+ *  explicit false hides a group. The DOM shop bar keeps its own marks: these switches belong to the canvas
+ *  overlay (2026-11-22).
+ *  shopFoldRewardHint: 设置 → 操作「折叠商店时保留奖励按钮」 — the canvas shop keeps its reward pill on the folded
+ *  tab while an offer is pending (the DOM bar's reminder pill has no canvas counterpart). Off by default: folding
+ *  means "show me the board", so refresh/freeze and the reward pill all fold away unless the player asks otherwise.
  */
-export const DEFAULT_SETTINGS = Object.freeze({ bgm: 0.8, sfx: 0.8, voice: 0.8, voiceLang: 'en', voiceNative: false, voiceOverrides: Object.freeze({}), muted: false, matchAlert: true, damageNumbers: true, officialDamageNumbers: false, ammoEnergyCount: false, fullscreenWakeLock: false, bondTimers: false, prepDeployFold: false, quality: 'high', officialFx: 'auto', spriteAnim: 'auto', otherSkins: true, dynIllust: 'auto', resultArt: 'card', dynQuality: 'auto', textSize: 'sm', uiTheme: '', themeMotion: true, keys: DEFAULT_HOTKEYS });
+export const DEFAULT_SETTINGS = Object.freeze({ bgm: 0.8, sfx: 0.8, voice: 0.8, voiceLang: 'en', voiceNative: false, voiceOverrides: Object.freeze({}), muted: false, matchAlert: true, damageNumbers: true, officialDamageNumbers: false, ammoEnergyCount: false, fullscreenWakeLock: false, bondTimers: false, watchDuringBattle: false, prepDeployFold: false, quality: 'high', officialFx: 'auto', spriteAnim: 'auto', otherSkins: true, dynIllust: 'auto', resultArt: 'card', dynQuality: 'auto', textSize: 'sm', uiTheme: '', themeMotion: true, arknightsCursor: false, keys: DEFAULT_HOTKEYS, shopMarkSkill: true, shopMarkStandIn: true, shopMarkProgress: true, shopFoldRewardHint: false });
 /** (fork) The values of 设置「动态立绘」 (ui/dynCards.js DYN_ILLUST_MODES). */
 export const DYN_ILLUST_SETTING = Object.freeze(['auto', 'off', 'mine', 'all']);
 /** (fork) The values of 设置「结算卡片立绘」. */
@@ -88,7 +98,7 @@ function ammoEnergyCountOf(r) {
  * Sanitize persisted settings. Retired keys `ammoCount` and `mysticEnergy` are read here and never returned.
  * @param {any} raw
  * @returns {{ bgm: number, sfx: number, voice: number, voiceLang: 'cn'|'jp'|'en'|'kr', voiceNative: boolean, voiceOverrides: Record<string, string>, muted: boolean, matchAlert: boolean, damageNumbers: boolean, officialDamageNumbers: boolean, ammoEnergyCount: boolean, fullscreenWakeLock: boolean, bondTimers: boolean, prepDeployFold: boolean, quality: 'high'|'medium'|'low', officialFx: 'auto'|'off'|'lite'|'full', spriteAnim: 'auto'|'quality'|'unlimited', otherSkins: boolean,
- *   dynIllust: 'auto'|'off'|'mine'|'all', resultArt: 'card'|'ace', dynQuality: 'auto'|'half'|'full',
+ *   dynIllust: 'auto'|'off'|'mine'|'all', resultArt: 'card'|'ace', dynQuality: 'auto'|'half'|'full', watchDuringBattle: boolean, arknightsCursor: boolean,
  *   textSize: 'sm'|'md'|'lg'|'xl', uiTheme: string, themeMotion: boolean, keys: Record<'buy'|'refresh'|'freeze'|'levelUp'|'retreat'|'sell'|'ready', string> }}
  */
 const THEME_ID = /^[a-z0-9][a-z0-9_-]{0,39}$/;
@@ -115,6 +125,7 @@ export function sanitizeSettings(raw) {
     officialDamageNumbers: typeof r.officialDamageNumbers === 'boolean' ? r.officialDamageNumbers : false,
     ammoEnergyCount: ammoEnergyCountOf(r),
     bondTimers: r.bondTimers === true,
+    watchDuringBattle: r.watchDuringBattle === true,
     prepDeployFold: r.prepDeployFold === 'partial' ? 'partial' : typeof r.prepDeployFold === 'boolean' ? r.prepDeployFold : DEFAULT_SETTINGS.prepDeployFold,
     fullscreenWakeLock: typeof r.fullscreenWakeLock === 'boolean' ? r.fullscreenWakeLock : DEFAULT_SETTINGS.fullscreenWakeLock,
     quality: QUALITIES.includes(r.quality) ? r.quality : DEFAULT_SETTINGS.quality,
@@ -125,9 +136,16 @@ export function sanitizeSettings(raw) {
     resultArt: RESULT_ART_SETTING.includes(r.resultArt) ? r.resultArt : DEFAULT_SETTINGS.resultArt,
     dynQuality: DYN_QUALITY_SETTING.includes(r.dynQuality) ? r.dynQuality : DEFAULT_SETTINGS.dynQuality,
     textSize: TEXT_SIZES.includes(r.textSize) ? r.textSize : DEFAULT_SETTINGS.textSize,
+    arknightsCursor: r.arknightsCursor === true,
     uiTheme: uiThemeOf(r.uiTheme),
     // 主题动画: the official packs' looping tweens and clips (ui/prefab); off draws them still
     themeMotion: r.themeMotion !== false,
+    // 卡面标记 (the canvas shop's DOM overlay): on unless the player switches a group off
+    shopMarkSkill: r.shopMarkSkill !== false,
+    shopMarkStandIn: r.shopMarkStandIn !== false,
+    shopMarkProgress: r.shopMarkProgress !== false,
+    // 折叠商店时保留奖励按钮: off unless explicitly asked for (folding hides the whole shop by default)
+    shopFoldRewardHint: r.shopFoldRewardHint === true,
     keys: sanitizeHotkeys(r.keys),
   };
 }

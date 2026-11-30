@@ -35,7 +35,11 @@
 //                                               retained team grant gives every player's field the map character of the
 //                                               variant whose common_condition holds for that player's elites on the field
 //                                               (condition_golden_chess_le cnt → 预备干员-医疗, _ge cnt → Touch), spawned at
-//                                               combat start on its stage slot (tokens.spawnMapChar). [ASSUMED] that slot's
+//                                               combat start on its stage slot (tokens.spawnMapChar). A 规程 command replaces
+//                                               that player's own band buffs, but it does not cancel this grant: every player
+//                                               whose match bands include it still gets the character, including a teammate
+//                                               whose live command is another effect and a field kept after the holder leaves
+//                                               (prepMapChars already shows that medic). [ASSUMED] that slot's
 //                                               aggroSeq precedes ordinary initial operators; deploySeq stays the runtime spawn
 // Prep-only bands (economy / shop / grants / layers at prep end or round start) live in bands/meta.js.
 
@@ -256,13 +260,10 @@ export function amedicCharsFor(elites, variants = amedicVariants()) {
 function installMapChars(battle) {
   const variants = amedicVariants();
   if (!variants.length) return;
-  // (fork) The 规程 command check applies to the strategy's own holder only (a holder whose 指令 no longer carries the map
-  // character, e.g. after 更换指令). Before, it ran on every player: one whose own command is another strategy's — every
-  // other player when an AI or a teammate took Touch — got no medic in battle though the prep field showed it (David's
-  // playtest of 2026-11-27; "所有玩家场上出现一名<预备干员-医疗>").
-  const ownsMedic = (ps) => (bandRecord(ps.bandId)?.effectRef ?? ps.bandId) === AMEDIC_BAND;
-  const holders = battle.players.filter((ps) => matchBands(battle, ps.playerId).includes(AMEDIC_BAND)
-    && (!ownsMedic(ps) || !ps.input.commandEffectId || buffsOf(battle.data.raw.effects?.[ps.input.commandEffectId]).some(isMapCharBuff)));
+  // matchBands already carries the retained team grant. Do not also require this player's own
+  // commandEffectId to be the map effect: in 规程 every seat has a command, so that check spawned the
+  // medic only on the holder's half and dropped the one prep still drew for the teammate (issue, round 83).
+  const holders = battle.players.filter((ps) => matchBands(battle, ps.playerId).includes(AMEDIC_BAND));
   if (!holders.length) return;
   battle.on('battleStart', () => {
     const chars = [];

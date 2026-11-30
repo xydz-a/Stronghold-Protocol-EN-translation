@@ -101,6 +101,7 @@ export function helperStats(m, ps, results) {
   for (const [id, b] of Object.entries(ps.bonds || {})) {
     if (!b || !b.active) continue;
     active = true;
+    if (m.gd.regulationLayers && m.gd.bond(id)?.noStack) continue;
     const stored = Number(ps.layers && ps.layers[id]) || Number(b.layers) || 0;
     const gain = pending && Number(pending[id]);
     const add = Number.isFinite(gain) && gain > 0 ? layerGainRoom(stored, Math.floor(gain)) : 0;
@@ -155,6 +156,7 @@ export function uniteBattleOpts(m, plan, timeLimit) {
     // the Fever gauge of its own combat (sim/fever.js: the field takes the higher of the helpers' [ASSUMED, owner
     // 2026-10-15]; a new round's battle starts at 0)
     if (r && Number.isFinite(r.fever) && r.fever > 0) input.feverCarry = r.fever;
+    if (r?.tempLayerGains && Object.keys(r.tempLayerGains).length) input.tempLayers = { ...r.tempLayerGains };
     const ev = { input, kind: 'unite', round: m.round, spawns: wave.spawns };
     m.dispatch(ps, 'onBattleStart', ev);
     return ev.input && typeof ev.input === 'object' ? ev.input : input;

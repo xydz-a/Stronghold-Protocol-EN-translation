@@ -157,6 +157,7 @@ test('S1 连续映射 (AUTO, 持续时间无限 — the kit\'s SP_FULL: no enemy
     h.run(sk.spCost - 1);
     assert.equal(u.skill.activations, 0, `T${tier}: not before full SP`);
     assert.ok(h.runUntil(() => u.skill.active, 2), `T${tier}: cast at full SP, no enemy on the field`);
+    assert.equal(h.eventsOf('fx').some((e) => e[1] === 'beam' || e[1] === 'aphrisPath' || e[1] === 'aphrisHit'), false, `T${tier}: S1 is not the beam`);
     approx(u.s.atk, u.base.atk * (1 + sk.bb.atk), `T${tier}: ATK (no 中继器 bonus: it withdrew at its time)`);
     // the piece back (cooldown), then its time runs out while 连续映射 runs: it stays
     h.runUntil(() => r.alive, 40);
@@ -211,6 +212,7 @@ test('S3 混沌的本质 (MANUAL, data SP_FULL — official [ALWAYS]: cast as so
     const before = h.spawn('enemy_dummy', { pos: [9, 3] }), past = h.spawn('enemy_dummy', { pos: [11, 4] }), off = h.spawn('enemy_dummy', { pos: [9, 6] });
     u.skill.gainSp(999);
     assert.ok(h.runUntil(() => u.skill.active, 4), `T${tier}: cast`);
+    assert.equal(h.eventsOf('fx').some((e) => e[1] === 'beam' || e[1] === 'aphrisPath'), false, `T${tier}: S3 is not the beam`);
     const t0 = h.hooksOf('skillStart').at(-1).t, n0 = atkHits(h, u).length;
     assert.ok(h.hooksOf('death').some((c) => c.unit === r && Math.abs(c.t - t0) < 1e-9), `T${tier}: the 中继器 withdrawn at the cast`);
     assert.ok(h.runUntil(() => r.alive, 0.5), `T${tier}: and back at once (redeploy time cleared)`);

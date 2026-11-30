@@ -177,7 +177,7 @@
   font: inherit;
   text-align: left;
   color: var(--text-hi);
-  cursor: pointer;
+  cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(223, 230, 226, .04);
   border: 1px solid rgba(223, 230, 226, .14);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
@@ -274,7 +274,7 @@
   font: inherit;
   text-align: left;
   color: #eef3f1;
-  cursor: pointer;
+  cursor: var(--sp-cursor-pointer, pointer);
   background: #0c1110;
   border: 1px solid rgba(220, 230, 226, .16);
   box-shadow: 0 .04rem .16rem rgba(0, 0, 0, .45);
@@ -376,7 +376,7 @@
   letter-spacing: .04em;
   color: #111816;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--sp-cursor-pointer, pointer);
   background:
     linear-gradient(var(--pl-ink), var(--pl-ink)) left .07rem center / 2px 54% no-repeat,
     linear-gradient(var(--pl-ink), var(--pl-ink)) left .07rem top 23% / .06rem 2px no-repeat,
@@ -707,7 +707,7 @@
 }
 .pcard:hover:not(.is-on), .pcard:focus-visible:not(.is-on) { border-color: #7b7f81; }
 /* the room's read-only view (another doctor's: the host chooses): shown, not chosen */
-.pcard:disabled { cursor: default; }
+.pcard:disabled { cursor: var(--sp-cursor-default, default); }
 .pcard:disabled:hover:not(.is-on) { border-color: #55585a; }
 .pcard.is-on { transform: translateX(-.44rem); border-color: #8f9496; }
 .pcard__glow {
@@ -795,7 +795,7 @@
 }
 .proto-start:hover:not(:disabled), .proto-start:focus-visible { filter: brightness(1.07); }
 .proto-start:focus-visible { outline: 2px solid #eef0ef; outline-offset: 2px; }
-.proto-start:disabled { filter: grayscale(.8) brightness(.6); cursor: default; }
+.proto-start:disabled { filter: grayscale(.8) brightness(.6); cursor: var(--sp-cursor-default, default); }
 .proto-start__mark { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .proto-start__rook { display: inline-flex; align-items: center; gap: 2px; font-size: calc(.36 * var(--t)); font-weight: 300; line-height: 1; }
 .proto-start__rook i { font-style: normal; }
@@ -937,12 +937,12 @@ button.ally-card:hover, button.ally-card:focus-visible { border-color: rgba(93, 
   line-height: 1.2; font-size: calc(.14 * var(--t)); font-weight: 700; letter-spacing: 0; color: rgba(8, 34, 27, .75); }
 .ally-card__bar small:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 .ally-card__bar small:lang(ja) { line-break: strict; }
-button.ally-card:disabled { cursor: default; }
+button.ally-card:disabled { cursor: var(--sp-cursor-default, default); }
 button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8); }
 /* the test-room box under 创建同盟 (test mode only) */
 .ally-test { padding: 0 .2rem; }
 .ally-card__bar--join { width: 100%; color: #2a1404; background: linear-gradient(180deg, #ffb24f, #f08a26); }
-.ally-card__bar--join:disabled { filter: grayscale(.6) brightness(.75); cursor: default; }
+.ally-card__bar--join:disabled { filter: grayscale(.6) brightness(.75); cursor: var(--sp-cursor-default, default); }
 .ally-card__bar--join:hover:not(:disabled), .ally-card__bar--join:focus-visible { filter: brightness(1.06); }
 .ally-card__icon { flex: none; display: grid; place-items: center; width: max(.36rem, 22px); height: max(.36rem, 22px); color: currentColor; background: rgba(0, 0, 0, .14); border: 2px solid currentColor; border-radius: 4px; }
 .ally-card__icon .icon { width: 74%; height: 74%; }
@@ -997,7 +997,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   border-radius: 4px;
 }
 .ally-key__spec:hover:not(:disabled), .ally-key__spec:focus-visible { border-color: rgba(255, 255, 255, .5); }
-.ally-key__spec:disabled { opacity: .45; cursor: default; }
+.ally-key__spec:disabled { opacity: .45; cursor: var(--sp-cursor-default, default); }
 .ally-key__spec .icon { width: 1.1em; height: 1.1em; }
 .ally-recent { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .06rem .1rem; min-height: .3rem; margin: 0 .2rem .1rem; font-size: calc(.14 * var(--t)); text-align: center; }
 .code-chip {
@@ -1312,7 +1312,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
 .diff-details__table tbody th { color: var(--text-lo); font-weight: 500; white-space: normal; min-width: 1.8rem; }
 .diff-details__table td { color: var(--text-hi); }
 .diff-details__rounds { margin-top: .12rem; }
-.diff-details__rounds > summary { cursor: pointer; color: var(--mint-400); font-size: calc(.15 * var(--t)); padding: .06rem 0; }
+.diff-details__rounds > summary { cursor: var(--sp-cursor-pointer, pointer); color: var(--mint-400); font-size: calc(.15 * var(--t)); padding: .06rem 0; }
 .diff-details__pair { display: flex; flex-wrap: wrap; gap: .24rem; margin-top: .08rem; }
 .diff-details__pair > * { flex: 1 1 4.4rem; }
 .diff-details__table--rounds th, .diff-details__table--rounds td { padding: .04rem .1rem; }
@@ -1323,7 +1323,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
 
 /* the queue panel in the hub entries' place (screens/lobby.js) */
 .hub-queue { flex: 0 1 5.6rem; min-width: 0; }
-.hub-tile:disabled { cursor: default; opacity: .5; }
+.hub-tile:disabled { cursor: var(--sp-cursor-default, default); opacity: .5; }
 .proto-side .diff-details-btn { margin: .06rem .1rem 0 auto; }
 
 /* == (fork) Grand Alliance (ui/largeRooms.js): its card in 选择同盟方式, and the full-screen room browser == */
@@ -1346,7 +1346,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 48px); }
 .rbr__top { flex: none; display: flex; align-items: center; gap: .18rem; }
 .rbr__back { flex: none; display: grid; place-items: center; width: max(.6rem, 32px, calc(34px * var(--sp-ui, 1))); height: max(.6rem, 32px, calc(34px * var(--sp-ui, 1))); padding: 0;
-  border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .35); color: #fff; cursor: pointer; }
+  border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .35); color: #fff; cursor: var(--sp-cursor-pointer, pointer); }
 .rbr__back .icon { width: 55%; height: 55%; }
 .rbr__title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .rbr__title h2 { margin: 0; font-size: calc(.34 * var(--t)); letter-spacing: .04em; }
@@ -1355,7 +1355,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
 .rbr__intro { flex: none; margin: 0; max-width: 60em; font-size: calc(.16 * var(--t)); line-height: 1.45; color: #aab3b0; }
 .rbr__filters { flex: none; display: flex; flex-wrap: wrap; gap: .08rem; }
 .rbr__chip { display: inline-flex; align-items: center; gap: .06rem; padding: .04rem .14rem; font: inherit; font-size: calc(.15 * var(--t));
-  color: #c9d1ce; border: 1px solid rgba(255, 255, 255, .18); background: rgba(0, 0, 0, .3); cursor: pointer; }
+  color: #c9d1ce; border: 1px solid rgba(255, 255, 255, .18); background: rgba(0, 0, 0, .3); cursor: var(--sp-cursor-pointer, pointer); }
 .rbr__chip .icon { width: 1em; height: 1em; }
 .rbr__chip .num { padding: 0 .05rem; color: #7f8a86; }
 .rbr__chip.is-on { color: #08221b; border-color: #4fe8c0; background: #4fe8c0; }
@@ -1415,7 +1415,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   padding: 0 .1rem 0 .04rem; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .35);
 }
 .lobby-me:hover:not(:disabled), .lobby-me:focus-visible { border-color: var(--mint-500); }
-.lobby-me:disabled { cursor: default; }
+.lobby-me:disabled { cursor: var(--sp-cursor-default, default); }
 .lobby-me__face { position: relative; flex: none; display: block; }
 .lobby-me__face .avatar { --av: max(.34rem, 22px); }
 .lobby-me .avedit__pen { width: max(.17rem, 14px); height: max(.17rem, 14px); }
@@ -1457,12 +1457,12 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   border: 2px solid #4a4d4f;
   border: 2px solid color-mix(in srgb, var(--d-color) 45%, #3c3f41);
   border-radius: .08rem;
-  cursor: pointer;
+  cursor: var(--sp-cursor-pointer, pointer);
   transition: background 160ms, border-color 160ms, transform 160ms;
 }
 .ladder__cell:hover:not(:disabled), .ladder__cell:focus-visible { border-color: var(--d-color); }
 .ladder__cell.is-on { color: #111; background: var(--d-color); border-color: #f5f5f5; transform: translateY(-1px); }
-.ladder__cell:disabled { cursor: default; }
+.ladder__cell:disabled { cursor: var(--sp-cursor-default, default); }
 .ladder__side.is-on { transform: translateX(-.44rem); }
 .proto-brief__off { margin: .04rem 0 0; font-size: calc(.14 * var(--t)); color: #9a9f9d; }
 

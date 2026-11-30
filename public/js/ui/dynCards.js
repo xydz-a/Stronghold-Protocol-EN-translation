@@ -32,7 +32,9 @@ import { screenShortSide, PHONE_MAX_SIDE, reducedMotion } from './device.js';
 import { loadDissolve, dissolveMaskUrl, artPlacement, paintBackgroundStyle, paintCover, scaleFilterPx, drawDissolve, dissolvePicture, freeDissolvePicture, batchDissolve, batchBloom, flushBatch, reserveTiles, BLOOM, GLOW, sweepRange, ANIM_DELAY_S } from './cardEntrance.js';
 import { findDynIllustKey } from '../render/dynillust/key.js';
 import { choiceOf } from './outfits.js';
-import { seatOperator, cardContext, cardOperators, CARD_KEY, cardStore } from './seatArt.js';
+import { seatOperator, cardContext, cardOperators, cardSkinPlayers, rosterOperators, CARD_KEY, cardStore } from './seatArt.js';
+import { CARD_ROSTER } from '../../../shared/cardRoster.js';
+import { operatorCharIds } from '../../../shared/protocol.js';
 import { whenScreenSettled } from '../loadLater.js';
 import { uiUrl } from './assetUrls.js';
 import * as stub from './dynStub.js';
@@ -116,11 +118,23 @@ export function resultCardArt(resultArt, player, { aceChess = null, seat = null,
  * @param {any} gd useGameData()
  */
 export function useMatchCards(gd) {
-  const ctx = useMemo(() => cardContext(cardOperators(gd.list('chess'), gd.backups), { pending: !gd.backups }), [gd.ready, gd.backups]);
+  // (#877, DESIGN §37.325, upstream) so does the cross-period roster: a teammate's card of another period resolves
+  useData(CARD_ROSTER);
+  const roster = data.getRaw(CARD_ROSTER);
+  const rosterState = data.status(CARD_ROSTER);
+  const ctx = useMemo(() => {
+    const list = cardOperators(gd.list('chess'), gd.backups);
+    const extra = rosterOperators(roster, { exclude: new Set(list.map((c) => c.charId)), lang: data.locale(), localeName: (s) => data.localeName(s) });
+    return cardContext(list, { pending: !gd.backups || rosterState === 'idle' || rosterState === 'loading', extra });
+  }, [gd.ready, gd.backups, roster, rosterState, data.locale()]);
   const myCard = useStore((s) => s[CARD_KEY], Object.is, cardStore);
   const roomSeats = useStore((s) => s.room?.seats);
   const seatOf = (playerId) => (Array.isArray(roomSeats) && roomSeats.find((x) => x && x.playerId === playerId)) || { playerId };
-  return { ctx, myCard, seatOf };
+  // the match's own operators (`matchOps`): one of them wears the match's outfit choice alone; for the others the room's
+  // seats stand in (ui/seatArt.js cardSkinPlayers)
+  const matchOps = useMemo(() => operatorCharIds({ chess: data.getRaw('chess'), backups: data.getRaw('backups') }), [gd.ready, gd.backups]);
+  const skinPlayersOf = (players) => cardSkinPlayers(players, roomSeats, matchOps);
+  return { ctx, myCard, seatOf, skinPlayersOf };
 }
 
 // ---- the renderer (the contract's mount API) -----------------------------------------------------------------------

@@ -110,6 +110,14 @@ export const FX_KINDS = Object.freeze({
   // bonds / garrisons (support/index.js fxOn)
   bondMilestone: { a: 'buff', c: 0xffc600 }, bondProc: { a: 'buff', c: 0x4ed8af }, bondShare: { a: 'wave', c: 0x4ed8af },
   garrison: { a: 'buff', c: 0x4ed8af }, layer: { a: 'buff', c: 0xffe066 }, sp: { a: 'sp', c: 0x6fd3ff },
+  // (merge of upstream/dev 2026-11-30) the kinds upstream's sim emits for its own official-effects engine: the fork's
+  // engine plays these from buff `fx` rows instead, so they draw nothing here; the salt cannon and the heat wave keep
+  // upstream's procedural look
+  saltCannonShot: { a: 'shell', c: 0xe5ded1, r: 1.5, pt: true }, saltCannonHit: { a: 'blast', c: 0xff9c33, r: 1.5 },
+  turdusCamou: { a: 'none' }, turdusHot: { a: 'none' }, zebraCamou: { a: 'none' }, varkisShield: { a: 'none' }, varkisShieldEnd: { a: 'none' },
+  fxHit: { a: 'none', c: 0xffffff }, mantraHop: { a: 'none' }, skadiWard: { a: 'none' }, lfkghtHit: { a: 'none' }, achuntHit: { a: 'none' },
+  gvialBleed: { a: 'none' }, philaeRage: { a: 'none' }, philaeRageLoop: { a: 'none' }, amiyaHeal: { a: 'none' }, aphrisPath: { a: 'none' },
+  aphrisHit: { a: 'none' }, asclnDread: { a: 'none' }, asclnDreadEnd: { a: 'none' },
 });
 
 /** Keyword guesses for kinds added later (checked in order), before the generic sparkle. */

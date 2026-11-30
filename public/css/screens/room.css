@@ -444,6 +444,8 @@
 }
 
 /* ---- spectator seats (观战席, community report #26) -------------------------------------------------------------- */
+/* Up to three names wrap with the count. More than three (room.js spectatorStripCompact) is one row: the count and
+   SpectatorPill (css/screens/game.css .specpill), whose list holds the names and the host's remove control. */
 .specbar {
   flex: none;
   display: flex;
@@ -455,6 +457,8 @@
   font-size: calc(.15 * var(--t));
   color: var(--text-lo);
 }
+.specbar--compact { flex-wrap: nowrap; }
+.specbar--compact .specpill { flex: none; }
 .specbar__label { display: flex; align-items: baseline; gap: .06rem; font-weight: 700; color: var(--text-md); }
 .specbar__label .icon { width: .18rem; height: .18rem; align-self: center; color: var(--mint-500); }
 .specbar__label b { color: var(--mint-400); }
@@ -539,6 +543,28 @@
 .cardpick__empty { flex: none; margin: 0; font-size: calc(.16 * var(--t)); color: var(--text-lo); }
 .cardpick__note { flex: none; display: flex; align-items: center; gap: .06rem; margin: 0; font-size: calc(.15 * var(--t)); color: var(--text-lo); }
 .cardpick__note .icon { flex: none; width: .18rem; height: .18rem; }
+/* (#877 review) the note runs to two lines and more (其他时期的干员只作名片展示…): the ⓘ on its first line, not in the middle
+   of the block (`--lh`: the note's line height) */
+.cardpick__note { --lh: 1.5; align-items: flex-start; line-height: var(--lh); }
+.cardpick__note .icon { margin-top: calc((var(--lh) * 1em - .18rem) / 2); }
+/* other periods (#877, DESIGN §37.325): a heading across the grid before each period's tiles (本房间版本 first), and the
+   lines under the grid — the roster loading, failed with 重试, a pick this page cannot show. [ASSUMED] the look */
+.cardpick__group {
+  grid-column: 1 / -1;
+  margin: .06rem 0 0;
+  padding: 0 .02rem .02rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-lo);
+  font-size: calc(.15 * var(--t));
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.cardpick__group:first-child { margin-top: 0; }
+.cardpick__notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .04rem .1rem; margin: 0; font-size: calc(.15 * var(--t)); color: var(--text-md); }
+.cardpick__notice > .icon { flex: none; width: .18rem; height: .18rem; }
+.cardpick__said { flex: 1 1 3rem; min-width: 0; }
+.cardpick__notice.is-failed > .icon { color: var(--amber); }
 
 /* ---- bottom: status, the difficulty pill with ⚙, the big button ------------------------------------------------ */
 .rs-foot {
@@ -593,7 +619,7 @@
 }
 .rs-pill__diff .icon, .rs-pill__ver .icon { flex: none; width: 1.2em; height: 1.2em; }
 .rs-pill__code { font-size: calc(.13 * var(--t)); color: #9aa19e; }
-.rs-pill__diff:disabled { cursor: default; }
+.rs-pill__diff:disabled { cursor: var(--sp-cursor-default, default); }
 .rs-pill__diff:hover:not(:disabled), .rs-pill__diff:focus-visible { filter: brightness(1.2); }
 /* another doctor's pill: opens the read-only 选择模拟协议 (the host chooses) */
 .rs-pill__diff.is-ro { cursor: help; }
@@ -638,7 +664,7 @@
 .rs-opts__diff .icon { width: 1.1em; height: 1.1em; }
 .rs-opts__diff em { margin-left: .06rem; font-style: normal; color: var(--text-hi); text-decoration: underline; text-underline-offset: 2px; }
 .rs-opts__diff:hover:not(:disabled), .rs-opts__diff:focus-visible { border-color: var(--d-color); }
-.rs-opts__diff:disabled { cursor: default; opacity: .6; }
+.rs-opts__diff:disabled { cursor: var(--sp-cursor-default, default); opacity: .6; }
 .room-bar__right { display: flex; align-items: center; justify-content: flex-end; gap: .14rem; }
 .rs-foot__right { flex-direction: column; align-items: flex-end; gap: .08rem; }
 .rs-go.proto-start { flex: none; width: min(4.6rem, 40vw); }
@@ -684,7 +710,7 @@
 .dpick__opt .icon { width: .2rem; height: .2rem; color: var(--d-color); opacity: .55; transition: opacity var(--t-fast); }
 .dpick__opt:hover:not(:disabled) { color: var(--text-hi); background: rgba(255, 255, 255, .03); }
 .dpick__opt:hover:not(:disabled) .icon { opacity: 1; }
-.dpick__opt:disabled { cursor: default; }
+.dpick__opt:disabled { cursor: var(--sp-cursor-default, default); }
 .dpick__opt.is-active {
   color: var(--d-color);
   background: transparent; background: color-mix(in srgb, var(--d-color) 17%, transparent);
@@ -729,7 +755,7 @@
 .searchbar__switch.is-on { color: var(--mint-400); border-color: var(--mint-500); box-shadow: 0 0 .3rem rgba(23, 249, 183, .16); }
 .searchbar__switch.is-on .searchbar__track { background: var(--mint-800); }
 .searchbar__switch.is-on .searchbar__track i { transform: translateX(.3rem); background: var(--mint-400); }
-.searchbar__switch:disabled { cursor: default; }
+.searchbar__switch:disabled { cursor: var(--sp-cursor-default, default); }
 .searchbar__switch--gap { visibility: hidden; }
 .room-ping__pills { display: inline-flex; gap: .08rem; }
 .trusted-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 90; padding: 5px 16px; background: #9b202b; color: #fff; display: flex; justify-content: space-between; gap: 12px; }
@@ -803,6 +829,15 @@
   /* the picker's names (and with them its tiles, 6.6em wide) capped, so a phone at 特大 keeps five tiles a row. [ASSUMED] */
   .cardpick__grid, .cardpick__name { font-size: min(calc(.14 * var(--t)), 11px); }
   .cardpick__name.is-long { font-size: min(calc(.115 * var(--t)), calc(11px + var(--t-step) / 2)); }
+  /* the lines under the grid (#877, DESIGN §37.325) — the roster loading or failed, a lost pick — capped like the long
+     names, and the note giving way to them, so the grid keeps a row of tiles at 大 / 特大 (in English at 特大 on a 640×360
+     phone the failure, a lost pick and the note left it 22 px, a lost pick and the note 70: tiles are 88 px). [ASSUMED] */
+  .cardpick__notice { font-size: min(calc(.15 * var(--t)), calc(11px + var(--t-step) / 2)); }
+  .cardpick__notice ~ .cardpick__note { display: none; }
+  /* the note itself (two sentences since #877: two or three lines from 大 up), capped and set closer like the lines above:
+     at 特大 in English on a 667×375 phone its three lines took 59 px and left the grid 125 px, a row and a quarter of tiles
+     (#877 review). [ASSUMED] the cap and the 1.3 */
+  .cardpick__note { --lh: 1.3; font-size: min(calc(.15 * var(--t)), calc(11px + var(--t-step) / 2)); }
   .rs-foot { padding-bottom: 8px; gap: 8px; }
   /* the mode line, the status line (a spectator's runs to two lines) and 独立模拟's briefing, capped so the seat cards keep
      their height (at 特大 the .28 × --t status took four lines on a 640×360 phone and left the cards 40 px); each a pixel
@@ -911,7 +946,7 @@
 }
 .rs-pill__ver .icon { color: #9fd3ff; }
 .rs-pill__vername { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.rs-pill__ver:disabled { cursor: default; opacity: .7; }
+.rs-pill__ver:disabled { cursor: var(--sp-cursor-default, default); opacity: .7; }
 .rs-pill__ver.is-ro { cursor: help; }
 .rs-pill__ver:hover:not(:disabled), .rs-pill__ver:focus-visible { filter: brightness(1.2); }
 .rs-opts__ver { color: #cfe9ff; }
@@ -1031,7 +1066,7 @@
 .rs-seats--large .rseat__plus::after { height: 5px; }
 .rs-seats--large .rseat__invite b { font-size: calc(.18 * var(--t)); }
 .rs-seats--large .rseat:not(.is-lit) .rseat__state, .rs-seats--large .rseat__state { font-size: calc(.16 * var(--t)); }
-.rseat__swap { position: absolute; top: .36rem; left: .06rem; z-index: 5; width: .34rem; height: .34rem; display: grid; place-items: center; cursor: pointer;
+.rseat__swap { position: absolute; top: .36rem; left: .06rem; z-index: 5; width: .34rem; height: .34rem; display: grid; place-items: center; cursor: var(--sp-cursor-pointer, pointer);
   border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; }
 .rseat__swap.is-on { border-color: var(--mint-400, #5fe0b5); }
 .rseat__swap .icon { width: 70%; height: 70%; }
@@ -1163,12 +1198,12 @@
 .rs-access--ro { gap: .06rem; padding: 0 .14rem; }
 .rs-access--ro.is-private { color: #ffc45c; }
 .rs-access__seg { display: inline-flex; height: calc(100% - .12rem); min-height: 26px; border: 1px solid rgba(255, 255, 255, .22); border-radius: .04rem; overflow: hidden; }
-.rs-access__opt { display: inline-flex; align-items: center; gap: .05rem; padding: 0 .12rem; font: inherit; color: #9aa3a0; background: none; border: 0; cursor: pointer; }
+.rs-access__opt { display: inline-flex; align-items: center; gap: .05rem; padding: 0 .12rem; font: inherit; color: #9aa3a0; background: none; border: 0; cursor: var(--sp-cursor-pointer, pointer); }
 .rs-access__opt + .rs-access__opt { border-left: 1px solid rgba(255, 255, 255, .22); }
 .rs-access__opt:hover:not(.is-on):not(:disabled) { color: #fff; background: rgba(255, 255, 255, .06); }
-.rs-access__opt.is-on { color: #08221b; background: #4fe8c0; font-weight: 700; cursor: default; }
+.rs-access__opt.is-on { color: #08221b; background: #4fe8c0; font-weight: 700; cursor: var(--sp-cursor-default, default); }
 .rs-access.is-private .rs-access__opt.is-on { background: #ffc45c; color: #2a1d02; }
-.rs-access__opt:disabled:not(.is-on) { opacity: .5; cursor: default; }
+.rs-access__opt:disabled:not(.is-on) { opacity: .5; cursor: var(--sp-cursor-default, default); }
 .rs-access__pw { display: inline-flex; align-items: center; gap: .06rem; height: calc(100% - .12rem); min-height: 26px; padding: 0 .08rem;
   border: 1px dashed rgba(255, 196, 92, .5); border-radius: .04rem; cursor: text; }
 .rs-access__pw:hover { border-color: #ffc45c; }
@@ -1279,7 +1314,7 @@
 .clog__in .ewheel__panel { left: auto; right: 0; }
 .clog__mini {
   min-width: 24px; height: 22px; display: grid; place-items: center; padding: 0 .06rem;
-  border: 1px solid var(--line-2); background: rgba(0, 0, 0, .4); color: var(--text-lo); cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(0, 0, 0, .4); color: var(--text-lo); cursor: var(--sp-cursor-pointer, pointer);
 }
 .clog__mini:hover { color: var(--mint-400); border-color: var(--mint-700); }
 .clog__mini .icon { width: 14px; height: 14px; }
@@ -1309,7 +1344,7 @@
 .clog__new {
   position: absolute; left: 50%; bottom: max(.5rem, calc(38px * var(--sp-ui, 1))); transform: translateX(-50%); z-index: 1;
   padding: .02rem .12rem; border: 0; border-radius: .2rem; background: var(--mint-600); color: var(--text-on-mint);
-  font: inherit; font-weight: 600; font-size: calc(.16 * var(--t)); white-space: nowrap; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: calc(.16 * var(--t)); white-space: nowrap; cursor: var(--sp-cursor-pointer, pointer);
 }
 .clog__in { display: flex; gap: .06rem; align-items: center; padding: .05rem .08rem; border-top: 1px solid var(--line); }
 .clog__box {
@@ -1325,7 +1360,7 @@
 }
 .clog-mini__btn {
   display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(8, 11, 10, .9);
-  border: 1px solid var(--mint-700); color: var(--mint-400); font-weight: 600; font-size: min(calc(.33 * var(--t)), calc(15px + var(--t-step))); cursor: pointer;
+  border: 1px solid var(--mint-700); color: var(--mint-400); font-weight: 600; font-size: min(calc(.33 * var(--t)), calc(15px + var(--t-step))); cursor: var(--sp-cursor-pointer, pointer);
 }
 .clog-mini__btn .icon { width: 16px; height: 16px; }
 .clog-mini__badge { margin-left: auto; background: var(--red); color: #fff; border-radius: 9px; padding: 0 6px; font-size: min(calc(.28 * var(--t)), calc(13px + var(--t-step))); }
