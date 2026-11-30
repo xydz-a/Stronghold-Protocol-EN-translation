@@ -1,5 +1,6 @@
 // Real browser / server checks for local identity recovery, per-operator voice, install offers and large text.
 import { seedReleaseRead } from '../helpers/releaseNotes.js';
+import { seedLoadoutView } from '../helpers/loadoutView.js';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
