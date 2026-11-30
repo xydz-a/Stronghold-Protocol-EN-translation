@@ -24,7 +24,7 @@ const BORROWED = [
   [MatchCombat, ['newBattle', '_normalOpts', '_sanitizeSpawns']],
   [MatchSpDraft, ['autoPickPersonalChoice', 'pickPersonalChoice', 'addBounty', 'offerBountyChoice', 'rollItemId', 'rollPool', 'spCardAvailable']],
   [MatchViews, ['_bossMateOf', 'bossMateView', 'nextEnemiesFor', 'prepMapChars']],
-  [MatchPhases, ['bandTaken']],
+  [MatchPhases, ['bandTaken', 'bondChoiceOpen']],
 ];
 
 const noop = () => undefined;
