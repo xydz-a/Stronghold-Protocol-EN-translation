@@ -47,7 +47,8 @@ test('render/app.js rebuilds the effects and redraws the impostors on Pixi\'s co
   const at = app.indexOf('const onContextChange = {');
   assert.ok(at > 0, 'a contextChange listener');
   const block = app.slice(at, app.indexOf('\n  };', at));
-  for (const call of ['ofx.contextLost()', 'terrainOfx.contextLost()', 'impostors.contextLost()']) assert.ok(block.includes(call), call);
+  // (fork) no separate terrain effects renderer: the fork's grass loops run on ofx
+  for (const call of ['ofx.contextLost()', 'impostors.contextLost()']) assert.ok(block.includes(call), call);
   assert.match(block, /for \(const v of views\.values\(\)\) if \(v\.imp\) v\.imp\.dirty = true;/, 'battle / prep impostors redrawn');
   assert.match(block, /for \(const v of penViews\.values\(\)\) if \(v\.imp\) v\.imp\.dirty = true;/, 'pen impostors redrawn');
   assert.match(app, /app\.renderer\.runners\.contextChange\.add\(onContextChange\)/, 'registered on the renderer');
