@@ -1039,7 +1039,7 @@ export function LobbyScreen() {
     if (grandPriv && !ROOM_PASSWORD_RE.test(grandPw)) return;
     run('create', () => net.request('room.create', { mode: 'coop', capacity: 8, difficulty: shownCoop, ...(versions ? { version } : {}), ...(grandPriv ? { password: grandPw } : {}),
       ...(grandOfa ? { oneForAll: true } : {}), ...(testMode && asTest ? { test: true } : {}),
-      ...(lobbyRoomPlugins !== undefined ? { plugins: lobbyRoomPlugins } : {}) }).then(() => sendRememberedAiLast('coop', (type, fields) => net.request(type, fields))));
+      ...(lobbyRoomPlugins !== undefined ? { plugins: lobbyRoomPlugins } : {}) }));
   };
   // (fork) 单人匹配: the queue at the co-op difficulty shown; the lobby stays on screen while queued
   const joinQueue = () => run('create', async () => {

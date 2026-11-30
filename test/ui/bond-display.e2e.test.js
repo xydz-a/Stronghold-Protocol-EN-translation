@@ -24,7 +24,7 @@ test('active bonds draw a full ring at every tier (规程 1_1 with the numeral, 
   const srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true });
   let browser;
   try {
-    browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--no-proxy-server'] });
+    browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--no-proxy-server', '--mute-audio'] });
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));

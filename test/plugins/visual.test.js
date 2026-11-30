@@ -391,33 +391,8 @@ describe('resolution, merge, application', () => {
     assert.equal(failed.chars.char_102_texas.skins['char_102_texas@sightseer#2'].name, '悠然假日');
   });
 
-  test('an outfit\'s own lines are composed under its skin with /p/ URLs; a file that failed is left out (#733, §37.330)', async () => {
-    const { voiceLine, wornOutfit } = await import('../../public/js/audio.js');
-    const key = 'char_102_texas@epoque#7';
-    const r = read({ chars: { char_102_texas: { skins: { [key]: { name: '意志', voice: { select: ['v/s1.mp3', 'v/s2.ogg'] }, voiceJp: { select: 'v/s2.ogg' } } } } } });
-    assert.deepEqual(r.problems, []);
-    const doc = setDoc([{ id: 'p', ops: r.ops }]);
-    const prep = prepareVisualDoc(doc);
-    assert.deepEqual([prep.droppedCount, prep.dropped], [0, []]);
-    const out = compose(VANILLA, doc);
-    const url = (rel) => `/p/p/${sha(rel).slice(0, 8)}/${rel}`;
-    assert.deepEqual(out.chars.char_102_texas.skins[key], { name: '意志', voice: { select: [url('v/s1.mp3'), url('v/s2.ogg')] }, voiceJp: { select: url('v/s2.ogg') } });
-    assert.deepEqual(out.audio.voice.char_102_texas, VANILLA.audio.voice.char_102_texas, 'the operator\'s own lines untouched');
-    // what the client plays from the composed manifest: the outfit's line for the slot it has, the operator's for the rest
-    const outfit = wornOutfit(out, 'char_102_texas', key);
-    assert.equal(voiceLine(out.audio, 'char_102_texas', 'select', 'cn', () => 0, true, outfit).url, url('v/s1.mp3'));
-    assert.equal(voiceLine(out.audio, 'char_102_texas', 'skill1', 'cn', () => 0, true, outfit).url, '/assets/audio/voice/cn/texas/s1.mp3');
-    assert.deepEqual(voiceLine(out.audio, 'char_102_texas', 'select', 'jp', () => 0, true, outfit), { url: url('v/s2.ogg'), fallback: url('v/s2.ogg') },
-      '日本語: the outfit\'s JP line, its Chinese twin of the same name as the fallback');
-    // a write with a file that would not load is left out (the whole slot: the operator's own line plays there); the
-    // outfit's other writes stay
-    const failed = layVisualOps(VANILLA, [prepareVisualDoc(doc)], { failed: new Set([url('v/s1.mp3')]) }).manifest;
-    assert.equal(failed.chars.char_102_texas.skins[key].voice?.select, undefined);
-    assert.equal(failed.chars.char_102_texas.skins[key].voiceJp.select, url('v/s2.ogg'));
-    const withOwn = { ...failed, audio: { ...failed.audio, voice: { ...failed.audio.voice, char_102_texas: { select: '/assets/own.mp3' } } } };
-    assert.equal(voiceLine(withOwn.audio, 'char_102_texas', 'select', 'cn', () => 0, true, wornOutfit(withOwn, 'char_102_texas', key)).url, '/assets/own.mp3');
-  });
-
+  // (fork) upstream's #733 outfit lines (audio.js wornOutfit) are not merged: the fork's own outfit voices (docs/OUTFITS.md)
+  // speak an outfit's voice set instead
   test('what does not fit the set is dropped — its entry keeps the art beneath it; no URL is ever taken from the document', () => {
     const lockMeta = { anims: { idle: 'Idle' }, animations: { Idle: 1 }, events: [], hits: {}, bounds: null };
     const spine = (o) => ({ at: ['chars', 'char_102_texas', 'spine', 'front'], spine: { skel: 'spine/front/t.skel', atlas: 'spine/front/t.atlas', textures: ['spine/front/t.png'], pma: false, meta: lockMeta, ...o } });

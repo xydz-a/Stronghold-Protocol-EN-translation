@@ -26,7 +26,7 @@ describe('operator attack facing in headless Chrome', { skip, timeout: 180000 },
     const puppeteer = (await import('puppeteer-core')).default;
     const { startServer } = await import('../../server/index.js');
     srv = await startServer({ port: Number(process.env.PORT) || 0, host: '127.0.0.1', quiet: true });
-    browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-first-run'] });
+    browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-first-run', '--mute-audio'] });
     mkdirSync(OUT, { recursive: true });
   });
   after(async () => {

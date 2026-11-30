@@ -94,7 +94,7 @@ test('canvas shop: hotspots on top, fold state, accessibility and context loss a
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--no-sandbox', '--no-first-run', '--force-device-scale-factor=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: ['--no-sandbox', '--no-first-run', '--force-device-scale-factor=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'],
   });
   const problems = [];
   const open = async (width, height) => {

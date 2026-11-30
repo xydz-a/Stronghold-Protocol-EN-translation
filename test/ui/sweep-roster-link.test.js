@@ -103,6 +103,6 @@ test('source contracts: report members link only with a row, the report restores
   assert.doesNotMatch(lo, /onClick=\$\{closeLoadout\}/);
   assert.match(lo, /if \(!list\.some\(\(c\) => c\.chessId === id\)\) clearFilters\(\);/);
   const css = read('public/css/screens/sweep.css');
-  assert.match(css, /button\.sw-op \{[^}]*cursor: pointer;/);
+  assert.match(css, /button\.sw-op \{[^}]*cursor: var\(--sp-cursor-pointer, pointer\);/);
   assert.match(css, /\.sw-op\.is-link:hover/);
 });
