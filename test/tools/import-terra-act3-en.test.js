@@ -55,7 +55,8 @@ test('built act3 en.json localizes Talulah, garrison_23_a, Amiya strategy, and k
   assert.equal(en.files.bands.band_amiya.name, 'Amiya');
   assert.equal(en.files.bands.band_amiya.effectName, 'Wills As One');
   assert.ok(en.files.bands.band_amiya.desc.includes('Passive'));
-  assert.equal(en.files.factions.types.REBORN.name, 'Tactical Training/Revival');
+  // (fork) the fork's community dictionary (tools/i18n/dict-en.act3autochess-v3_1.json) names a few terms its own way
+  assert.equal(en.files.factions.types.REBORN.name, 'Special Training Enemies · Revival');
 
   // Operator kit texts from autochess-kits.json (skill name + rendered desc)
   const talulahSkill = en.files.chess.chess_char_6_16_a.skill;
@@ -92,7 +93,7 @@ test('act3 command skills (replace-command draft) are English from TL', () => {
   assert.ok(existsSync(EN), 'run node tools/build-version-i18n.mjs');
   const en = JSON.parse(readFileSync(EN, 'utf8'));
   const price = en.files.bands.band_price.skills[0].descRaw;
-  assert.match(price, /Insider Supply/);
+  assert.match(price, /Inside Supplier/);   // (fork) dictionary wording (Terra: Insider Supply)
   assert.match(price, /Click to use/);
   assert.ok(!/消耗|内部货源/.test(price), price);
   assert.ok(!/\(Cost \d+\)/.test(price), 'skill row omits Cost (HUD shows it)');
@@ -100,7 +101,7 @@ test('act3 command skills (replace-command draft) are English from TL', () => {
   assert.match(jengaActive, /Clause Amendment/);
   assert.match(jengaActive, /Drag to use/);
   assert.ok(!/解锁|条文修正/.test(jengaActive), jengaActive);
-  assert.ok(en.files.effects.aceffect_band_73.descRaw.includes('Insider Supply'));
+  assert.ok(en.files.effects.aceffect_band_73.descRaw.includes('Inside Supplier'));
   assert.ok(en.files.effects.aceffect_band_89.descRaw.includes('Clause Amendment'));
 });
 

@@ -144,11 +144,12 @@ test('the full group set is not stale, and a superset of local-assets groups is 
   assert.equal(localGaps(sup), '');
 });
 
-test('a pre-existing 86-group extraction that still carries fonts and item is not stale', () => {
+// (fork) the fork expects two groups more than upstream (its dynamic illustrations and home backgrounds): 86 + 2
+test('a pre-existing extraction that still carries fonts and item is not stale', () => {
   const keys = [...EXPECTED_LOCAL_GROUPS, 'fonts', 'item'];
   const assessed = assessLocal(manifestOf(keys), null);
-  assert.equal(assessed.groupCount, 86);
-  assert.equal(assessed.expectedGroupCount, 84);
+  assert.equal(assessed.groupCount, EXPECTED_LOCAL_GROUPS.length + 2);
+  assert.equal(assessed.expectedGroupCount, EXPECTED_LOCAL_GROUPS.length);
   assert.deepEqual(assessed.missingGroups, []);
   assert.equal(assessed.stale, false);
   assert.equal(localGaps(assessed), '');

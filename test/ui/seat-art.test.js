@@ -463,7 +463,8 @@ test('cardGroups: 第二期下半\'s room, then 规程, 第二期上半, 第一�
   const others = rosterOperators(ROSTER, { exclude: new Set(room.map((c) => c.charId)) });
   const groups = cardGroups(room, others, 'act2autochess');
   assert.deepEqual(groups.map((g) => g.key), ['room', 'act3autochess@V3_1', 'act2autochess@V2_1', 'act1autochess']);
-  assert.deepEqual(groups.map((g) => g.ops.length), [187, 42, 6, 15]);
+  // (fork) 第二期下半 counts 丰川祥子 too (188)
+  assert.deepEqual(groups.map((g) => g.ops.length), [188, 42, 6, 15]);
   assert.deepEqual(groups.map((g) => g.version), ['act2autochess', 'act3autochess@V3_1', 'act2autochess@V2_1', 'act1autochess']);
   const ids = groups.flatMap((g) => g.ops.map((c) => c.charId));
   assert.equal(new Set(ids).size, ids.length, 'each operator once');
@@ -491,7 +492,7 @@ test('cardGroups: 第二期下半\'s room, then 规程, 第二期上半, 第一�
   assert.ok(skadi.periods.includes('act2autochess') && skadi.periods.includes('act3autochess@V3_1'), skadi.periods.join());
   const g3 = cardGroups(hiddenRoom, hiddenOthers, 'act2autochess');
   assert.equal(g3.find((g) => g.ops.some((c) => c.charId === 'char_263_skadi'))?.key, 'room');
-  assert.deepEqual(g3.map((g) => g.ops.length), [187, 42, 6, 15], 'the other groups as they were');
+  assert.deepEqual(g3.map((g) => g.ops.length), [188, 42, 6, 15], 'the other groups as they were');
   // empty groups go: no others, an empty room (the data still loading)
   assert.deepEqual(cardGroups(room, [], 'act2autochess').map((g) => g.key), ['room']);
   assert.deepEqual(cardGroups([], [], 'act2autochess'), []);
