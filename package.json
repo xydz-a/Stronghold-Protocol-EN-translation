@@ -34,6 +34,7 @@
     "golden:fast": "node tools/golden.mjs --fast",
     "vendor": "node tools/vendor.mjs",
     "build-data": "node tools/build-data.mjs",
+    "build:roster": "node tools/build-card-roster.mjs",
     "assets": "node tools/vendor.mjs && node tools/fetch-assets.mjs",
     "assets:release-local": "node tools/fetch-release-local.mjs",
     "clip-bounds": "node tools/assets/clip-bounds.mjs",

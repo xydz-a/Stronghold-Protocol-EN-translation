@@ -52,7 +52,7 @@ import { MatchEnemies } from '../ui/matchEnemies.js';
 import { actions, act } from '../ui/gameActions.js';
 import { normalizeDraft, normalizeVote, sortedPlayers, pregameStepCount, pregameStepIndex } from '../ui/gameLogic.js';
 import { useStore } from '../store.js';
-import { data } from '../data.js';
+import { data, useData } from '../data.js';
 import { audio } from '../audio.js';
 import { TurnBanner, TURN_BANNER_LATE_MS } from '../ui/turnBanner.js';
 import { onBootArt, preloadBootArt } from '../ui/protocolBoot.js';
@@ -434,14 +434,15 @@ export function BandDraftScreen({ held = null } = {}) {
   // outfit's pictures are not here (chessPortraitUrl) — or fail to load (the row falls back to them: §35.51)
   // (gd.backups: the room version's 自选编队 pool joins the card list, as on the room's seat cards)
   // (the same room cards the result cards read: ui/dynCards.js useMatchCards)
-  const { ctx: cards, myCard, seatOf } = useMatchCards(gd);
+  const { ctx: cards, myCard, seatOf, skinPlayersOf } = useMatchCards(gd);
+  const skinPlayers = skinPlayersOf(players);
   const localSkins = useStore((s) => s[SKINS_KEY], Object.is, skinsStore);
   const otherSkins = useStore((s) => s.otherSkins !== false, Object.is, settingsStore);
   const artOf = (p) => {
     if (p.isBot) return null;
     const seat = seatOf(p.playerId);
     const op = seatOperator(seat, cards, { myId, myCard });
-    const skin = op ? seatCardSkin(p, op.chess.charId, { myId, localSkins, players, otherSkins }) : null;
+    const skin = op ? seatCardSkin(p, op.chess.charId, { myId, localSkins, players: skinPlayers, otherSkins }) : null;
     if (!op) return null;
     // (fork, docs/OUTFITS.md) that doctor's outfit (room.state seats[].outfits), as on the room's seat cards; the default
     // portrait is the fallback

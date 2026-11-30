@@ -88,11 +88,13 @@ export function entryLead(snaps, from, ids, tiles, horizon, skip = 0) {
 
 /**
  * `views` (id → UnitView), `woundUp` (a WeakSet of the 'atk' tuples already wound up), `castStart(view, targetView, kind,
- * opts)` (render/vfx/wiring.js castStart: the official cast effects that start with the clip). The 'atk' target view is
- * passed into `windUp` so the model faces it when the clip starts (UnitView.onAttack's rule, GitHub #869). Returns
- * `run(interp, renderT)`, walking the events queued in (renderT, renderT + 1.5]. (fork) `skip(e)`: an 'atk' to leave alone.
+ * opts)` (render/vfx/wiring.js castStart: the official cast effects that start with the clip), `areaAtk` (a WeakSet of
+ * the 'atk' tuples of area attacks, render/facing.js markAreaAttacks). The 'atk' target view is passed into `windUp` so
+ * the model faces it when the clip starts (an enemy by UnitView.onAttack's rule, GitHub #869; an operator unless the
+ * attack is an area one, DESIGN §37.329). Returns `run(interp, renderT)`, walking the events queued in
+ * (renderT, renderT + 1.5]. (fork) `skip(e)`: an 'atk' to leave alone.
  */
-export function createWindUpLookahead({ views, woundUp, castStart, skip = null, attackClip = null, skillNext = null, rangeGridOf = null }) {
+export function createWindUpLookahead({ views, woundUp, castStart, skip = null, attackClip = null, skillNext = null, rangeGridOf = null, areaAtk = new WeakSet() }) {
   let upcomingT = 0;
   // the look-ahead's skill state: a ['skill', id, on] queued before an 'atk' of that unit (an instant skill sends 1, its
   // attack and 0 in one tick) — the official cast effects of the wind-up are the skill's own then
@@ -157,7 +159,7 @@ export function createWindUpLookahead({ views, woundUp, castStart, skip = null, 
     // (fork) the predicted skill swing (below) already plays this attack's clip and cast effects: only its timing
     if (v.actor?.skillSwung && v.actor.wound) {
       v.actor.skillConfirmed = true;
-      v.windUp(t - upcomingT, e[3], null, interval, target);
+      v.windUp(t - upcomingT, e[3], null, interval, target, areaAtk.has(e));
       woundUp.add(e);
       return;
     }
@@ -167,7 +169,7 @@ export function createWindUpLookahead({ views, woundUp, castStart, skip = null, 
     if (attackClip && v.actor && !v.actor.wound) v.actor.attackVariant = attackClip(v, target, e[3], skillOn);
     // (fork) an instant skill that turns on with this attack winds up on its own clip (SpineActor.skillAhead)
     if (v.actor && !v.actor.wound) v.actor.skillAhead = skillOn === true;
-    if (v.windUp(t - upcomingT, e[3], cast && cast.t === t ? cast.slot : null, interval, target)) {
+    if (v.windUp(t - upcomingT, e[3], cast && cast.t === t ? cast.slot : null, interval, target, areaAtk.has(e))) {
       woundUp.add(e);
       const a = v.actor;
       castStart(v, target, e[3], a ? { skip: a.windSkip || 0, left: a.windCastLeft || 0, skillOn } : { skillOn });

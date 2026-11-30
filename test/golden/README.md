@@ -42,20 +42,10 @@ node tools/golden.mjs --fast --list              # list only the fast subset
 GOLDEN_FULL=1 node --test test/golden.test.js   # the whole corpus (≈ 20 s with 4 worker threads)
 node --test test/golden.test.js                 # the fast subset
 npm run golden                                  # the same comparison from the tool (all families, a short report)
-npm run golden:fast                             # (fork) the tool on the fast subset only
 npm run golden:update                           # recompute and rewrite test/golden/*.json
 node tools/golden.mjs --twice                   # determinism: the corpus twice in one process, the second pass reversed
 ```
 
-- **(fork) Skipped when nothing changed.** `npm run golden` (a plain comparison, not `--update` / `--twice` /
-  `--coverage`) first hashes everything a digest can depend on: `server/`, `shared/`, `data/`, `tools/golden.mjs`,
-  `tools/versions/`, `test/golden/`, `package.json`, `package-lock.json` and the Node version. When a passing
-  comparison of the same inputs, version and families is on record in `.cache/golden-pass.json` (git-ignored, last 50
-  passes), it prints `golden: skipped …` and exits 0 at once; a whole-corpus pass also covers `--fast` / `--only`.
-  `--force` compares anyway. A full comparison costs about 33 CPU-minutes, about 8 minutes on 4 worker threads.
-- **(fork) Crew practice:** `npm run golden:fast` for a branch check; the whole corpus (`npm run golden`) when merging.
-  The tool never runs more than 4 worker threads (`--jobs` / `GOLDEN_JOBS` above 4 are capped): more threads finish
-  sooner but keep every core of the PC under full load.
 - **A refactor commit must never change these files.** Run `GOLDEN_FULL=1 node --test test/golden.test.js` before
   committing it. If a digest moves, the refactor changed behaviour: find out why (the first differing value of `snaps`
   says when two runs parted, in 10-game-second steps) instead of updating the files.
@@ -83,19 +73,31 @@ The six corpora live under `<versionSlug>/`; root JSON files remain the default.
 `node tools/golden.mjs --version act1autochess --update --twice`; the second pass reverses scenario order.
 `test/versions-golden.test.js` checks corpus identity, engine errors and representative worker execution.
 
-## (fork) Refreshing on GitHub
+## Regulation noStack layers (2026-11-26)
 
-A golden update takes the whole PC for minutes, so a Dev refreshes the files on GitHub instead
-(`.github/workflows/golden-refresh.yml`, helper `tools/golden-moved.mjs`):
+Based on dev `3f75ad535` (whose full Node 22 golden CI passed). The correction applies to the regulation
+family: noStack bonds receive no permanent or temporary layers, do not absorb highest-layer grants or affect
+helper layer ranking, and bot acquisition estimates use the same eligible targets. Covenant keeps hidden
+counts and its existing Yu exception.
 
-1. Push the branch that carries the change.
-2. On GitHub: **Actions → Golden refresh → Run workflow**, pick that branch. `versions` is `all` (the default and the
-   three historical versions, one after another) or a comma list of ids such as `act2autochess,act1autochess@V1_1`;
-   `families` is `all` or a comma list such as `roster,bonds`. A full run of every version takes about half an hour.
-3. The run's summary lists every golden file that changed and its moved, added and removed scenarios. When nothing
-   moved there is no artifact.
-4. Download the artifact `golden-refresh-<run number>` (kept 3 days), unzip it at the repository root (its files are
-   at their `test/golden/...` paths), delete `golden-refresh-summary.md`, review `git diff test/golden`, and commit the
-   files with the change that moved them, saying which scenarios moved and why.
+Every moved match was rerun on untouched dev `3f75ad535`; the original stored digest was reproduced in all ten cases.
 
-The workflow only reads the repository (`contents: read`): it never commits or pushes.
+All 256 regulation scenarios were computed: 246 unchanged and the following 10 matches updated. The roster,
+bonds, fields and DIY sections remain unchanged; stand-ins change only in `coop2-NORMAL-1-unowned-roster` (see the table). Engine/scheduler errors are zero.
+
+| Match (`act3autochess-v3_1/matches.json`) | Changed digest sections | Cause |
+| --- | --- | --- |
+| `coop2-NORMAL-3` | end, rng, rounds, players | NoStack exclusion changes highest-layer targets, acquisition estimates and downstream bot/play outcomes. |
+| `coop2-HARD-4` | rounds, players | Removal of noStack balances from prep/player records. |
+| `coop3-ABYSS-5` | end, rng, rounds, players | NoStack exclusion changes highest-layer targets, acquisition estimates and downstream bot/play outcomes. |
+| `coop4-FUNNY-6` | rounds, players | Removal of noStack balances from prep/player records. |
+| `coop4-ABYSS-7` | rounds, players | Removal of noStack balances from prep/player records. |
+| `coop2-NORMAL-8-serverrun` | players | Removal of noStack balances from prep/player records. |
+| `coop2-ABYSS-10-boosted` | end, rng, rounds, players | NoStack exclusion changes highest-layer targets, acquisition estimates and downstream bot/play outcomes. |
+| `coop2-NORMAL-1-coverage-standins` | rng, rounds, players | NoStack exclusion changes highest-layer targets, acquisition estimates and downstream bot/play outcomes. |
+| `coop2-NORMAL-5-coverage-diy` | rounds, players | Removal of noStack balances from prep/player records. |
+| `coop2-NORMAL-1-unowned-roster` | end, rng, rounds, players, standIns | NoStack exclusion changes highest-layer targets, acquisition estimates and downstream bot/play outcomes. |
+
+The full default covenant corpus (`act2autochess`, 291 scenarios) also matches unchanged. Actual-data
+regressions for all four covenant versions retain prep gains, permanent/temporary battle gains, settlement,
+pending views, helper totals and bot acquisition estimates.

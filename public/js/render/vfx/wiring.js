@@ -488,9 +488,10 @@ export class FxWiring {
   pose(v) {
     // (fork) a graphic follow's offset (units.js UnitView.followGraphic): the drawn body and the points on it move by
     // `gx` / `gy`; `ux` / `uy` / `uz` stay the unit's own place and height (`uz` without a take-off lift, which raises
-    // only the graphic holder: units.js UnitView.liftZ), where an effect its owner holds stays (playOn `keep`)
+    // only the graphic holder: units.js UnitView.liftZ), where an effect its owner holds stays (playOn `keep`); `left` the side
+    // an operator's attack turn goes to (upstream's facing, render/facing.js: settledFacing) from its first frame
     const ux = v.x, uy = v.y, z = (v.z || 0) + (v.hover || 0);
-    return { x: ux + (v.gx || 0), y: uy + (v.gy || 0), ux, uy, uz: z - (v.liftZ || 0), z, left: (v.visFacing ?? v.facing ?? 1) < 0, back: typeof v._wantsBack === 'function' ? !!v._wantsBack() && !!v.entryBack : false, view: v, tilt: this._camTilt() };
+    return { x: ux + (v.gx || 0), y: uy + (v.gy || 0), ux, uy, uz: z - (v.liftZ || 0), z, left: (v.settledFacing ?? v.visFacing ?? v.facing ?? 1) < 0, back: typeof v._wantsBack === 'function' ? !!v._wantsBack() && !!v.entryBack : false, view: v, tilt: this._camTilt() };
   }
 
   /** The battle camera's tilt (degrees from straight down), or undefined (mounts.js SKELETON_TILT). */

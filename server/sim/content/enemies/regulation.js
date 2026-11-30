@@ -6,12 +6,14 @@
 // Official numbers are read from the enemy record. Points with no blackboard are marked [ASSUMED].
 
 import { hypot, sin, cos } from '../../detmath.js';
-import { canTargetAlly } from '../../targeting.js';
+import { ALLY_COLLIDER_RADIUS, PROJECTILE_SPEEDS } from '../../constants.js';
+import { canTargetAlly, areaSelectable } from '../../targeting.js';
+import { isHpLoss } from '../../attack.js';
 import {
-  hurt, elem, areaAllies, auraAllies, remainingRoute, stayRoute, spawnChildren, nthOf, canCast, BOOM_RADIUS, auraBuff, watchDeaths,
-  unbalancedNow,
+  hurt, elem, areaAllies, areaAlliesInTiles, fieldAllies, targetsNear, auraAllies, remainingRoute, stayRoute, spawnChildren, nthOf, canCast, BOOM_RADIUS, auraBuff, watchDeaths,
+  unbalancedNow, castSlot, stepToward,
 } from './helpers.js';
-import { skill, stealth, ep, refraction, reborn, deathBoom, blockWeight } from './archetypes.js';
+import { skill, stealth, ep, refraction, reborn, deathBoom, blockWeight, noAirTargets } from './archetypes.js';
 import { rushKit } from './special.js';
 
 const num = (v, d) => {
@@ -71,7 +73,7 @@ function nearestAlly(b, src, from, range, seen) {
 
 // --- CRITIC ----------------------------------------------------------------------------------------------
 
-/** 战线推进者: the first attack after each block is ×sheltr ×(1+atk). PowerHit is not a cooldown. */
+/** 战线推进者: the first attack after each block has ATK ×sheltr ×(1+atk), before DEF. PowerHit is not a cooldown. */
 function kitChghmr(ab) {
   const sheltr = tv(ab, 'DmgUp.sheltr_atk_scale', 2.5);
   const atk = bb(ab.sk.PowerHit, 'atk', 0.8);
@@ -81,7 +83,7 @@ function kitChghmr(ab) {
     hitOut(c, b, e, a) {
       if (!a.armed || !c.dmg || !c.dmg.isAttack) return;
       a.armed = false;
-      c.dmg.mul *= sheltr * (1 + atk);
+      c.dmg.amount *= sheltr * (1 + atk);
     },
   }];
 }
@@ -110,138 +112,75 @@ function kitLtnclr(ab) {
   }];
 }
 
-/** “投石机” / “榴弹炮” 「可以抛出巨大雪球造成十字溅射伤害」「抛出雪球后只能进行近战攻击」: its first attack is a throw at its
- *  rawRangeRadius (2.5) — first_atk_scale × ATK on the target and on the units of the four tiles around it (十字) — then it
- *  only attacks its blocker [src: BWIKI “投石机” 「抛出的巨大雪球造成攻击力150%的十字溅射伤害」, 攻击范围半径 2.5]. (fork) Before:
- *  the record's range is 0, so the throw never happened (David's playtest of 2026-11-27). */
-const CROSS4 = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-function kitWingnt(ab, e0) {
+/** Target tile plus its orthogonal neighbours. The handbook cross has no radius. [ASSUMED] plus-1. */
+function plusTiles(r, c, n) {
+  const out = [[r, c]];
+  for (let i = 1; i <= n; i++) out.push([r + i, c], [r - i, c], [r, c + i], [r, c - i]);
+  return out;
+}
+
+/**
+ * “投石机” / “榴弹炮”: the first attack throws one snowball (rawRangeRadius 2.5; the built rangeRadius is 0
+ * because applyWay is MELEE). Talent FirstAttack.attack@first_atk_scale. Then melee only.
+ * The cross radius is not on the blackboard. [ASSUMED] plus-1, the target tile and four orthogonal neighbours.
+ * The client draws the existing 'lob' arc from the attack event; the sim shell uses the same speed.
+ */
+function kitWingnt(ab) {
   const scale = tv(ab, 'FirstAttack.attack@first_atk_scale', 1.5);
-  const reach = num(e0?.def?.raw?.stats?.rawRangeRadius, 0);
   return [{
     spawn(b, e) {
-      if (reach > 0) { e.base.rangeRadius = reach; e.profile.melee = false; }
+      const raw = e.def && e.def.raw && e.def.raw.stats;
+      const reach = Number(raw && raw.rawRangeRadius);
+      e.base.rangeRadius = Number.isFinite(reach) && reach > 0 ? reach : 2.5;
+      e.profile.melee = false;
+      e.profile.deferHit = true;
+      e.profile.shot = 'lob';
     },
-    hitOut(c, b, e, a) {
-      if (a.used || !c.dmg || !c.dmg.isAttack) return;
-      a.used = true;
-      c.dmg.mul *= scale;
-      const t = c.target;
-      if (t) {
-        const r0 = Math.round(t.y), c0 = Math.round(t.x);
-        for (const u of b.allies()) {
-          if (!u.alive || u === t || u.isFlying) continue;
-          const dr = Math.round(u.y) - r0, dc = Math.round(u.x) - c0;
-          if (CROSS4.some(([pr, pc]) => pr === dr && pc === dc)) hurt(b, e, u, e.s.atk * scale, 'phys', { tags: ['snowball'] });
-        }
-        b.fx('blast', { x: t.x, y: t.y, r: 1, id: e.id, kind: 'snowball' });
-      }
+    attack(c, b, e, a) {
+      if (a.thrown) return;
+      a.thrown = true;
+      const atk = e.s.atk * scale;
       e.profile.melee = true;
+      e.profile.deferHit = false;
       e.base.rangeRadius = 0;
+      for (const t of c.targets) {
+        b.addProjectile({
+          from: e, target: t, speed: PROJECTILE_SPEEDS.lob, visual: 'lob', source: e, hitDead: true,
+          onHit: (hit) => {
+            const r = Math.round(hit.y), col = Math.round(hit.x);
+            b.fx('explode', { x: hit.x, y: hit.y, r: 1, kind: 'snowball', tiles: plusTiles(r, col, 1) });
+            for (const u of areaAlliesInTiles(b, e, r, col, 'plus', 1)) {
+              hurt(b, e, u, atk, 'phys', { isSkill: false, tags: ['splash', 'snowball'] });
+            }
+          },
+        });
+      }
     },
   }];
 }
 
-/** 狂暴凶豕兽 「只能被阻挡数大于等于2的单位阻挡」「冲撞时逐渐加速，并对经过与阻挡自身的目标根据移动速度造成伤害」: the 加速冲撞 walk
- *  (special.js rushKit) on its Rush.mhboar_t[trigger] template — +33.3 % every 0.333 s, up to 35 layers, 晕眩 / 束缚 clear it
- *  — after Rush.mhboar_t_predelay; the first hit on its blocker adds 当前移动速度 × FirstAttack.atk_scale phys, each unit it
- *  walks over 当前移动速度 × Crash.atk_scale [src: BWIKI 狂暴凶豕兽 「移动时每0.333秒加速一次，每次提升33.3%移动速度，上限35次」
- *  「1：600至1:800额外物理伤害」]. (fork) Before: no kit (David's playtest of 2026-11-27). */
-function kitMhboar(ab) {
-  return [blockWeight(2), ...rushKit(ab, { trig: 'Rush.mhboar_t[trigger]', first: 'FirstAttack.atk_scale', predelay: 'Rush.mhboar_t_predelay.predelay', crash: 'Crash.atk_scale' })];
-}
-
-/** 赏金猎人“骑士” 「移动时逐渐加速，被阻挡后的首次攻击根据移速造成额外法术伤害」: rushKit on Rush.enemy_mmstck_t[trigger] (+50 % every
- *  0.5 s, up to 25), the first hit after a block adds 当前移动速度 × FirstAttack.atk_scale arts [src: BWIKI 赏金猎人“大骑士”
- *  「移动时每0.5秒加速一次…（眩晕、束缚会停止并清空移速叠加）」]. (fork) Before: no kit. */
-function kitMmstck(ab) {
-  return rushKit(ab, { trig: 'Rush.enemy_mmstck_t[trigger]', first: 'FirstAttack.atk_scale', type: 'arts' });
-}
-
-/** 神勇的帕拉杜利斯 「移动方向前方有我方单位时发起冲锋，击中我方单位时造成大量物理伤害」 (入戏 is not in this mode): while unblocked, its
- *  rush skill (cooldown 10, first at 5, silenceable) charges the nearest ground unit in its row or column — unblockable meanwhile —
- *  and on contact (hitbox 0.45) deals CollideChar.atk_scale_collide × ATK phys, then walks on [src: Arknights Terra Wiki
- *  Palladulis ability table]. The charge runs at PALLA_SPEED tiles/s and only along a straight line of passable ground
- *  [ASSUMED: no source gives the speed — 1.5 tiles/s, slower than the 凶豕兽's top speed (2.5) as the owner recalls it; a
- *  unit behind a wall or on high ground is not charged; user OK 2026-11-27]. (fork) Before: no kit. */
-const PALLA_SPEED = 1.5;
-const PALLA_HITBOX = 0.45;
-function kitPalla(ab) {
-  const sk = ab.sk.rush;
-  const scale = tv(ab, 'CollideChar.atk_scale_collide', 2);
-  const target = (b, e) => {
-    const r0 = Math.round(e.y), c0 = Math.round(e.x);
-    let best = null, bd = Infinity;
-    for (const u of b.allies()) {
-      if (!u.alive || !u.deployed || u.isFlying || !canTargetAlly(e, u, false)) continue;
-      const ur = Math.round(u.y), uc = Math.round(u.x);
-      if (ur !== r0 && uc !== c0) continue;
-      const d = Math.abs(ur - r0) + Math.abs(uc - c0);
-      if (d >= bd) continue;
-      const sr = Math.sign(ur - r0), sc = Math.sign(uc - c0);
-      let clear = true;
-      for (let k = 1; k <= d; k++) if (!b.grid.groundPassable(r0 + sr * k, c0 + sc * k)) { clear = false; break; }
-      if (clear) { best = u; bd = d; }
-    }
-    return best;
-  };
-  const end = (b, e, a) => {
-    a.charge = null;
-    b.removeBuff(e, 'reg:charge');
-    if (e.route) e.route.pts = null;
-  };
-  return [
-    sk && skill(sk, (b, e, a0) => {
-      const t = target(b, e);
-      if (!t) return;
-      const a = e.mem.regPalla || (e.mem.regPalla = {});
-      a.charge = t;
-      b.addBuff(e, { key: 'reg:charge', persist: true, flags: { unblockable: true, noMove: true } });
-      b.fx('phase', { x: e.x, y: e.y, id: e.id, kind: 'charge' });
-      void a0;
-    }, { sil: true, cond: (b, e) => !e.blockedBy && !(e.mem.regPalla && e.mem.regPalla.charge) && !!target(b, e) }),
-    {
-      tick(b, e, _a, dt) {
-        const a = e.mem.regPalla;
-        if (!a || !a.charge) return;
-        const t = a.charge;
-        if (!t.alive || !t.deployed || e.s.flags.stun || !e.alive) { end(b, e, a); return; }
-        const dx = t.x - e.x, dy = t.y - e.y, d = hypot(dx, dy);
-        if (d <= PALLA_HITBOX + 1e-9) {
-          hurt(b, e, t, e.s.atk * scale, 'phys', { tags: ['charge'] });
-          end(b, e, a);
-          return;
-        }
-        const step = Math.min(d - PALLA_HITBOX, PALLA_SPEED * dt);
-        e.x += (dx / d) * step;
-        e.y += (dy / d) * step;
-        e.moving = true;
-      },
+/** 雪怪小队: the same frozen-target amp as 雪怪小队破冰者, at this row's atkup.atk_scale. Regulation-only, so it stays off SPECIAL_KITS. */
+function kitSnsbr(ab) {
+  const scale = tv(ab, 'atkup.atk_scale', 1);
+  return [{
+    hitOut(c) {
+      if (!c.dmg || !c.dmg.isAttack || !c.target || !c.target.s.flags.freeze) return;
+      c.dmg.amount *= scale;
     },
-  ].filter(Boolean);
+  }];
 }
 
-/** 冰原卫法者: silenced death boom (cold and freeze); unbalanced self HP loss is not silenced. */
+/** 冰爆源石虫·α: the 冰爆源石虫 death blast. boom.freeze is the cold duration. Radius is rawRangeRadius. */
+function kitSnslime(ab, e) {
+  const scale = tv(ab, 'boom.atk_scale', 0);
+  const cold = tv(ab, 'boom.freeze', 0);
+  const raw = e.def && e.def.raw && e.def.raw.stats && e.def.raw.stats.rawRangeRadius;
+  const r = typeof raw === 'number' && raw > 0 ? raw : undefined;
+  return [deathBoom({ scale, r, status: cold > 0 ? { key: 'cold', dur: cold } : null })];
+}
+
 const KRGRG_DELAY = 1.2;   // PRTS 冰原卫法者 关于能力
 const KRGRG_R = 1.65;
-
-/**
- * (fork) 冰爆源石虫·α: the base slug's blast (special.js — phys boom.atk_scale, boom.freeze s of 寒冷, its range radius). The α had no
- * kit in upstream 0.4.0, so the 致命 one died quietly (David's playtest of 2026-11-25).
- */
-function kitSnslime(ab, e) {
-  return [deathBoom({ scale: tv(ab, 'boom.atk_scale', 0), r: (e.def.raw.stats && e.def.raw.stats.rawRangeRadius) || 1.25,
-    status: { key: 'cold', dur: tv(ab, 'boom.freeze', 0) } })];
-}
-
-/**
- * (fork) “喷射罐” / “喷爆罐”: PRTS 关于能力 「死亡后熄灭周围3x3范围内的紧急供暖器并对半径1.55范围内的我方单位造成攻击力100%的法术溅射伤害与
- * 10s寒冷（可被沉默）」 — Boom.atk_scale / Boom.freeze. No kit upstream. Silenced, it does not blast (that 「可被沉默」; the slugs' deathBoom
- * is silenceable the same way); the 紧急供暖器 part has no counterpart here.
- */
-function kitWinbom(ab) {
-  return [deathBoom({ scale: tv(ab, 'Boom.atk_scale', 1), type: 'arts', r: 1.55, status: { key: 'cold', dur: tv(ab, 'Boom.freeze', 10) } })];
-}
 
 function kitKrgrg(ab) {
   const scale = tv(ab, 'boom.atk_scale', 1);
@@ -305,243 +244,7 @@ function kitMtrbty(ab) {
   }];
 }
 
-/** 诡核集养者 / 异光体集养者 「生命值首次低于一半时，分裂自身」 — 应激性分裂: 「在自身半径0.3的范围内随机一个位置以自身当前路径召唤一个
- *  与自身生命值相同比例且无法触发技能的诡核集养者」 [src: BWIKI 异光体集养者 技能]: the first time its HP falls below
- *  0.hp_ratio, one copy (the skill's enemy_key) at a random point within the skill's offset_bound, on its remaining route,
- *  at its HP ratio; the copy never splits. Checked every 0.interval s. (fork) Before: no kit (David's playtest of
- *  2026-11-26). */
-function kitDivi(ab) {
-  const sk = ab.sk['0'];
-  const key = sv(sk?.bs, 'enemy_key');
-  const ratio = tv(ab, '0.hp_ratio', 0.5);
-  const bound = bb(sk, 'offset_bound', tv(ab, '0.offset_bound', 0.3));
-  return [{
-    iv: tv(ab, '0.interval', 0.3),
-    tick(b, e, a) {
-      if (a.split || e.mem.regNoSplit || !key || !e.alive || !(e.hpRatio < ratio)) return;
-      a.split = true;
-      const ang = b.rng() * 2 * Math.PI, d = b.rng() * bound;
-      const kids = spawnChildren(b, e, key, 1, { pos: [e.y + sin(ang) * d, e.x + cos(ang) * d], route: remainingRoute(e) });
-      for (const k of kids) {
-        k.mem.regNoSplit = true;
-        k.hp = Math.max(1, k.s.maxHp * e.hpRatio);
-      }
-    },
-  }];
-}
-
-// --- the 2026-11-27 audit: Season 3 enemies whose handbook ability had no kit (David's playtest) ---------------
-
-/** 开天汽水瓶 「移动时逐渐加速，但会持续损失生命」: every enemy_nscola[speed].interval s that it walks unblocked, move speed
- *  +move_speed (MULTIPLIER, the layers add up) up to max_time layers, and each such tick it loses fixed_value_damage HP
- *  (a 流失) [ASSUMED: the loss runs on the same interval; max_time read as a layer count, the owner's reading; user OK
- *  2026-11-27]. */
-function kitNscola(ab) {
-  const p = 'Passive.enemy_nscola[speed]';
-  const ms = tv(ab, `${p}.move_speed`, 0);
-  const iv = Math.max(0.1, tv(ab, `${p}.interval`, 0.5));
-  const maxT = tv(ab, `${p}.max_time`, 0);
-  const loss = tv(ab, 'Passive.fixed_value_damage', 0);
-  const cap = Math.max(0, Math.floor(maxT));
-  return [{
-    iv,
-    tick(b, e, a) {
-      if (!e.alive || e.blockedBy || e.s.flags.stun || e.s.flags.noMove || !(e.s.moveSpeed > 0)) return;
-      a.n = a.n ?? 0;
-      if (a.n < cap) {
-        a.n++;
-        b.addBuff(e, { key: 'reg:soda', persist: true, refresh: 'replace', mods: { moveMul: 1 + ms * a.n } });
-      }
-      if (loss > 0) b.dealHPLose({ source: e, target: e, amount: loss, type: 'true', tags: ['reg:soda'] });
-    },
-  }];
-}
-
-/** 炫目刀技厨师 「使自身周围一定范围内地面敌人的攻击速度和法术抗性提升」: ground enemies (itself excepted) within
- *  AuraAttributeUp.range_radius ASPD +attack_speed, RES +magic_resistance, DEF +def (0) [src: its talent]. */
-function kitAgactr(ab) {
-  const r = tv(ab, 'AuraAttributeUp.range_radius', 2.5);
-  const mods = { aspd: tv(ab, 'AuraAttributeUp.attack_speed', 0), resFlat: tv(ab, 'AuraAttributeUp.magic_resistance', 0) };
-  const def = tv(ab, 'AuraAttributeUp.def', 0);
-  if (def) mods.defPct = def;
-  return [{
-    iv: 0.5,
-    tick(b, e) {
-      for (const o of b.enemiesInRadius(e.x, e.y, r)) if (o !== e && o.alive && o.motion !== 'FLY') auraBuff(b, o, 'reg:chef', 0.5, mods);
-    },
-  }];
-}
-
-/** 残党乐团 / 巫王乐团 鼓手 and 圆号手 「攻击2次后，下一次攻击…」: the record's SP skill (spCost 2, +1 SP a normal attack): the
- *  third attack hits every unit in its range (鼓手, 「对攻击范围内所有目标造成溅射伤害」) or one more target (圆号手). The
- *  激昂 / 沉郁变奏 are the event's music, not in this mode. The skill line is flagged SILENCE (沉默 stops it). The 鼓手's
- *  record range is −1: DRUM_RANGE [ASSUMED: no source gives its radius here; 2 tiles, the owner's call; user OK
- *  2026-11-27]. */
-const DRUM_RANGE = 2;
-function kitOrchestra(kind) {
-  return (ab, e0) => {
-    const sk = ab.sk.aoeAttack || ab.sk.attackTwoTarget;
-    const cost = Math.max(1, num(sk?.sp, 2));
-    const raw = num(e0?.def?.raw?.stats?.rawRangeRadius, 0);
-    return [{
-      spawn(b, e) {
-        if (kind === 'drum' && !(e.base.rangeRadius > 0)) { e.base.rangeRadius = raw > 0 ? raw : DRUM_RANGE; e.profile.melee = false; }
-      },
-      // silenced, the armed extra target lapses
-      tick(b, e) { if (kind === 'horn' && e.s.flags.silence) e.profile.maxTargets = 1; },
-    }, {
-      sil: true,
-      attack(c, b, e, a) {
-        a.sp = (a.sp ?? 0) + 1;
-        if (a.sp < cost) return;
-        if (a.sp === cost) { if (kind === 'horn') e.profile.maxTargets = 2; return; }   // the next attack is the skill's
-        a.sp = 0;
-        if (kind === 'horn') { e.profile.maxTargets = 1; return; }
-        const t = c.targets ? c.targets[0] : c.target;
-        for (const u of areaAllies(b, e, e.x, e.y, e.base.rangeRadius)) {
-          if (u !== t && u.alive) hurt(b, e, u, e.s.atk, e.def.dmgType === 'arts' ? 'arts' : 'phys', { isSkill: false, tags: ['drumSplash'] });
-        }
-      },
-    }];
-  };
-}
-
-/** 雪怪小队 「攻击被冻结的目标时攻击力提升」: ×atkup.atk_scale on a frozen target [src: its talent]. */
-function kitSnsbr(ab) {
-  const scale = tv(ab, 'atkup.atk_scale', 1);
-  return [{ hitOut(c) { if (c.dmg && c.dmg.isAttack && c.target && c.target.s.flags.freeze) c.dmg.mul *= scale; } }];
-}
-
-/** 沸血骑士团精锐 「每有一个敌人死亡时攻击力与攻击速度提升，最多提升10次」: each other enemy's knock-down ATK +enhance.atk, ASPD
- *  +enhance.attack_speed, up to enhance.max_stack_cnt times [src: its talent]. */
-function kitWdkght(ab) {
-  const atk = tv(ab, 'enhance.atk', 0), aspd = tv(ab, 'enhance.attack_speed', 0);
-  const max = Math.max(0, Math.floor(tv(ab, 'enhance.max_stack_cnt', 0)));
-  return [{
-    spawn(b, e) { watchDeaths(b, e); },
-    otherDeath(c, b, e, a) {
-      const v = c.unit;
-      if (!v || v === e || v.side !== 'enemy' || c.reason !== 'killed' || !e.alive) return;
-      a.n = Math.min(max, (a.n ?? 0) + 1);
-      b.addBuff(e, { key: 'reg:bloodboil', persist: true, visible: true, refresh: 'replace', mods: { atkPct: atk * a.n, aspd: aspd * a.n } });
-    },
-  }];
-}
-
-/** 萨卡兹子裔补给车 / 改装补给车 「在场时，重生造物的攻击力提升且攻击附带凋亡损伤」: while one stands, every 大君之触 / 之赐 on the
- *  field ATK +attr_buff.atk per 补给车, up to max_valid_stack_cnt, and its attacks add aura.ep_damage_ratio × ATK 凋亡损伤 [src:
- *  their talents]. */
-const DZOM_KEYS = new Set(['enemy_1220_dzoms', 'enemy_1220_dzoms_2', 'enemy_1221_dzomg', 'enemy_1221_dzomg_2']);
-function kitDsuply(ab, e0) {
-  const p = e0?.defId?.endsWith('_2') ? 'aura.enemy_dsuply_2_t[attr_buff]' : 'aura.enemy_dsuply_t[attr_buff]';
-  const atk = tv(ab, `${p}.atk`, 0);
-  const max = Math.max(1, Math.floor(tv(ab, `${p}.max_valid_stack_cnt`, 1)));
-  const ratio = tv(ab, 'aura.ep_damage_ratio', 0);
-  return [{
-    iv: 0.5,
-    tick(b, e) {
-      const n = Math.min(max, b.enemies.filter((o) => o.alive && o.defId.startsWith('enemy_1224_dsuply')).length);
-      for (const o of b.enemies) {
-        if (!o.alive || !DZOM_KEYS.has(o.defId)) continue;
-        b.addBuff(o, { key: 'reg:dsuply', duration: 0.6, refresh: 'replace', mods: { atkPct: atk * n }, data: { ep: ratio } });
-      }
-    },
-  }];
-}
-
-/** 恶尘源石虫 「死亡时对周围我方单位造成物理伤害」: Boom.atk_scale × ATK phys on a knock-down, the slugs' radius. The 源石污染区
- *  and the 活性源石风暴 are not in this mode. */
-function kitLrboom(ab) {
-  return [deathBoom({ scale: tv(ab, 'Boom.atk_scale', 1) })];
-}
-
-/** 纤核漂游者 「优先攻击高台单位」「攻击附带神经损伤」: 0.attack@ep_damage_ratio × ATK neural on a hit; its target sort puts units
- *  on high ground first (only those while one is in reach). */
-function kitDsflys(ab) {
-  const reach = (e) => (e.base.rangeRadius || 0) + 0.25;
-  return [ep('neural', tv(ab, '0.attack@ep_damage_ratio', 0)), {
-    // while a unit on high ground is in reach, only those are candidates (e.profile.canTarget, ai.js attackTargets)
-    spawn(b, e) { e.profile.canTarget = (u) => !e.mem.regHigh || !u.ground; },
-    tick(b, e) {
-      e.mem.regHigh = b.allies().some((u) => u.alive && u.deployed && !u.ground && canTargetAlly(e, u, true) && hypot(u.x - e.x, u.y - e.y) <= reach(e));
-    },
-  }];
-}
-
-/** 聆风猎手 「受到攻击时传送到攻击者身边」: its Blink (cooldown 30, ready at once): hit by a unit, it moves to the free passable
- *  ground tile next to that unit nearest to itself. */
-function kitShkrbt(ab) {
-  const sk = ab.sk.Blink;
-  const cd = num(sk?.bb?.cooldown, num(sk?.cd, 30));
-  return [{
-    taken(c, b, e, a) {
-      const s = c.source;
-      if (!s || s.side !== 'ally' || !s.alive || !e.alive || e.s.flags.stun || e.s.flags.silence) return;
-      if (a.at != null && b.time - a.at < cd - 1e-9) return;
-      const r0 = Math.round(s.y), c0 = Math.round(s.x);
-      let best = null, bd = Infinity;
-      for (const [dr, dc] of CROSS4) {
-        const r = r0 + dr, c = c0 + dc;
-        if (!b.grid.inRect(r, c) || !b.grid.groundPassable(r, c)) continue;
-        const d = hypot(c - e.x, r - e.y);
-        if (d < bd - 1e-9) { bd = d; best = [r, c]; }
-      }
-      if (!best) return;
-      a.at = b.time;
-      if (e.blockedBy) b._unblock(e);
-      e.x = best[1]; e.y = best[0];
-      if (e.route) e.route.pts = null;
-      b.fx('blink', { x: e.x, y: e.y, id: e.id });
-    },
-  }];
-}
-
-/** 内测版自助出餐终端 「每隔一段时间召唤1个<迷茫的修理小助手>」: its Spawn skill (cooldown 5, first at 3) — one enemy_key at its
- *  position on its remaining route. */
-function kitMpbarr(ab) {
-  const sk = ab.sk.Spawn;
-  const key = sv(sk?.bs, 'enemy_key');
-  return [sk && key && timed(sk, (b, e) => { spawnChildren(b, e, key, 1, { pos: [e.y, e.x], route: remainingRoute(e) }); })].filter(Boolean);
-}
-
-/** 遮天面包机 「未被阻挡时持续对周围我方单位造成溅射伤害」: every Passive.interval s while unblocked, Passive.atk_scale × ATK phys
- *  to every unit within Passive.range_radius [src: its talent]. */
-function kitNsbomb(ab) {
-  const iv = Math.max(0.1, tv(ab, 'Passive.interval', 2.5));
-  const r = tv(ab, 'Passive.range_radius', 1), scale = tv(ab, 'Passive.atk_scale', 1);
-  return [{
-    iv,
-    tick(b, e) {
-      if (e.blockedBy || !e.alive) return;
-      for (const u of areaAllies(b, e, e.x, e.y, r)) hurt(b, e, u, e.s.atk * scale, 'phys', { tags: ['toaster'] });
-    },
-  }];
-}
-
-/** 微核沉积者 「更容易被我方攻击」: taunt level +1. Its 赘生甲壳 is left out (owner's call, 2026-11-26). */
-function kitDsshel() {
-  return [{ spawn(b, e) { b.addBuff(e, { key: 'ab:taunt', mods: { taunt: 1 }, persist: true }); } }];
-}
-
-/** 新生血裔 「被击倒时留下<血珀>」 (Summon.enemy_key, stationary, outside the count) and 「攻击时恢复攻击伤害一定比例的生命」
- *  (vampire.heal_scale × the damage its hits deal); 「根据目标当前阻挡的敌人数量增加攻击力」: ×(DamageUp.add_on +
- *  DamageUp.scale_ratio × the enemies its target blocks) [ASSUMED: the two keys read as that factor; user OK 2026-11-27]. */
-function kitDfello(ab) {
-  const key = sv(ab.tS, 'Summon.enemy_key');
-  const cnt = tv(ab, 'Summon.cnt', 1);
-  const heal = tv(ab, 'vampire.heal_scale', 0);
-  const base = tv(ab, 'DamageUp.add_on', 1), per = tv(ab, 'DamageUp.scale_ratio', 0);
-  return [{
-    hitOut(c) { if (c.dmg && c.dmg.isAttack && c.target) c.dmg.mul *= base + per * (c.target.blocking?.length ?? 0); },
-    dealt(c, b, e) { if (heal > 0 && c.amount > 0 && e.alive) b.heal(e, e, c.amount * heal); },
-    death(c, b, e) {
-      if (c.reason !== 'killed' || !key || !(cnt > 0)) return;
-      spawnChildren(b, e, key, cnt, { route: stayRoute(e), countInTotal: false, mods: null });
-    },
-  }];
-}
-
-// --- 直击: row / column shots at the first unit in line ------------------------------------------------------
+// --- (fork) 直击: row / column shots at the first unit in line ------------------------------------------------------
 
 const LINE_DIRS = Object.freeze([[0, 1], [0, -1], [1, 0], [-1, 0]]);
 /** Seconds between the shots of one 直击 volley [ASSUMED: no source gives the spacing; 0.3 s is what 马特奥的近卫's two
@@ -601,17 +304,6 @@ function lineVolley(b, e, n, hit) {
   for (let i = 1; i < n; i++) b.after(LINE_SPACING * i, go, { owner: e });
 }
 
-/** 速射轻弩手 / 速射劲弩手 「与我方处于同一直线上时进行直击：向目标方向发射3支弩箭」: each 弩箭 100% ATK phys on the first unit
- *  in line [src: BWIKI 速射劲弩手 速射直击]. (fork) Before: no kit, so with its 0 range it never attacked (David's playtest
- *  of 2026-11-26). */
-const GUNSHO_ARROWS = 3;
-function kitGunsho(ab) {
-  const sk = ab.sk.CrossAttack;
-  return [sk && skill(sk, (b, e) => {
-    lineVolley(b, e, GUNSHO_ARROWS, (t) => hurt(b, e, t, e.s.atk * bb(sk, 'atk_scale', 1), 'phys'));
-  }, { sil: true, cond: (b, e) => lineTargets(b, e).length > 0 })];
-}
-
 /** 马特奥的近卫: 直击 「向目标方向发射2枚爆破弹」 — each blasts projectile_range around the first unit in line, ATK ×
  *  atk_scale phys [src: BWIKI 马特奥的近卫 爆破弹 「对首位目标周围半径1.1范围内的单位造成…物理伤害」]; unblocked damage
  *  resistance. (fork) Before: projectile_range was read as the reach, so it shot only at units within 1.1 tiles. */
@@ -639,35 +331,6 @@ function kitBdguad(ab) {
   ].filter(Boolean);
 }
 
-/** 无畏掷弹兵 「未被阻挡状态下首次受到伤害时，向上下左右各发出一枚爆破弹，之后移动速度提升且重量下降」: once, at the first damage
- *  it takes while unblocked, one Bomb down each of the four lines; each explodes on the first unit it meets, ATK × atk_scale
- *  (200%) phys within projectile_range (1.1) — a line with nobody in it hits nothing; then it moves faster and its weight
- *  drops by Light.mass_level (−2) [src: handbook line; David 2026-11-26]. Move speed ×(1 + Light.move_speed): the text
- *  says it rises, so the 0.7 is the raise (a ×0.7 would slow it). */
-function kitBoomer(ab) {
-  const sk = ab.sk.Bomb;
-  const moveUp = tv(ab, 'Light.move_speed', 0);
-  const mass = tv(ab, 'Light.mass_level', 0);
-  return [{
-    sil: true,
-    taken(c, b, e, a) {
-      if (a.thrown || e.blockedBy || !e.alive || !(c.amount > 0)) return;
-      a.thrown = true;
-      b.addBuff(e, { key: 'reg:aim', duration: LINE_STAND, refresh: 'replace', flags: { noMove: true } });
-      const r = bb(sk, 'projectile_range', 1.1);
-      const scale = bb(sk, 'atk_scale', 2);
-      for (const { dir } of lineTargets(b, e)) {
-        lineShot(b, e, dir, (t) => {
-          for (const u of areaAllies(b, e, t.x, t.y, r)) hurt(b, e, u, e.s.atk * scale, 'phys');
-          b.fx('blast', { x: t.x, y: t.y, r, id: e.id });
-        });
-      }
-      b.addBuff(e, { key: 'reg:light', persist: true, visible: true, mods: { moveMul: 1 + moveUp, massFlat: mass } });
-    },
-  }];
-}
-
-/** 魂灵法骸: the cooldown stands in for one orbiting fragment (no stage-prop pickup). [ASSUMED] */
 // (fork) 魂灵涡流 pickup, shared by 聚焦 / 棱镜魂灵残迹 and 注能 / 粹影魂灵法骸 — PRTS 关于能力: 「魂灵涡流进入自身半径0.25范围内时，若
 // 自身充能未达到上限（3层）且未处于消失状态，则获得1层充能，并令此魂灵涡流立刻退场（不可对空）」. The vortex leaves the field: no kill, no
 // bounty, no leak (Battle.withdrawEnemy). Upstream 0.4.0 had no pickup: the remnant never fired, the husk summoned for free.
@@ -748,7 +411,7 @@ function kitLrwzrd(ab) {
   ];
 }
 
-/** 注能 / 粹影魂灵法骸: each 魂灵残片 costs one 魂灵涡流 (PRTS 「保有魂灵涡流时，消耗魂灵涡流召唤一个…最多持有3个魂灵残片」). */
+/** 魂灵法骸 / 注能 / 粹影魂灵法骸: each 魂灵残片 costs one 魂灵涡流 (PRTS 「保有魂灵涡流时，消耗魂灵涡流召唤一个…最多持有3个魂灵残片」). */
 function kitLrmzrd(ab) {
   const sk = ab.sk.summonFireball;
   const scale = bb(sk, 'atk_scale', 1);
@@ -814,24 +477,38 @@ function kitDeathrattle(ab) {
 function kitDthrowDeath(ab) {
   const key = sv(ab.tS, 'Attack.enemy_key');
   const delay = tv(ab, 'Attack.delay', 1);
-  // 「远程攻击，攻击时射出会延时爆炸的弹药，造成范围物理伤害」: its normal attack lands a shell instead of hitting; the shell
-  // explodes attack@projectile_delay_time s later, its attack's damage (phys) to every unit within
-  // attack@projectile_radius of where it landed [src: BWIKI 萨卡兹子裔毁击者 「攻击在延迟4s后对目标半径1.1范围内所有我方单位造成物理
-  // 伤害」]. (fork) Before: an ordinary ranged hit (David's playtest of 2026-11-26).
-  const fuse = tv(ab, 'Attack.attack@projectile_delay_time', 0);
+  return [{ death(c, b, e) { if (c.reason === 'killed') replaceLater(b, e, key, delay); } }];
+}
+
+/**
+ * 萨卡兹子裔轰击者 / 毁击者: PRTS 萨卡兹子裔轰击者 「攻击发射高爆弹，抵达目标位置后延迟4s引爆，对半径1.1范围内的我方单位造成物理伤害」.
+ * The attack is the engine's (cooldown, stand, the 'atk' event of kind 'bomb'); its shell (projectile_enemy_dthrow: a
+ * ParacurveMovement at `_speed` 8 = PROJECTILE_SPEEDS.bomb, `_delayTime` 4) flies to where the target stood, then blows up
+ * `Attack.attack@projectile_delay_time` s later on every ally its area selection takes within
+ * `Attack.attack@projectile_radius` — whoever stands there then, the dead thrower's shell too (the projectile is not
+ * managed by its source). [ASSUMED] 100 % of the ATK at the throw (no multiplier in the data or the PRTS line). The death
+ * replacement stays kitDthrowDeath's.
+ */
+function kitDthrow(ab) {
+  const delay = tv(ab, 'Attack.attack@projectile_delay_time', 4);
   const radius = tv(ab, 'Attack.attack@projectile_radius', 1.1);
-  return [{
-    death(c, b, e) { if (c.reason === 'killed') replaceLater(b, e, key, delay); },
-    hitOut(c, b, e) {
-      if (!(fuse > 0) || !c.dmg || !c.dmg.isAttack || c.dmg.cancel || !c.target) return;
-      const amount = c.dmg.amount * (Number.isFinite(c.dmg.mul) ? c.dmg.mul : 1);
-      const x = c.target.x, y = c.target.y;
-      c.dmg.cancel = true;
-      b.fx('zone', { x, y, radius, dur: fuse, id: e.id, skill: 'dthrow:shell' });
-      b.after(fuse, () => {
-        for (const u of areaAllies(b, e, x, y, radius)) hurt(b, e, u, amount, 'phys', { isSkill: false, tags: ['dthrow:shell'] });
-        b.fx('blast', { x, y, r: radius, id: e.id });
-      });
+  const blast = (b, e, atk, x, y) => {
+    b.fx('explode', { x, y, r: radius, kind: 'dthrowShell' });
+    for (const u of areaAllies(b, e, x, y, radius)) hurt(b, e, u, atk, 'phys', { isSkill: false, tags: ['shell'] });
+  };
+  return [...kitDthrowDeath(ab), {
+    spawn(b, e) { e.profile.deferHit = true; e.profile.shot = 'bomb'; },
+    attack(c, b, e) {
+      const atk = e.s.atk * (e.profile.atkScale ?? 1);
+      for (const t of c.targets) {
+        b.addProjectile({ from: e, to: { x: t.x, y: t.y }, speed: PROJECTILE_SPEEDS.bomb, visual: 'bomb', source: e,
+          onHit: (h) => {
+            const x = h.x, y = h.y;
+            b.fx('telegraph', { x, y, r: radius, dur: delay, kind: 'dthrowShell', id: e.id });
+            if (delay > 0) b.after(delay, () => blast(b, e, atk, x, y));
+            else blast(b, e, atk, x, y);
+          } });
+      }
     },
   }];
 }
@@ -846,6 +523,53 @@ function kitSpnshdDeath(ab) {
       spawnChildren(b, e, key, count, { route: stayRoute(e), countInTotal: false, mods: null });
     },
   }];
+}
+
+/**
+ * 萨卡兹骸骨卫士长: PRTS 「受到我方默认类单位造成的伤害后令伤害来源在5s内攻击速度-40（重复时不叠加，不重置持续时间）」 — template
+ * enemy_spnshd_atk_speed: ON_TAKE_DAMAGE (no 流失), the damage's source verified as a unit of our side it may select
+ * (VertifyTarget ENEMY / DEFAULT, ignoreTargetFree false: areaSelectable — no 隐匿, untargetable, sleeping or airborne 起飞 one,
+ * no device), then ATTACK_SPEED ADDITION `Summon.attack_speed` for `Summon.duration` s with override UNIQUE (one shared key,
+ * refresh 'keep': a second hit, from any 卫士长, neither stacks nor restarts it). A 无来源 hit names no source. [ASSUMED]
+ * 默认类 = every ally that is no device (炎佑 included). The two 血珀 stay kitSpnshdDeath's; the 反巫术变位炸弹 aura has no
+ * counterpart in this mode.
+ */
+function kitSpnshd(ab) {
+  const aspd = tv(ab, 'Summon.attack_speed', -40);
+  const dur = tv(ab, 'Summon.duration', 5);
+  return [...kitSpnshdDeath(ab), {
+    taken(c, b, e) {
+      const s = c.source;
+      if (!(dur > 0) || !s || s.side !== 'ally' || isHpLoss(c.dmg) || !areaSelectable(e, s)) return;
+      b.addBuff(s, { key: 'reg:spnshdSlow', duration: dur, refresh: 'keep', mods: { aspd } });
+    },
+  }];
+}
+
+/**
+ * 新生血裔: PRTS 「平时仅进行近战攻击，造成法术伤害；攻击时，攻击倍率提升至：(100% + 20%×目标当前阻挡的敌人数量）；成功造成伤害后，治疗
+ * 自身相当于伤害量220%的生命值」. The melee arts attack is the data's (applyWay MELEE, dmgType arts). Template
+ * enemy_dfello_damge_up: ON_CALCULATE_DAMAGE, atk_scale = |block count × `DamageUp.scale_ratio` + `DamageUp.add_on`| on
+ * the attack (before DEF / RES) — the enemies its target is blocking now, itself included; enemy_dslime_vampire: after
+ * the damage, a heal of `vampire.heal_scale` × the damage dealt. 「被击倒时留下<血珀>」 (`Summon.enemy_key` ×
+ * `Summon.cnt`, template enemy_dfello_summon[dseed]) is the bone defender's path (kitSpnshdDeath).
+ */
+function kitDfello(ab) {
+  const ratio = tv(ab, 'DamageUp.scale_ratio', 0.2);
+  const add = tv(ab, 'DamageUp.add_on', 1);
+  const heal = tv(ab, 'vampire.heal_scale', 2.2);
+  return [{
+    hitOut(c) {
+      const t = c.target;
+      if (!t || !c.dmg || !c.dmg.isAttack) return;
+      let n = 0;
+      for (const o of t.blocking || []) if (o && o.alive && o.blockedBy === t) n++;
+      c.dmg.amount *= Math.abs(n * ratio + add);
+    },
+    dealt(c, b, e) {
+      if (heal > 0 && c.amount > 0 && e.alive) b.heal(e, e, c.amount * heal, { self: true });
+    },
+  }, ...kitSpnshdDeath(ab)];
 }
 
 function auraOf(b, e, ab) {
@@ -919,7 +643,9 @@ function kitDkmage(ab) {
   ];
 }
 
-/** 饲育者: weighted death spawn. move_speed 2 is a move multiplier [ASSUMED]. */
+/** 饲育者: weighted death spawn (dsfull_tr_1 RandomAction prob1, otherwise prob2, otherwise enemy_3).
+ *  The child buff is MOVE_SPEED MULTIPLIER, loadFromBlackboard, value fallback 0. Talent 0.move_speed 2 is ×2.
+ *  _useRandomDelay is false and _delayTime is 0, so the summon is immediate. */
 function kitDsfull(ab) {
   const p1 = tv(ab, '0.prob1', 0.2);
   const p2 = tv(ab, '0.prob2', 0.5);
@@ -943,33 +669,46 @@ function kitDsfull(ab) {
   }];
 }
 
-/** “左手”泰特斯: reborn() plus a silenced ATK cut on the highest-ATK ally. */
+/**
+ * “左手”泰特斯: reborn() plus a silenced ATK cut on the highest-ATK ally. The cut shows on that operator as the 'weaken'
+ * status icon (round 83: a report said it did not seem to work — it did, with nothing drawn on the operator; the official
+ * skill keeps wind_buff_01 on its target meanwhile). Its value stays the additive atkPct of the blackboard.
+ */
 function kitLfkght(ab) {
   const sk = ab.sk.AtkDesWeaken;
   return [
     reborn({ dur: tv(ab, 'reborn.duration', 5) }),
-    timed(sk, (b) => {
+    timed(sk, (b, e) => {
       let best = null;
       for (const u of b.allies()) {
         if (!u.alive) continue;
         if (!best || u.s.atk > best.s.atk || (u.s.atk === best.s.atk && u.id < best.id)) best = u;
       }
       if (!best) return;
-      b.addBuff(best, { key: 'reg:weaken', duration: bb(sk, 'duration', 25), mods: { atkPct: bb(sk, 'atk', -0.5) } });
+      b.addBuff(best, { key: 'reg:weaken', duration: bb(sk, 'duration', 25), mods: { atkPct: bb(sk, 'atk', -0.5) }, visible: true, status: 'weaken' });
+      // cosmetic fx (round 87): enemy_lfkght_skill_01_hit on that ally. No state and no RNG.
+      b.fx('lfkghtHit', { x: best.x, y: best.y, id: e.id, target: best.id });
     }, { sil: true }),
   ];
 }
 
-/**
- * (fork) 变异沙地兽 / 变异岩蛛 (and their α): 「死亡时分裂两个 / 三个<畸变赘生物>」 (α: <畸变恶性瘤>) — the talent's deathrattle
- * (enemy_key, cnt, delay 0.2) on a knock-down, as 变异巨岩蛛's below [src: their talents' deathrattle.* blackboards].
- * Upstream 0.4.0 gave only the giant spider a kit, so these two split into nothing (David's report of 2026-11-25).
- */
-function kitDeathSplit(ab) {
-  const key = sv(ab.tS, 'deathrattle.enemy_key');
-  const cnt = tv(ab, 'deathrattle.cnt', 1);
-  const delay = tv(ab, 'deathrattle.delay', 0.2);
-  return [{ sil: true, death(c, b, e) { if (c.reason === 'killed') replaceLater(b, e, key, delay, cnt); } }];
+/** 沸血骑士团精锐: each other enemy knock-down adds enhance.atk and enhance.attack_speed, up to enhance.max_stack_cnt.
+ *  A leak is not a knock-down [ASSUMED]: the line says 死亡, and the other 规程 death hooks count reason 'killed' only. */
+function kitWdkght(ab) {
+  const atk = tv(ab, 'enhance.atk', 0.1);
+  const aspd = tv(ab, 'enhance.attack_speed', 5);
+  const cap = tv(ab, 'enhance.max_stack_cnt', 10);
+  return [{
+    spawn(b, e) { watchDeaths(b, e); },
+    otherDeath(c, b, e) {
+      const v = c.unit;
+      if (c.reason !== 'killed' || !v || v === e || v.side !== 'enemy') return;
+      b.addBuff(e, {
+        key: 'reg:wdkght', refresh: 'stack', stacks: 1, maxStacks: cap, persist: true,
+        mods: { atkPct: atk, aspd },
+      });
+    },
+  }];
 }
 
 function kitHarchn(ab) {
@@ -1010,44 +749,6 @@ function kitAcpara(ab) {
       spawnChildren(b, e, key, 1, { pos: [v.y, v.x], route: remainingRoute(e) });
     },
   }];
-}
-
-/** 大君之触 / 大君之赐 and their elite forms (寄生者's and the heir's spawns): 「难以击倒」 — phys and arts taken
- *  ×(1 − dmg_res.damage_resistance), always (the talent has no condition) — and 「阻挡该敌人的单位阻挡数上限提升」: the
- *  unit blocking it gains buff_to_blocker.block_cnt block per such enemy it blocks, up to max_valid_stack_cnt stacks
- *  (one shared buff on the blocker, counted afresh each tick; the stack count is over every enemy with this talent
- *  that it blocks). Neither line is flagged SILENCE. */
-const DZOM_BLOCK = 'reg:dzomBlock';
-function kitDzom(ab) {
-  const dr = Math.max(0, Math.min(1, tv(ab, 'dmg_res.damage_resistance', 0)));
-  const per = tv(ab, 'buff_to_blocker.block_cnt', 0);
-  const cap = Math.max(0, Math.floor(tv(ab, 'buff_to_blocker.max_valid_stack_cnt', 0)));
-  const list = [];
-  // a 萨卡兹子裔补给车 on the field: its attacks add 凋亡损伤 (kitDsuply's buff carries the ratio)
-  list.push({ dealt(c, b, e) { const s = e.findBuff('reg:dsuply'); const r = s?.data?.ep; if (r > 0 && c.target) elem(b, e, c.target, 'apoptosis', e.s.atk * r); } });
-  if (dr > 0) {
-    list.push({
-      hitIn(c) {
-        const ty = c.dmg && c.dmg.type;
-        if (ty !== 'phys' && ty !== 'arts') return;
-        c.dmg.mul *= 1 - dr;
-      },
-    });
-  }
-  if (per !== 0 && cap > 0) {
-    list.push({
-      tick(b, e) {
-        const u = e.blockedBy;
-        if (!u || !u.alive || u.side !== 'ally') return;
-        let n = 0;
-        for (const x of b.enemies) {
-          if (x.alive && x.blockedBy === u && x.mem?.ab?.t && num(x.mem.ab.t['buff_to_blocker.block_cnt']) !== 0) n++;
-        }
-        auraBuff(b, u, DZOM_BLOCK, 0, { blockCnt: per * Math.min(cap, n) }, null, true);
-      },
-    });
-  }
-  return list;
 }
 
 // --- the other new draws --------------------------------------------------------------------------------
@@ -1121,61 +822,748 @@ function kitAchest() {
   }];
 }
 
+/** Recompute the block-count bonus on `u` from the Reborn Creations (`enemy_bloodsucker_block_cnt`) it holds. */
+function syncRebornBlocker(b, u) {
+  if (!u || !u.alive) return;
+  let total = 0;
+  let cap = 6;
+  for (const o of u.blocking || []) {
+    if (!o.alive || o.blockedBy !== u || !(o.mem?.rebornBlockStep > 0)) continue;
+    total += o.mem.rebornBlockStep;
+    if (o.mem.rebornBlockCap > 0) cap = Math.min(cap, o.mem.rebornBlockCap);
+  }
+  total = Math.min(cap, total);
+  if (total > 0) b.addBuff(u, { key: 'reg:rebornBlocker', persist: true, refresh: 'replace', mods: { blockCnt: total } });
+  else b.removeBuff(u, 'reg:rebornBlocker');
+}
+
+/** 大君之触 / 仁慈之触 / 大君之赐 / 慷慨之赐: 90% phys/arts DR (`dmg_res.damage_resistance`; true damage is not in
+ *  that key). No buff template names `dmg_res`, so silence not removing it is [ASSUMED] (the sibling block buff
+ *  `enemy_bloodsucker_block_cnt[control]` is explicitly unsilenceable). +1 blockCnt per blocked copy, capped by
+ *  `max_valid_stack_cnt` (6), recomputed from whoever is actually blocking it. These four keys are the 重生造物 of the
+ *  data (their handbook line 「重生造物（受到的物理和法术伤害大幅降低）」): `mem.rebornCreation` marks them for the
+ *  补给车 auras (kitDsuply), whose 凋亡 riders their attacks carry. */
+function kitRebornCreation(ab) {
+  const dr = tv(ab, 'dmg_res.damage_resistance', 0.9);
+  const blockStep = tv(ab, 'buff_to_blocker.block_cnt', 1);
+  const blockCap = tv(ab, 'buff_to_blocker.max_valid_stack_cnt', 6);
+  const mul = Math.max(0, 1 - dr);
+  return [{
+    spawn(b, e, a) {
+      a.blocker = null;
+      e.mem.rebornCreation = true;
+      e.mem.rebornBlockStep = blockStep;
+      e.mem.rebornBlockCap = blockCap;
+      b.addBuff(e, { key: 'reg:rebornCreation', persist: true, mods: { physTakenMul: mul, artsTakenMul: mul } });
+    },
+    // each 补给车 aura held (kitDsuply: one buff per cart kind) adds its own 凋亡 instance to an attack that lands
+    dealt(c, b, e) {
+      const t = c.target;
+      if (!t) return;
+      const shares = [];
+      for (const x of e.buffs) if (x.data && x.data.dsuplyEp > 0) shares.push(x.data.dsuplyEp);
+      for (const s of shares) elem(b, e, t, 'apoptosis', e.s.atk * s);
+    },
+    blocked(c, b, e, a) {
+      const prev = a.blocker;
+      a.blocker = c.blocker ?? e.blockedBy ?? null;
+      if (prev && prev !== a.blocker) syncRebornBlocker(b, prev);
+      if (a.blocker) syncRebornBlocker(b, a.blocker);
+    },
+    tick(b, e, a) {
+      const cur = e.blockedBy ?? null;
+      if (cur === a.blocker) return;
+      const prev = a.blocker;
+      a.blocker = cur;
+      if (prev) syncRebornBlocker(b, prev);
+      if (cur) syncRebornBlocker(b, cur);
+    },
+    death(c, b, e, a) {
+      const prev = a.blocker;
+      a.blocker = null;
+      if (prev) syncRebornBlocker(b, prev);
+    },
+  }];
+}
+
+/** “喷射罐” / “喷爆罐”: Attack_Begin (0.6 s) -> Attack_Loop (1.0 s, OnAttack at 0) × `Boom.attack@times` (3) -> Attack_End
+ *  (0.267 s), next spray after `Boom.attack@cooldown` (4 s) from spray start [ASSUMED: exact C# channel cadence uses
+ *  1.0 s Attack_Loop × times scaled by ASPD and `cooldown` from spray start; CC or losing the target ends the spray];
+ *  silenced death blast (`Boom.atk_scale` arts + `Boom.freeze` s cold, radius 1.55 [src: PRTS 关于能力]). */
+function kitWinbom(ab) {
+  const times = Math.max(1, Math.round(tv(ab, 'Boom.attack@times', 3)));
+  const cd = tv(ab, 'Boom.attack@cooldown', 4);
+  const boomScale = tv(ab, 'Boom.atk_scale', 1);
+  const boomCold = tv(ab, 'Boom.freeze', 10);
+  return [
+    {
+      attack(c, b, e, a) {
+        const t = c.targets && c.targets[0];
+        if (!t || !(times > 1)) return;
+        const scale = 100 / Math.max(10, e.s.aspd || 100);
+        a.spray = {
+          target: t,
+          depSeq: c.targetDeployments?.get(t) ?? t.deploySeq,
+          left: times - 1,
+          timer: 1,
+          pendingCd: Math.max(e.s.interval, cd * scale),
+          standUntil: b.time + times * scale,
+        };
+      },
+      tick(b, e, a, dt) {
+        const s = a.spray;
+        if (!s) return;
+        if (s.pendingCd != null) {
+          e.atkCd = s.pendingCd;
+          s.pendingCd = null;
+          e.atkStandUntil = Math.max(e.atkStandUntil, s.standUntil);
+          return;
+        }
+        if (!canCast(e, false, b) || e.s.flags.fear || e.s.flags.disarm || (e.s.flags.tremble && e.blockedBy)) {
+          a.spray = null;
+          b._cutAttackStand(e);
+          return;
+        }
+        const t = s.target;
+        const reach = (e.base.rangeRadius || 1) + ALLY_COLLIDER_RADIUS;
+        const valid = t && t.alive && t.deploySeq === s.depSeq
+          && (e.blockedBy === t ? !!t.deployed : (canTargetAlly(e, t, true) && hypot(t.x - e.x, t.y - e.y) <= reach + 1e-9));
+        if (!valid) {
+          a.spray = null;
+          b._cutAttackStand(e);
+          return;
+        }
+        const rate = Math.max(10, e.s.aspd || 100) / 100;
+        s.timer -= dt * rate;
+        if (s.timer > 1e-9) return;
+        s.timer += 1;
+        s.left--;
+        const depSeq = s.depSeq;
+        const rangedShot = !(e.blockedBy && t === e.blockedBy && (e.base.rangeRadius || 1) < 1);
+        b._ev(['atk', e.id, t.id, rangedShot ? 'enemy' : 'none']);
+        const attackId = ++b._attackSeq;
+        const hit = (tt, isProjectile = false) => {
+          if (!tt || !tt.alive || tt.deploySeq !== depSeq) return;
+          if (!e.alive && !rangedShot) return;
+          b.dealDamage(e, tt, { amount: e.s.atk * (e.profile?.atkScale ?? 1), type: 'arts', isAttack: true, attackId, isProjectile });
+        };
+        if (rangedShot && hypot(t.x - e.x, t.y - e.y) > 0.75) {
+          b.addProjectile({ from: e, target: t, speed: PROJECTILE_SPEEDS.enemy, visual: 'enemy', source: e, onHit: (c) => hit(c.target, true) });
+        } else hit(t);
+        if (s.left <= 0) {
+          a.spray = null;
+          e.atkStandUntil = Math.max(e.atkStandUntil, b.time + 0.267);
+        } else {
+          e.atkStandUntil = Math.max(e.atkStandUntil, b.time + 1 / rate);
+        }
+      },
+    },
+    // (fork) PRTS 关于能力 「…对半径1.55范围内的我方单位造成攻击力100%的法术溅射伤害与10s寒冷（可被沉默）」: radius 1.55
+    deathBoom({ scale: boomScale, type: 'arts', r: 1.55, status: boomCold > 0 ? { key: 'cold', dur: boomCold } : null }),
+  ];
+}
+
+// --- companions whose abilities come from their PRTS pages (round 84; the round-83 audit's open list) ------------
+
+/**
+ * The ally a straight shot of `e` along (dx, dy) — one axis, a unit step — meets first: its centre within 0.5 of the line
+ * (the row / column band), at most `reach` ahead and no more than an ally collider behind the shooter's centre, nearest
+ * first (ties by id). `pick(u)` admits a candidate.
+ */
+function firstOnLine(b, e, dx, dy, reach, pick) {
+  let best = null;
+  let bd = Infinity;
+  for (const u of b.allies()) {
+    if (!pick(u)) continue;
+    const along = dx ? (u.x - e.x) * dx : (u.y - e.y) * dy;
+    const off = dx ? Math.abs(u.y - e.y) : Math.abs(u.x - e.x);
+    if (off >= 0.5 || along < -ALLY_COLLIDER_RADIUS || along > reach + 1e-9) continue;
+    if (!best || along < bd - 1e-9 || (Math.abs(along - bd) <= 1e-9 && u.id < best.id)) { best = u; bd = along; }
+  }
+  return best;
+}
+
+/** The unit step [dx, dy] of the dominant axis from `e` towards `t` (a tie, or the same point, reads as a row). */
+const axisTo = (e, t) => {
+  const dx = t.x - e.x, dy = t.y - e.y;
+  return Math.abs(dx) >= Math.abs(dy) ? [dx < 0 ? -1 : 1, 0] : [0, dy < 0 ? -1 : 1];
+};
+
+/**
+ * 速射轻弩手 / 速射劲弩手 直击 (`CrossAttack`, cooldown 5, initCooldown 2; PRTS 速射轻弩手 「与我方处于同一直线上时进行直击：向目标
+ * 方向发射3支弩箭，每支弩箭对击中的首个目标造成攻击力100%的物理伤害」). The official ability is a MultiRangedAttack (fx index
+ * units.enemy_1403_gunsho.skills.crossattack: 1 + `additionalTimes` 2 shots, `triggerDelta` 0.1 s apart, animKey Skill =
+ * GUNSHO_CLIP in data/assets.json; projectile_enemy_gunsho at `_speed` 5), so it takes the attack's turn (DESIGN §35.52):
+ * its trigger is its own line check (`own`), its cooldown counts from the clip's end, it stands through the clip. The
+ * nearest ally it can target (canTargetAlly: a ranged pick) in its row or column sets the direction; each bolt flies at
+ * the first such ally in that direction then. [ASSUMED] the first bolt at
+ * the cast, a stun / silence or its death cancelling the bolts not yet shot (as 重弩突袭者), a bolt whose ally falls in
+ * flight hitting nothing. Not in ENEMY_ATTACK_SKILL_CLIP: that table holds the default season's keys only.
+ */
+// (fork) no reach limit: the direct shot reaches any distance down the line (David's call, playtest of 2026-11-26), in place
+// of upstream's GUNSHO_REACH 6
+const GUNSHO_SHOTS = 3, GUNSHO_GAP = 0.1, GUNSHO_CLIP = 1.567, GUNSHO_BOLT_SPEED = 5, GUNSHO_REACH = Infinity;
+
+function kitGunsho(ab) {
+  const sk = ab.sk.CrossAttack;
+  const target = (b, e) => {
+    let best = null;
+    let bd = Infinity;
+    for (const u of b.allies()) {
+      if (!canTargetAlly(e, u, true)) continue;
+      const dx = u.x - e.x, dy = u.y - e.y;
+      if (!(Math.abs(dy) < 0.5 || Math.abs(dx) < 0.5)) continue;
+      const d = hypot(dx, dy);
+      if (d > GUNSHO_REACH + 1e-9) continue;
+      if (!best || d < bd - 1e-9 || (Math.abs(d - bd) <= 1e-9 && u.id < best.id)) { best = u; bd = d; }
+    }
+    return best;
+  };
+  return [skill(sk, (b, e) => {
+    const t = target(b, e);
+    if (!t) return;
+    const [dx, dy] = axisTo(e, t);
+    b.addBuff(e, { key: 'reg:gunshoAim', duration: GUNSHO_CLIP, flags: { noMove: true } });
+    const shoot = () => {
+      if (!e.alive || e.hidden || e.s.flags.stun || e.s.flags.silence) return;
+      const u = firstOnLine(b, e, dx, dy, GUNSHO_REACH, (o) => canTargetAlly(e, o, true));
+      if (!u) return;
+      const atk = e.s.atk;
+      b.addProjectile({ from: e, target: u, speed: GUNSHO_BOLT_SPEED, visual: 'enemy', source: e,
+        onHit: (h) => { if (h.target && h.target.alive) hurt(b, e, h.target, atk, 'phys', { tags: ['crossBolt'] }); } });
+    };
+    shoot();
+    for (let i = 1; i < GUNSHO_SHOTS; i++) b.after(GUNSHO_GAP * i, shoot, { owner: e });
+  }, { sil: true, cond: (b, e) => !!target(b, e), turn: { atk: true, clip: GUNSHO_CLIP, own: true } })];
+}
+
+/**
+ * 无畏掷弹兵 (PRTS: 「仅一次，未受沉默影响且未被阻挡时，受到伤害后进入掷弹模式；掷弹模式下无法攻击/被阻挡」; 投弹 [掷弹模式]
+ * 「向自身上/下/左/右方向各发射一个炸弹（炸弹为直击弹道），每个炸弹接触到首个我方单位时爆炸，对1.1半径范围内我方单位造成攻击力200%的物理
+ * 伤害 ※技能结束后退出掷弹模式，移动速度+0.7，重量-2 ※此技能仅能触发一次，不可沉默，触发技能不需要目标」). Template
+ * enemy_boomer_skill_trigger: ON_TAKE_DAMAGE (no 流失), not SILENCED, not blocked → the D2L mode, whose one skill Bomb
+ * (`atk_scale`, `projectile_range`) is a NoTargetRangedAttack on Skill_1 (BOOMER_CLIP, data/assets.json); each bomb is a
+ * projectile_enemy_boomer at `_speed` 5 and bursts on the first ally (canTargetAlly) in its direction, the burst an area
+ * selection; then the Light mode: `Light.move_speed` flat, `Light.mass_level` 重量. [ASSUMED] it stands through the clip,
+ * the four bombs leave at its start, a bomb flies on to the field's edge (no range in the data or PRTS; nobody in its way:
+ * no burst) and bursts where its ally stood if that ally falls first.
+ */
+const BOOMER_CLIP = 1.467, BOOMER_BOMB_SPEED = 5;
+/** 上 / 右 / 下 / 左 as [dx, dy], in the official neighbour order (grid.js FOUR_WAYS; UP = row + 1). */
+const FOUR_DIRS = Object.freeze([[0, 1], [1, 0], [0, -1], [-1, 0]]);
+
+function kitBoomer(ab) {
+  const sk = ab.sk.Bomb;
+  const scale = bb(sk, 'atk_scale', 2);
+  const radius = bb(sk, 'projectile_range', 1.1);
+  const speed = tv(ab, 'Light.move_speed', 0.7);
+  const mass = tv(ab, 'Light.mass_level', -2);
+  const blast = (b, e, atk, x, y) => {
+    b.fx('explode', { x, y, r: radius, kind: 'boomerBomb' });
+    for (const u of areaAllies(b, e, x, y, radius)) hurt(b, e, u, atk, 'phys', { tags: ['boomerBomb'] });
+  };
+  const light = (b, e, a) => {
+    if (!e.alive || a.mode !== 'bomb') return;
+    a.mode = 'light';
+    b.addBuff(e, { key: 'reg:boomerLight', persist: true, mods: { moveFlat: speed, massFlat: mass } });
+  };
+  return [{
+    taken(c, b, e, a) {
+      if (a.mode || !e.alive || !(e.hp > 0) || isHpLoss(c.dmg) || e.s.flags.silence || e.blockedBy) return;
+      a.mode = 'bomb';
+      b.addBuff(e, { key: 'reg:boomerBomb', duration: BOOMER_CLIP, flags: { unblockable: true, disarm: true, noMove: true },
+        onExpire: ({ battle }) => light(battle, e, a) });
+      if (sk) castSlot(b, e, sk);
+      const atk = e.s.atk * scale;
+      for (const [dx, dy] of FOUR_DIRS) {
+        const t = firstOnLine(b, e, dx, dy, Infinity, (u) => canTargetAlly(e, u, true));
+        if (!t) continue;
+        b.addProjectile({ from: e, target: t, speed: BOOMER_BOMB_SPEED, visual: 'enemy', source: e, hitDead: true,
+          onHit: (h) => blast(b, e, atk, h.x, h.y) });
+      }
+    },
+  }];
+}
+
+/**
+ * 萨卡兹子裔补给车 / 改装补给车 (PRTS 萨卡兹子裔补给车 「不会攻击飞行单位；在场时，场上所有重生造物攻击力提升10%（最多叠加5层），且攻击时
+ * 附加各自攻击力10%的凋亡损伤（可被沉默）※与萨卡兹子裔改装补给车提供的效果分别计算」). Its talent `aura` is a SilenceableTalent
+ * GlobalAuraAbility (fx index); the buff template enemy_dsuply_t[aura] (`_2`: enemy_dsuply_2_t[aura]) gives every 重生造物
+ * one STACK of `[attr_buff]` (ATK MULTIPLIER `.atk`) per cart, valid up to `.max_valid_stack_cnt`, and on each damage it
+ * calculates 凋亡 = its ATK × `aura.ep_damage_ratio` × the valid stacks (`_multiplyWithBuffValidStackCnt`). So: n living
+ * carts of one kind not silenced and not hidden → atkPct `.atk` × min(n, cap) and an 凋亡 share × min(n, cap) on each
+ * attack (kitRebornCreation's rider), one buff per kind. [ASSUMED] the share multiplies with the stacks as the template
+ * says (PRTS's line reads 10 % flat: the two agree for one cart), it rides the attacks only (PRTS 「攻击时」), the creation's
+ * own silence does not stop it, and it lingers DSUPLY_HOLD s after the last cart is gone or silenced.
+ */
+const DSUPLY_HOLD = 0.1;
+
+function kitDsuply(ab) {
+  const talent = (suffix, d) => {
+    const k = Object.keys(ab.t).find((x) => x.startsWith('aura.') && x.endsWith(`[attr_buff].${suffix}`));
+    return k ? tv(ab, k, d) : d;
+  };
+  const atk = talent('atk', 0.1);
+  const cap = Math.max(0, Math.round(talent('max_valid_stack_cnt', 5)));
+  const share = tv(ab, 'aura.ep_damage_ratio', 0.1);
+  return [noAirTargets(), {
+    sil: true,
+    tick(b, e) {
+      let lead = null;
+      let n = 0;
+      for (const o of b.enemies) {
+        if (!o.alive || o.hidden || o.defId !== e.defId || o.s.flags.silence) continue;
+        if (!lead) lead = o;
+        n++;
+      }
+      if (lead !== e) return;                                 // the earliest of its kind writes for all of them
+      const v = Math.min(cap, n);
+      if (!(v > 0)) return;
+      for (const o of b.enemies) {
+        if (!o.alive || o.hidden || !o.mem.rebornCreation) continue;
+        b.addBuff(o, { key: `reg:dsuply:${e.defId}`, duration: DSUPLY_HOLD, refresh: 'replace', mods: { atkPct: atk * v }, data: { dsuplyEp: share * v } });
+      }
+    },
+  }];
+}
+
+/**
+ * 狂暴凶豕兽 (PRTS 「占用2个阻挡数；拥有冲撞光环：碰撞半径0.5，可对空，只会选择位于低地地块的我方单位，造成当前移动速度×800的预计算近战
+ * 途径物理伤害与0秒晕眩；每0.1秒检测一次：①若受晕眩/冻结/浮空/束缚影响，停止冲撞 ②若未受上述异常效果影响、且未被阻挡，开始冲撞；冲撞时，
+ * 每0.333秒尝试获得1层移动速度+33.3%的增益，最多尝试35次（增益于停止冲撞时解除；每次开始冲撞后3秒内的加速尝试将失败），同时普通攻击附加
+ * 的Buff会额外造成一次当前移动速度×600的预计算近战途径物理伤害，成功造成该额外伤害后停止冲撞」), as the templates enemy_mhboar_t_listener
+ * [a]–[e] / [trigger] / _t_atk / _crash read:
+ *   - block weight BOAR_BLOCK (the handbook 「只能被阻挡数大于等于2的单位阻挡」; the data's blockCnt is 1);
+ *   - the listener every BOAR_LISTEN s, its first look at the spawn (as 萨卡兹穿刺手's): 晕眩 / 冻结 / 浮空 / 束缚 (statuses
+ *     stun / freeze / levitate / bind — not 沉睡) end the rush and its layers; free of them and unblocked it starts one —
+ *     a block does not end it;
+ *   - every `Rush.mhboar_t[trigger].interval` s of a rush one try, at most `trig_cnt`, each a layer of move speed
+ *     +`move_speed` (MULTIPLIER, the layers add up) unless it falls inside the first `Rush.mhboar_t_predelay.predelay` s;
+ *   - a normal attack that lands during a rush adds 当前移动速度 × `FirstAttack.atk_scale` and, once that settles, ends it;
+ *   - the crash aura: an ally on low ground (`ground`) coming within BOAR_CRASH_RADIUS — flyers there too, the area
+ *     selection's rules otherwise — takes 当前移动速度 × `Crash.atk_scale` if the boar walks on its own then
+ *     (IfEnemyIsMovingBySelf), and `Crash.stun` s of stun (0 in the data); once per entry.
+ * Both extra hits are precomputed melee physical damage (calculation 'precomputed', applyWay MELEE) that gives 受击回复 SP
+ * (`_ignoreForSp` false, unlike 穿刺手's). [ASSUMED] neither can be dodged (as 穿刺手's), and the aura's entry bookkeeping.
+ */
+const BOAR_LISTEN = 0.1, BOAR_BLOCK = 2, BOAR_CRASH_RADIUS = 0.5;
+
+function kitMhboar(ab) {
+  const ms = tv(ab, 'Rush.mhboar_t[trigger].move_speed', 0.333);
+  const iv = tv(ab, 'Rush.mhboar_t[trigger].interval', 0.333);
+  const tries = Math.max(0, Math.min(100, Math.round(tv(ab, 'Rush.mhboar_t[trigger].trig_cnt', 35))));
+  const predelay = tv(ab, 'Rush.mhboar_t_predelay.predelay', 3);
+  const firstScale = tv(ab, 'FirstAttack.atk_scale', 600);
+  const crashScale = tv(ab, 'Crash.atk_scale', 800);
+  const crashStun = tv(ab, 'Crash.stun', 0);
+  const P = { on: false, tries: 0, n: 0, acc: 0 };
+  const held = (e) => e.buffs.some((x) => x.status === 'stun' || x.status === 'freeze' || x.status === 'levitate' || x.status === 'bind');
+  const start = () => { P.on = true; P.tries = 0; P.n = 0; P.acc = 0; };
+  const stop = (b, e) => { P.on = false; P.n = 0; b.removeBuff(e, 'reg:boarRush'); };
+  const hit = (b, e, u, amount, tag, onApplied = null) => b.dealDamage({
+    source: e, target: u, amount, type: 'phys', calculation: 'precomputed', applyWay: 'MELEE', attackType: 'NORMAL', canDodge: false,
+    isSkill: true, tags: ['enemyAbility', tag], ...(onApplied ? { onApplied } : {}),
+  });
+  return [blockWeight(BOAR_BLOCK), {
+    iv: BOAR_LISTEN,
+    spawn(b, e) { if (!e.blockedBy && !held(e)) start(); },
+    tick(b, e) {
+      if (held(e)) { if (P.on) stop(b, e); return; }
+      if (!P.on && !e.blockedBy) start();
+    },
+  }, {
+    tick(b, e, a, dt) {
+      if (!P.on || P.tries >= tries || !(iv > 0)) return;
+      P.acc += dt;
+      let grew = false;
+      for (let k = 0; k < 8 && P.acc >= iv - 1e-9 && P.tries < tries; k++) {
+        P.acc -= iv;
+        P.tries++;
+        if (P.tries * iv >= predelay - 1e-9) { P.n++; grew = true; }
+      }
+      if (grew) b.addBuff(e, { key: 'reg:boarRush', persist: true, mods: { moveMul: 1 + ms * P.n } });
+    },
+    dealt(c, b, e) {
+      const t = c.target;
+      if (!P.on || !t || !t.alive || !(t.hp > 0)) return;
+      const amount = e.s.moveSpeed * firstScale;
+      if (amount > 0) hit(b, e, t, amount, 'boarRush', () => { if (P.on) stop(b, e); });
+    },
+  }, {
+    spawn(b, e, a) { a.inside = new Map(); },
+    tick(b, e, a) {
+      const now = new Set();
+      for (const u of areaAllies(b, e, e.x, e.y, BOAR_CRASH_RADIUS)) {
+        if (!u.ground) continue;
+        now.add(u);
+        if (a.inside.get(u) === u.deploySeq) continue;
+        a.inside.set(u, u.deploySeq);
+        if (!e.moving) continue;
+        const amount = e.s.moveSpeed * crashScale;
+        if (amount > 0) hit(b, e, u, amount, 'boarCrash');
+        if (crashStun > 0 && u.alive) b.applyStatus(u, 'stun', { duration: crashStun, source: e });
+      }
+      for (const u of [...a.inside.keys()]) if (!now.has(u)) a.inside.delete(u);
+    },
+  }];
+}
+
+/**
+ * 神勇的帕拉杜利斯 冲锋 (`rush`, cooldown 10, initCooldown 5; PRTS: [初始模式] 「仅未被阻挡、且移动方向同一行/列的前方存在非飞行我方单位时
+ * 可触发：标记并开始追踪目标所在地块中心；技能结束时进入冲锋模式」; 冲锋模式 「无法攻击/被阻挡；①仅一次，对进入半径0.45的我方单位造成攻击力
+ * 200%的无途径物理伤害（每次进入此模式时刷新次数，不可对空），成功造成伤害后停止进行追踪并强制触发技能【正常结束】 ②到达追踪位置后强制
+ * 触发技能【正常结束】」, 正常结束 back to the initial mode). The rush ability plays Skill_Begin (MNCTUR_BEGIN, data/assets.json),
+ * the cooldown counting from its end; then the Run mode walks it straight at its own speed to the marked tile's centre,
+ * unblockable and without attacks, and the first non-flying ally its area selection takes within MNCTUR_COLLIDE ends it
+ * with `CollideChar.atk_scale_collide` × ATK (applyWay NONE). The 入戏 branch (`rushEndAdvance`: through our units to a
+ * wall, then true damage and a stun on itself) needs the stage's trap_pirene field state, which no 规程 field has: left
+ * out. [ASSUMED] it stands through Skill_Begin and a stun / its death then cancels the charge; the target is the nearest
+ * such ally its ranged pick takes (canTargetAlly), on a walkable tile with walkable tiles all the way (the charge never
+ * leaves the road), no limit on the distance; stunned, bound or 失衡 it holds still in the Run mode; the collision cannot be
+ * dodged; no stand for the Skill_End clip.
+ */
+const MNCTUR_BEGIN = 1, MNCTUR_COLLIDE = 0.45;
+/** (fork) The Run mode's speed in tiles/s: David saw the charge no faster than a walk, so it runs at PALLA_SPEED in place of
+ *  its own move speed [ASSUMED: no source gives the speed — 1.5 tiles/s, slower than the 凶豕兽's top speed (2.5) as the
+ *  owner recalls it; user OK 2026-11-27]. */
+const PALLA_SPEED = 1.5;
+
+function kitMnctur(ab) {
+  const sk = ab.sk.rush;
+  const endSk = ab.sk.rushEndNormal;
+  const scale = tv(ab, 'CollideChar.atk_scale_collide', 2);
+  const P = { mode: null, to: null };
+  const heading = (e) => {
+    const R = e.route;
+    if (!R || !R.pts || !(R.ptIdx < R.pts.length)) return null;
+    const p = R.pts[R.ptIdx];
+    if (Math.abs(p.x - e.x) < 1e-6 && Math.abs(p.y - e.y) < 1e-6) return null;
+    return axisTo(e, p);
+  };
+  const clearLine = (b, e, t, dx) => {
+    const fixed = dx ? Math.round(e.y) : Math.round(e.x);
+    const from = dx ? Math.round(e.x) : Math.round(e.y);
+    const to = dx ? t.tileC : t.tileR;
+    const step = to >= from ? 1 : -1;
+    for (let i = from, k = 0; k < 40; i += step, k++) {
+      if (!(dx ? b.grid.walkable(fixed, i) : b.grid.walkable(i, fixed))) return false;
+      if (i === to) return true;
+    }
+    return false;
+  };
+  const ahead = (b, e) => {
+    const d = heading(e);
+    if (!d) return null;
+    const [dx, dy] = d;
+    return firstOnLine(b, e, dx, dy, Infinity, (u) => !u.isFlying && canTargetAlly(e, u, true)
+      && (dx ? (u.x - e.x) * dx : (u.y - e.y) * dy) > 0 && clearLine(b, e, u, dx));
+  };
+  const finish = (b, e) => {
+    if (P.mode !== 'run') return;
+    P.mode = null;
+    P.to = null;
+    b.removeBuff(e, 'reg:mncturRun');
+    if (e.route) e.route.pts = null;
+    if (endSk) castSlot(b, e, endSk);
+  };
+  const run = (b, e) => {
+    if (P.mode !== 'mark') return;
+    if (!e.alive || e.hidden || e.s.flags.stun) { P.mode = null; P.to = null; return; }
+    P.mode = 'run';
+    b.addBuff(e, { key: 'reg:mncturRun', flags: { unblockable: true, disarm: true, noMove: true } });
+    b._unblock(e);
+    b.fx('charge', { x: e.x, y: e.y, id: e.id, tx: P.to.x, ty: P.to.y, kind: 'mnctur' });
+  };
+  return [
+    skill(sk, (b, e) => {
+      const t = ahead(b, e);
+      if (!t) return;
+      P.mode = 'mark';
+      P.to = { x: t.tileC, y: t.tileR };
+      b.addBuff(e, { key: 'reg:mncturMark', duration: MNCTUR_BEGIN, flags: { noMove: true } });
+      b.fx('telegraph', { x: P.to.x, y: P.to.y, r: 0.5, dur: MNCTUR_BEGIN, kind: 'mncturMark', id: e.id });
+      b.after(MNCTUR_BEGIN, () => run(b, e), { owner: e });
+    }, { cond: (b, e) => P.mode == null && !e.blockedBy && !!ahead(b, e), turn: { clip: MNCTUR_BEGIN } }),
+    {
+      tick(b, e, a, dt) {
+        if (P.mode !== 'run') return;
+        const still = e.s.flags.stun || e.s.flags.bind || e.s.flags.groundbind || unbalancedNow(b, e);
+        let arrived = false;
+        if (!still) {
+          const px = e.x, py = e.y;
+          arrived = stepToward(e, P.to.x, P.to.y, PALLA_SPEED * dt);
+          if (!b.grid.walkable(Math.round(e.y), Math.round(e.x))) { e.x = px; e.y = py; arrived = true; }
+        }
+        let hitU = null;
+        let hd = Infinity;
+        for (const u of areaAllies(b, e, e.x, e.y, MNCTUR_COLLIDE)) {
+          if (u.isFlying) continue;
+          const d = hypot(u.x - e.x, u.y - e.y);
+          if (!hitU || d < hd - 1e-9 || (Math.abs(d - hd) <= 1e-9 && u.id < hitU.id)) { hitU = u; hd = d; }
+        }
+        if (hitU) {
+          b.dealDamage({ source: e, target: hitU, amount: e.s.atk * scale, type: 'phys', applyWay: 'NONE', attackType: 'NORMAL',
+            canDodge: false, isSkill: true, tags: ['enemyAbility', 'mncturRush'] });
+          b.fx('explode', { x: hitU.x, y: hitU.y, r: 0.5, kind: 'mncturRush' });
+          finish(b, e);
+          return;
+        }
+        if (arrived) finish(b, e);
+      },
+    },
+  ];
+}
+
+/**
+ * 诡核集养者 / 异光体集养者 (PRTS: 「拥有分裂检测器：被施加调整值后，若自身生命值低于50%且未受沉默影响，则强制触发技能【应激分裂】，成功触发技能
+ * 后撤去分裂检测器」; 应激分裂 「在自身所在地块中心0.6边长正方形范围内随机位置以自身路径召唤1只与自身当前生命比例相同的、分裂检测器不生效的
+ * 诡核集养者」). Templates dsdivi_tr_1[listener] (ON_APPLIED_MODIFIER: below `0.hp_ratio`, not SILENCED, no split mark) and
+ * dsdivi_tr_1 / [2] (summon the skill's `enemy_key` on its own route, ±`offset_bound` around its tile's centre, WALK_ONLY,
+ * the split mark at once, dsdivi_tr_1[copy_hp] copying the HP ratio; `_delayTime` 0). Each damage instance it survives —
+ * a 流失 too — is a modifier; the offset is two draws of the battle rng (x, then y). The child is uncounted, as every
+ * runtime summon here. [ASSUMED] a stun does not stop the forced trigger, the parent does not stand for the Skill clip;
+ * the talent's `0.interval` / `0.offset_bound` are not used (the summon has no delay; PRTS's 0.6 square is the skill's
+ * `offset_bound` 0.3). Round 84 §37.318 had kept it out (the listener's filter reads a literal 0); PRTS's 50 % is the
+ * talent's `0.hp_ratio`.
+ */
+function kitDsdivi(ab) {
+  const sk = ab.sk['0'];
+  const ratio = tv(ab, '0.hp_ratio', 0.5);
+  const bound = bb(sk, 'offset_bound', 0.3);
+  const childKey = sv(sk && sk.bs, 'enemy_key');
+  return [{
+    taken(c, b, e, a) {
+      if (a.done || e.mem.dsdiviSplit || !e.alive || e.hidden || !(e.hp > 0)) return;
+      if (e.s.flags.silence || !(e.hpRatio < ratio)) return;
+      a.done = true;
+      const ox = (b.rng() * 2 - 1) * bound;
+      const oy = (b.rng() * 2 - 1) * bound;
+      const pos = [Math.round(e.y) + oy, Math.round(e.x) + ox];
+      if (sk) castSlot(b, e, sk);
+      const kids = spawnChildren(b, e, childKey || e.defId, 1, { pos, route: remainingRoute(e) });
+      for (const k of kids) {
+        k.mem.dsdiviSplit = true;
+        k.hp = Math.min(k.s.maxHp, k.s.maxHp * e.hpRatio);
+      }
+    },
+  }];
+}
+
 const same = (kit) => kit;
 
+
+// --- (fork) kits upstream does not have yet (the 2026-11-27 audit; David's playtest) -------------------------------
+
+const CROSS4F = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+const DRUM_RANGE = 2;
+
+/** 开天汽水瓶 「移动时逐渐加速，但会持续损失生命」: every enemy_nscola[speed].interval s that it walks unblocked, move speed
+ *  +move_speed (MULTIPLIER, the layers add up) up to max_time layers, and each such tick it loses fixed_value_damage HP
+ *  (a 流失) [ASSUMED: the loss runs on the same interval; max_time read as a layer count, the owner's reading; user OK
+ *  2026-11-27]. */
+function kitNscola(ab) {
+  const p = 'Passive.enemy_nscola[speed]';
+  const ms = tv(ab, `${p}.move_speed`, 0);
+  const iv = Math.max(0.1, tv(ab, `${p}.interval`, 0.5));
+  const maxT = tv(ab, `${p}.max_time`, 0);
+  const loss = tv(ab, 'Passive.fixed_value_damage', 0);
+  const cap = Math.max(0, Math.floor(maxT));
+  return [{
+    iv,
+    tick(b, e, a) {
+      if (!e.alive || e.blockedBy || e.s.flags.stun || e.s.flags.noMove || !(e.s.moveSpeed > 0)) return;
+      a.n = a.n ?? 0;
+      if (a.n < cap) {
+        a.n++;
+        b.addBuff(e, { key: 'reg:soda', persist: true, refresh: 'replace', mods: { moveMul: 1 + ms * a.n } });
+      }
+      if (loss > 0) b.dealHPLose({ source: e, target: e, amount: loss, type: 'true', tags: ['reg:soda'] });
+    },
+  }];
+}
+
+/** 炫目刀技厨师 「使自身周围一定范围内地面敌人的攻击速度和法术抗性提升」: ground enemies (itself excepted) within
+ *  AuraAttributeUp.range_radius ASPD +attack_speed, RES +magic_resistance, DEF +def (0) [src: its talent]. */
+function kitAgactr(ab) {
+  const r = tv(ab, 'AuraAttributeUp.range_radius', 2.5);
+  const mods = { aspd: tv(ab, 'AuraAttributeUp.attack_speed', 0), resFlat: tv(ab, 'AuraAttributeUp.magic_resistance', 0) };
+  const def = tv(ab, 'AuraAttributeUp.def', 0);
+  if (def) mods.defPct = def;
+  return [{
+    iv: 0.5,
+    tick(b, e) {
+      for (const o of b.enemiesInRadius(e.x, e.y, r)) if (o !== e && o.alive && o.motion !== 'FLY') auraBuff(b, o, 'reg:chef', 0.5, mods);
+    },
+  }];
+}
+
+/** 残党乐团 / 巫王乐团 鼓手 and 圆号手 「攻击2次后，下一次攻击…」: the record's SP skill (spCost 2, +1 SP a normal attack): the
+ *  third attack hits every unit in its range (鼓手, 「对攻击范围内所有目标造成溅射伤害」) or one more target (圆号手). The
+ *  激昂 / 沉郁变奏 are the event's music, not in this mode. The skill line is flagged SILENCE (沉默 stops it). The 鼓手's
+ *  record range is −1: DRUM_RANGE [ASSUMED: no source gives its radius here; 2 tiles, the owner's call; user OK
+ *  2026-11-27]. */
+function kitOrchestra(kind) {
+  return (ab, e0) => {
+    const sk = ab.sk.aoeAttack || ab.sk.attackTwoTarget;
+    const cost = Math.max(1, num(sk?.sp, 2));
+    const raw = num(e0?.def?.raw?.stats?.rawRangeRadius, 0);
+    return [{
+      spawn(b, e) {
+        if (kind === 'drum' && !(e.base.rangeRadius > 0)) { e.base.rangeRadius = raw > 0 ? raw : DRUM_RANGE; e.profile.melee = false; }
+      },
+      // silenced, the armed extra target lapses
+      tick(b, e) { if (kind === 'horn' && e.s.flags.silence) e.profile.maxTargets = 1; },
+    }, {
+      sil: true,
+      attack(c, b, e, a) {
+        a.sp = (a.sp ?? 0) + 1;
+        if (a.sp < cost) return;
+        if (a.sp === cost) { if (kind === 'horn') e.profile.maxTargets = 2; return; }   // the next attack is the skill's
+        a.sp = 0;
+        if (kind === 'horn') { e.profile.maxTargets = 1; return; }
+        const t = c.targets ? c.targets[0] : c.target;
+        for (const u of areaAllies(b, e, e.x, e.y, e.base.rangeRadius)) {
+          if (u !== t && u.alive) hurt(b, e, u, e.s.atk, e.def.dmgType === 'arts' ? 'arts' : 'phys', { isSkill: false, tags: ['drumSplash'] });
+        }
+      },
+    }];
+  };
+}
+
+/** 赏金猎人“骑士” 「移动时逐渐加速，被阻挡后的首次攻击根据移速造成额外法术伤害」: rushKit on Rush.enemy_mmstck_t[trigger] (+50 % every
+ *  0.5 s, up to 25), the first hit after a block adds 当前移动速度 × FirstAttack.atk_scale arts [src: BWIKI 赏金猎人“大骑士”
+ *  「移动时每0.5秒加速一次…（眩晕、束缚会停止并清空移速叠加）」]. (fork) Before: no kit. */
+function kitMmstck(ab) {
+  return rushKit(ab, { trig: 'Rush.enemy_mmstck_t[trigger]', first: 'FirstAttack.atk_scale', type: 'arts' });
+}
+
+/** 恶尘源石虫 「死亡时对周围我方单位造成物理伤害」: Boom.atk_scale × ATK phys on a knock-down, the slugs' radius. The 源石污染区
+ *  and the 活性源石风暴 are not in this mode. */
+function kitLrboom(ab) {
+  return [deathBoom({ scale: tv(ab, 'Boom.atk_scale', 1) })];
+}
+
+/** 纤核漂游者 「优先攻击高台单位」「攻击附带神经损伤」: 0.attack@ep_damage_ratio × ATK neural on a hit; its target sort puts units
+ *  on high ground first (only those while one is in reach). */
+function kitDsflys(ab) {
+  const reach = (e) => (e.base.rangeRadius || 0) + 0.25;
+  return [ep('neural', tv(ab, '0.attack@ep_damage_ratio', 0)), {
+    // while a unit on high ground is in reach, only those are candidates (e.profile.canTarget, ai.js attackTargets)
+    spawn(b, e) { e.profile.canTarget = (u) => !e.mem.regHigh || !u.ground; },
+    tick(b, e) {
+      e.mem.regHigh = b.allies().some((u) => u.alive && u.deployed && !u.ground && canTargetAlly(e, u, true) && hypot(u.x - e.x, u.y - e.y) <= reach(e));
+    },
+  }];
+}
+
+/** 聆风猎手 「受到攻击时传送到攻击者身边」: its Blink (cooldown 30, ready at once): hit by a unit, it moves to the free passable
+ *  ground tile next to that unit nearest to itself. */
+function kitShkrbt(ab) {
+  const sk = ab.sk.Blink;
+  const cd = num(sk?.bb?.cooldown, num(sk?.cd, 30));
+  return [{
+    taken(c, b, e, a) {
+      const s = c.source;
+      if (!s || s.side !== 'ally' || !s.alive || !e.alive || e.s.flags.stun || e.s.flags.silence) return;
+      if (a.at != null && b.time - a.at < cd - 1e-9) return;
+      const r0 = Math.round(s.y), c0 = Math.round(s.x);
+      let best = null, bd = Infinity;
+      for (const [dr, dc] of CROSS4F) {
+        const r = r0 + dr, c = c0 + dc;
+        if (!b.grid.inRect(r, c) || !b.grid.groundPassable(r, c)) continue;
+        const d = hypot(c - e.x, r - e.y);
+        if (d < bd - 1e-9) { bd = d; best = [r, c]; }
+      }
+      if (!best) return;
+      a.at = b.time;
+      if (e.blockedBy) b._unblock(e);
+      e.x = best[1]; e.y = best[0];
+      if (e.route) e.route.pts = null;
+      b.fx('blink', { x: e.x, y: e.y, id: e.id });
+    },
+  }];
+}
+
+/** 内测版自助出餐终端 「每隔一段时间召唤1个<迷茫的修理小助手>」: its Spawn skill (cooldown 5, first at 3) — one enemy_key at its
+ *  position on its remaining route. */
+function kitMpbarr(ab) {
+  const sk = ab.sk.Spawn;
+  const key = sv(sk?.bs, 'enemy_key');
+  return [sk && key && timed(sk, (b, e) => { spawnChildren(b, e, key, 1, { pos: [e.y, e.x], route: remainingRoute(e) }); })].filter(Boolean);
+}
+
+/** 遮天面包机 「未被阻挡时持续对周围我方单位造成溅射伤害」: every Passive.interval s while unblocked, Passive.atk_scale × ATK phys
+ *  to every unit within Passive.range_radius [src: its talent]. */
+function kitNsbomb(ab) {
+  const iv = Math.max(0.1, tv(ab, 'Passive.interval', 2.5));
+  const r = tv(ab, 'Passive.range_radius', 1), scale = tv(ab, 'Passive.atk_scale', 1);
+  return [{
+    iv,
+    tick(b, e) {
+      if (e.blockedBy || !e.alive) return;
+      for (const u of areaAllies(b, e, e.x, e.y, r)) hurt(b, e, u, e.s.atk * scale, 'phys', { tags: ['toaster'] });
+    },
+  }];
+}
+
+/** 微核沉积者 「更容易被我方攻击」: taunt level +1. Its 赘生甲壳 is left out (owner's call, 2026-11-26). */
+function kitDsshel() {
+  return [{ spawn(b, e) { b.addBuff(e, { key: 'ab:taunt', mods: { taunt: 1 }, persist: true }); } }];
+}
+
 export const REGULATION_KITS = Object.freeze({
-  enemy_1406_chghmr: kitChghmr,
-  enemy_1375_ltnclr: kitLtnclr,
-  enemy_1375_ltnclr_2: same(kitLtnclr),
-  enemy_1388_wingnt: kitWingnt,
   enemy_10146_nscola: kitNscola,
   enemy_10229_agactr_2: kitAgactr,
   enemy_1376_ltndru: kitOrchestra('drum'),
   enemy_1376_ltndru_2: kitOrchestra('drum'),
   enemy_1373_ltnhor: kitOrchestra('horn'),
   enemy_1373_ltnhor_2: kitOrchestra('horn'),
-  enemy_1064_snsbr: kitSnsbr,
-  enemy_1103_wdkght_2: kitWdkght,
-  enemy_1104_lfkght: kitLfkght,
-  enemy_1224_dsuply: kitDsuply,
-  enemy_1224_dsuply_2: kitDsuply,
+  enemy_1413_mmstck: kitMmstck,
   enemy_1424_lrboom: kitLrboom,
   enemy_1435_dsflys: kitDsflys,
   enemy_2135_shkrbt: kitShkrbt,
   enemy_10077_mpbarr: kitMpbarr,
   enemy_10147_nsbomb: kitNsbomb,
   enemy_1434_dsshel: kitDsshel,
-  enemy_1360_dfello: kitDfello,
-  enemy_1309_mhboar_2: kitMhboar,
-  enemy_1413_mmstck: kitMmstck,
-  enemy_10163_mnctur_2: kitPalla,
-  enemy_1388_wingnt_2: same(kitWingnt),
-  enemy_1067_snslime_2: kitSnslime,
+  enemy_1406_chghmr: kitChghmr,
+  enemy_1375_ltnclr: kitLtnclr,
+  enemy_1375_ltnclr_2: same(kitLtnclr),
   enemy_1385_winbom: kitWinbom,
   enemy_1385_winbom_2: same(kitWinbom),
+  enemy_1388_wingnt: kitWingnt,
+  enemy_1388_wingnt_2: same(kitWingnt),
   enemy_1191_krgrg: kitKrgrg,
   enemy_1191_krgrg_2: same(kitKrgrg),
+  enemy_1064_snsbr: kitSnsbr,
+  enemy_1067_snslime_2: kitSnslime,
   enemy_1219_mtrbty: kitMtrbty,
   enemy_1409_bdguad_2: kitBdguad,
-  enemy_1403_gunsho: kitGunsho,
-  enemy_1403_gunsho_2: same(kitGunsho),
-  enemy_1405_boomer_2: kitBoomer,
   enemy_1429_lrwzrd: kitLrwzrd,
   enemy_1429_lrwzrd_2: same(kitLrwzrd),
   enemy_1431_lrmzrd: kitLrmzrd,
   enemy_1431_lrmzrd_2: same(kitLrmzrd),
   enemy_9040_accrit: kitAccrit,
-  enemy_1220_dzoms: kitDzom,
-  enemy_1220_dzoms_2: same(kitDzom),
-  enemy_1221_dzomg: kitDzom,
-  enemy_1221_dzomg_2: same(kitDzom),
+  enemy_1220_dzoms: kitRebornCreation,
+  enemy_1220_dzoms_2: same(kitRebornCreation),
+  enemy_1221_dzomg: kitRebornCreation,
+  enemy_1221_dzomg_2: same(kitRebornCreation),
   enemy_1222_dpvt: kitDeathrattle,
   enemy_1222_dpvt_2: same(kitDeathrattle),
   enemy_1223_dmech: kitDeathrattle,
   enemy_1223_dmech_2: same(kitDeathrattle),
-  enemy_1361_dthrow: kitDthrowDeath,
-  enemy_1361_dthrow_2: same(kitDthrowDeath),
-  enemy_1363_spnshd_2: kitSpnshdDeath,
+  enemy_1361_dthrow: kitDthrow,
+  enemy_1361_dthrow_2: same(kitDthrow),
+  enemy_1363_spnshd_2: kitSpnshd,
+  enemy_1360_dfello: kitDfello,
+  enemy_1224_dsuply: kitDsuply,
+  enemy_1224_dsuply_2: same(kitDsuply),
+  enemy_1403_gunsho: kitGunsho,
+  enemy_1403_gunsho_2: same(kitGunsho),
+  enemy_1405_boomer_2: kitBoomer,
+  enemy_1309_mhboar_2: kitMhboar,
+  enemy_10163_mnctur_2: kitMnctur,
+  enemy_1436_dsdivi: kitDsdivi,
+  enemy_1436_dsdivi_2: same(kitDsdivi),
   enemy_1226_dklord: kitDklord,
   enemy_1226_dklord_2: same(kitDklord),
   enemy_1362_dfat: kitDfat,
@@ -1183,16 +1571,16 @@ export const REGULATION_KITS = Object.freeze({
   enemy_1225_dkmage: kitDkmage,
   enemy_1225_dkmage_2: same(kitDkmage),
   enemy_1437_dsfull: kitDsfull,
-  enemy_1436_dsdivi: kitDivi,
-  enemy_1436_dsdivi_2: same(kitDivi),
   enemy_1437_dsfull_2: same(kitDsfull),
   enemy_1104_lfkght_3: kitLfkght,
-  enemy_1131_sbeast: kitDeathSplit,
-  enemy_1131_sbeast_2: same(kitDeathSplit),
-  enemy_1132_sarchn: kitDeathSplit,
-  enemy_1132_sarchn_2: same(kitDeathSplit),
+  enemy_1104_lfkght: same(kitLfkght),
+  enemy_1103_wdkght_2: kitWdkght,
   enemy_1133_harchn: kitHarchn,
   enemy_1133_harchn_2: same(kitHarchn),
+  enemy_1131_sbeast: same(kitHarchn),
+  enemy_1131_sbeast_2: same(kitHarchn),
+  enemy_1132_sarchn: same(kitHarchn),
+  enemy_1132_sarchn_2: same(kitHarchn),
   enemy_9030_acpara: kitAcpara,
   enemy_9034_acblk: kitAcblk,
   enemy_9039_acrefm: kitAcrefm,

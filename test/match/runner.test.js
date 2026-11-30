@@ -766,3 +766,29 @@ test('(fork) 作战统计 has no setting (always on): no settings row or key, th
   const line = (s) => buildDiagnostics({ state, env: {}, settings: s }).split('\n').find((l) => l.startsWith('settings:'));
   assert.equal(line({ quality: 'high', damageNumbers: true, combatMetrics: true }), 'settings: quality high | damage numbers', 'an old stored key is not reported');
 });
+
+test('temporary bond display reads recorded gains, preserves permanent layers and keeps the completed own-battle pool', async () => {
+  const start = realStart();
+  const r = rig();
+  try {
+    await r.runner.onStart(start);
+    const e = r.runner._entries.get(start.battleId);
+    const pid = e.spec.players[0].playerId;
+    const ps = e.battle.getPlayer(pid);
+    const id = Object.keys(ps.bonds)[0] || 'display_probe';
+    ps.bonds[id] = { ...(ps.bonds[id] || {}), layers: 10 };
+    e.battle.addTempLayers(pid, id, 100);
+    e.battle.addLayers(pid, id, 2);
+    // A missing/private accessor must not affect UI reads.
+    const read = e.battle._pp;
+    e.battle._pp = () => { throw new Error('display must use public data'); };
+    r.advance(20);
+    assert.equal(r.runner.state().bondLayers[pid][id], 12);
+    assert.equal(r.runner.state().bondTempLayers[pid][id], 100);
+    assert.equal(ps.bonds[id].layers, 12);
+    e.battle._pp = read;
+    e.battle.forceEnd('timeout');
+    assert.equal(r.runner.state().bondTempLayers[pid][id], 100, 'own combat ending does not expire the round pool');
+    assert.equal(r.runner.state().bondLayers[pid][id], 12);
+  } finally { r.runner.dispose(); }
+});

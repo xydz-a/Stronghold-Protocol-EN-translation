@@ -81,6 +81,7 @@ import { diyCount, sanitizeDiyPicks, setPick, diySlotList, pickOptions } from '.
 import { t, tParts, N_, getLang } from '../../../shared/i18n.js';
 import { copyText } from '../ui/clipboard.js';
 import { toast } from '../ui/toasts.js';
+import { reducedMotion } from '../ui/device.js';
 
 export { openLoadout, closeLoadout, backFromLoadout };
 

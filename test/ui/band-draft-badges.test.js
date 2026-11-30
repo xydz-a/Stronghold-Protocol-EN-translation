@@ -63,7 +63,16 @@ test('the order rows\' name cards wear the doctor\'s outfit (B6, docs/SKINS.md):
   const src = read('public/js/screens/bandDraft.js');
   // the rule itself is unit-tested in seat-art.test.js (one's own choice at once, a teammate's public map, the switch)
   // (§35.51: the outfit's picture, then the default one should the outfit's file fail to load, as on the seat cards)
-  assert.match(src, /const skin = op \? seatCardSkin\(p, op\.chess\.charId, \{ myId, localSkins, players, otherSkins \}\) : null;\n\s+if \(!op\) return null;/);
+  // (#877, DESIGN §37.325: `skinPlayers` — the match's players, plus the room's seats for the operators the match's data
+  // lacks (`matchOps`, the set server/match/player/basics.js setSkins keeps), ui/seatArt.js cardSkinPlayers — so a
+  // teammate's card of another period wears the outfit the room has, and one of the match's data the match's choice
+  // alone (#877 review); unit-tested in seat-art.test.js. (fork) Built in ui/dynCards.js useMatchCards (skinPlayersOf),
+  // shared with the result cards)
+  assert.match(src, /const skinPlayers = skinPlayersOf\(players\);/);
+  const dyn = readFileSync(new URL('../../public/js/ui/dynCards.js', import.meta.url), 'utf8');
+  assert.match(dyn, /const matchOps = useMemo\(\(\) => operatorCharIds\(\{ chess: data\.getRaw\('chess'\), backups: data\.getRaw\('backups'\) \}\), \[gd\.ready, gd\.backups\]\);/);
+  assert.match(dyn, /const skinPlayersOf = \(players\) => cardSkinPlayers\(players, roomSeats, matchOps\);/);
+  assert.match(src, /const skin = op \? seatCardSkin\(p, op\.chess\.charId, \{ myId, localSkins, players: skinPlayers, otherSkins \}\) : null;\n\s+if \(!op\) return null;/);
   // (fork, docs/OUTFITS.md) on top of B6: that row's doctor's own outfit (room.state seats[].outfits), not the viewer's,
   // as on the room's seat cards (seat-art.test.js); the default portrait (no outfit at all) is the fallback whenever the
   // card wears something else — a B6 skin included

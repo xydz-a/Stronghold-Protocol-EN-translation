@@ -134,6 +134,37 @@ describe('reading an overlay', () => {
     assert.deepEqual(read({ chars: { char_4058_pepe: { skins: {} } } }).problems, [], 'no skins is no write');
   });
 
+  test('an operator\'s skin may carry the outfit\'s own lines: one tree per dub, the voice slots, audio files of the folder (#733, §37.330)', () => {
+    const key = 'char_102_texas@epoque#7';
+    const r = read({ chars: { char_102_texas: { skins: { [key]: { name: '意志', avatar: 'art/a.png',
+      voice: { select: ['v/s1.mp3', 'v/s2.ogg'], skill1: 'v/s1.mp3' }, voiceJp: { select: 'v/s2.ogg' }, voiceEn: { start: 'v/s1.mp3' },
+      voiceKr: { place: 'v/s1.mp3' }, voiceNative: { faceEnemy: 'v/s2.ogg' } } } } } });
+    assert.deepEqual([r.problems, r.warnings], [[], []]);
+    const skin = `chars.char_102_texas.skins.${key}`;
+    assert.deepEqual(r.ops.map((o) => o.at.join('.')), [`${skin}.name`, `${skin}.avatar`, `${skin}.voice.select`, `${skin}.voice.skill1`,
+      `${skin}.voiceJp.select`, `${skin}.voiceEn.start`, `${skin}.voiceKr.place`, `${skin}.voiceNative.faceEnemy`]);
+    assert.deepEqual(r.ops[2].files, ['v/s1.mp3', 'v/s2.ogg'], 'a slot of several lines: a list, as audio.voice takes it');
+    assert.deepEqual(r.files, ['art/a.png', 'v/s1.mp3', 'v/s2.ogg'], 'its files are served (and packed) like any other sound');
+    for (const tree of ['voice', 'voiceJp', 'voiceEn', 'voiceKr', 'voiceNative']) {
+      assert.equal(locateAssetPath(['chars', 'char_102_texas', 'skins', key, tree, 'select']).kind, 'audioList', tree);
+    }
+    assert.equal(locateAssetPath(['chars', 'char_102_texas', 'skins', key, 'voice', '1bad']), null, 'a slot name is the voice slots\' shape');
+    assert.equal(locateAssetPath(['tokens', 'token_x', 'skins', key, 'voice', 'select']), null, 'a summon\'s skin has no lines');
+    const bad = (assets) => read(assets).problems.join('\n');
+    const warn = (assets) => read(assets).warnings.join('\n');
+    const skinOf = (s) => ({ chars: { char_102_texas: { skins: { [key]: s } } } });
+    assert.match(bad(skinOf({ voice: { select: 'v/missing.mp3' } })), /skins\.char_102_texas@epoque#7\.voice\.select: v\/missing\.mp3 is missing/, 'a file the folder lacks');
+    assert.match(bad(skinOf({ voice: { select: 'art/a.png' } })), /voice\.select/, 'a picture is no line');
+    assert.match(bad(skinOf({ voice: { select: [] } })), /not an audio file or a list of 1–16/, 'an empty list is no write (the composed manifest may still end up with one: voiceLine falls back)');
+    assert.match(bad(skinOf({ voice: { select: Array.from({ length: 17 }, () => 'v/s1.mp3') } })), /not an audio file or a list of 1–16/);
+    assert.match(warn(skinOf({ voice: { '1bad': 'v/s1.mp3' } })), /voice\.1bad is not a field a cosmetic plugin changes/, 'a slot of the wrong shape: ignored, as in audio.voice');
+    assert.match(warn(skinOf({ voiceDe: { select: 'v/s1.mp3' } })), /voiceDe is not a field a cosmetic plugin changes/, 'only the dubs the manifest has');
+    assert.match(warn({ tokens: { token_x: { skins: { [key]: { voice: { select: 'v/s1.mp3' } } } } } }), /skins\.char_102_texas@epoque#7\.voice is not a field/, 'a summon says nothing');
+    // a reference from a skin reads the entry's own skin of the same key (the header): the committed manifest has no skins
+    assert.match(bad(skinOf({ voice: { select: { ref: 'char_112_siege' } } })), /has no chars\.char_112_siege\.skins\.char_102_texas@epoque#7\.voice\.select/);
+    assert.match(bad(skinOf({ voice: { ref: 'char_112_siege' } })), /PLUGIN_REF|has no chars\.char_112_siege\.skins/);
+  });
+
   test('files: plain paths inside the folder, of the field\'s kind, present; Spine models side by side; no clip data by hand', () => {
     const bad = (assets) => read(assets).problems.join('\n');
     assert.match(bad({ chars: { char_102_texas: { avatar: '../a.png' } } }), /"\.\.\/a\.png" is not a path inside the plugin folder/);
@@ -360,6 +391,8 @@ describe('resolution, merge, application', () => {
     assert.equal(failed.chars.char_102_texas.skins['char_102_texas@sightseer#2'].name, '悠然假日');
   });
 
+  // (fork) upstream's #733 outfit lines (audio.js wornOutfit) are not merged: the fork's own outfit voices (docs/OUTFITS.md)
+  // speak an outfit's voice set instead
   test('what does not fit the set is dropped — its entry keeps the art beneath it; no URL is ever taken from the document', () => {
     const lockMeta = { anims: { idle: 'Idle' }, animations: { Idle: 1 }, events: [], hits: {}, bounds: null };
     const spine = (o) => ({ at: ['chars', 'char_102_texas', 'spine', 'front'], spine: { skel: 'spine/front/t.skel', atlas: 'spine/front/t.atlas', textures: ['spine/front/t.png'], pma: false, meta: lockMeta, ...o } });

@@ -615,6 +615,29 @@ export function resultSpeaker(pp, random = Math.random, charOf = null) {
 }
 
 /**
+ * resultSpeaker with the piece that speaks (#733): `{ charId, defId }` — the voice bank, and the `unitsEnd` id it came
+ * from (the chess id), so the caller can find the operator whose outfit the line is said in (screens/game.js: the own
+ * record of that chess, a 补位 stand-in or a filled 自选 slot included). Same draw as resultSpeaker.
+ * @param {{ unitsEnd?: Array<{ defId?: string|null, alive?: boolean }> } | null | undefined} pp
+ * @param {() => number} [random]
+ * @param {((defId: string) => string|null|undefined) | null} [charOf]
+ * @returns {{ charId: string, defId: string } | null}
+ */
+export function resultSpeakerOf(pp, random = Math.random, charOf = null) {
+  const ops = [];
+  for (const u of Array.isArray(pp?.unitsEnd) ? pp.unitsEnd : []) {
+    if (!u || typeof u.defId !== 'string') continue;
+    const id = u.defId.startsWith('char_') ? u.defId : charOf ? charOf(u.defId) : null;
+    if (typeof id === 'string' && id.startsWith('char_')) ops.push({ id, defId: u.defId, alive: !!u.alive });
+  }
+  const standing = ops.filter((o) => o.alive);
+  const pool = standing.length ? standing : ops;   // only a wiped-out squad is spoken for by a fallen operator
+  if (!pool.length) return null;
+  const who = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+  return { charId: who.id, defId: who.defId };
+}
+
+/**
  * The languages operator `charId` has on this server: 中文 (`audio.voice`), then each dub tree (VOICE_TREES) that
  * voices it, in button order, the own-language dub last. A manifest built with --no-optional-voice has 中文 and the JP
  * tree only.

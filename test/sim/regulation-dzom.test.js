@@ -41,11 +41,13 @@ test('the unit blocking them gains +1 block per one blocked, capped at 6, and lo
   for (let i = 0; i < 8; i++) {
     const e = h.spawn(KEYS[i % 4], { pos: [10, 8], route: stay(10, 8) });
     e.blockedBy = u;
+    u.blocking.push(e);   // (the blocker's own list: upstream's kitRebornCreation counts over it)
     list.push(e);
     h.step();
     assert.equal(u.s.blockCnt, base + Math.min(6, i + 1), `after ${i + 1}`);
   }
   for (const e of list) { e.blockedBy = null; h.b.kill(e, null); }
+  u.blocking.length = 0;
   h.run(0.5);
   assert.equal(u.s.blockCnt, base);
   assert.equal(h.b.errorCount, 0);

@@ -95,7 +95,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: .05rem;
   min-width: max(.46rem, 26px); height: max(.4rem, 24px); padding: 0 .12rem;
   font: inherit; font-size: max(.15rem, 11px); font-weight: 700; color: var(--text-lo);
-  background: rgba(255, 255, 255, .03); border: 1px solid var(--line); cursor: pointer;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--line); cursor: var(--sp-cursor-pointer, pointer);
   clip-path: polygon(.07rem 0, 100% 0, calc(100% - .07rem) 100%, 0 100%);
   transition: color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
   touch-action: manipulation;
@@ -119,7 +119,7 @@
 .lo-select { display: inline-flex; align-items: center; gap: .06rem; height: max(.4rem, 24px); padding-left: .1rem; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); }
 .lo-select__k { font-size: max(.13rem, 10px); color: var(--text-dim); letter-spacing: .06em; }
 .lo-select select {
-  height: 100%; min-width: 1.6rem; padding: 0 .26rem 0 .06rem; border: 0; outline: none; cursor: pointer;
+  height: 100%; min-width: 1.6rem; padding: 0 .26rem 0 .06rem; border: 0; outline: none; cursor: var(--sp-cursor-pointer, pointer);
   font: inherit; font-size: max(.15rem, 11px); color: var(--text-hi);
   background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%234ed8af' d='M7 9l5 6 5-6z'/></svg>") no-repeat right .04rem center / .2rem .2rem;
   -webkit-appearance: none; appearance: none;
@@ -134,7 +134,7 @@
 
 .lo-toggle {
   display: inline-flex; align-items: center; gap: .07rem; height: max(.4rem, 24px); padding: 0 .12rem;
-  font: inherit; font-size: max(.15rem, 11px); color: var(--text-lo); background: transparent; border: 1px solid transparent; cursor: pointer;
+  font: inherit; font-size: max(.15rem, 11px); color: var(--text-lo); background: transparent; border: 1px solid transparent; cursor: var(--sp-cursor-pointer, pointer);
   touch-action: manipulation;
 }
 .lo-toggle__box { display: grid; place-items: center; width: max(.2rem, 14px); height: max(.2rem, 14px); border: 1px solid var(--line-3); }
@@ -151,7 +151,7 @@
    QuickModule); the column (.lo-op__side .lo-q) sizes and dims it */
 .lo-q {
   position: relative; flex: none; display: grid; place-items: center; padding: 0;
-  font: inherit; color: var(--text-lo); background: none; border: 0; cursor: pointer; touch-action: manipulation;
+  font: inherit; color: var(--text-lo); background: none; border: 0; cursor: var(--sp-cursor-pointer, pointer); touch-action: manipulation;
 }
 
 .lo-q__type { position: absolute; left: 0; bottom: 0; padding: 0 2px; font-size: max(.11rem, 8px); line-height: 1.3; color: var(--text-hi); background: rgba(0, 0, 0, .7); pointer-events: none; }
@@ -230,13 +230,13 @@
 /* 语音语言 squares (ui/voiceLang.js): the detail header's last row, right under the 恢复默认 side; the 自选 picker's who row */
 .vl-pick { display: flex; flex-wrap: wrap; gap: max(.04rem, calc(3px * var(--sp-ui, 1))); }
 .vl-pick__sq { display: grid; place-items: center; min-width: max(.34rem, 24px); height: max(.34rem, 24px); padding: 0 .04rem; background: #0a0d0c;
-  border: 1px solid var(--line-2); color: var(--text-lo); font-family: var(--font-num); font-size: max(.12rem, 9px); font-weight: 700; letter-spacing: .04em; cursor: pointer; }
+  border: 1px solid var(--line-2); color: var(--text-lo); font-family: var(--font-num); font-size: max(.12rem, 9px); font-weight: 700; letter-spacing: .04em; cursor: var(--sp-cursor-pointer, pointer); }
 .vl-pick__sq:hover { color: var(--text-md); border-color: var(--line-3); }
 .vl-pick__sq:focus-visible { outline: 2px solid var(--mint-400); outline-offset: 1px; }
 .vl-pick__sq--native { border-style: dashed; }
 .vl-pick__sq.is-on { background: var(--mint-500); border-color: var(--mint-500); color: var(--text-on-mint); }
 /* (fork) a saved pick this server has no files for: shown, crossed out, not clickable */
-.vl-pick__sq--missing { cursor: default; opacity: .55; text-decoration: line-through; }
+.vl-pick__sq--missing { cursor: var(--sp-cursor-default, default); opacity: .55; text-decoration: line-through; }
 .vl-pick__sq--missing:hover { color: var(--text-lo); border-color: var(--line-2); }
 /* (fork) the 自选 overview's slot rows: smaller squares under the class line */
 .vl-pick--compact .vl-pick__sq { min-width: max(.28rem, 22px); height: max(.28rem, 22px); }
@@ -262,17 +262,17 @@
 .lo-seg { margin-left: auto; display: inline-flex; border: 1px solid var(--line-2); }
 .lo-seg button {
   height: max(.32rem, 22px); padding: 0 .12rem; font: inherit; font-size: max(.13rem, 10px); color: var(--text-lo);
-  background: transparent; border: 0; cursor: pointer; touch-action: manipulation;
+  background: transparent; border: 0; cursor: var(--sp-cursor-pointer, pointer); touch-action: manipulation;
 }
 .lo-seg button + button { border-left: 1px solid var(--line-2); }
 .lo-seg button.is-on { color: var(--text-on-mint); background: var(--mint-500); }
-.lo-seg button:disabled { opacity: .4; cursor: default; }
+.lo-seg button:disabled { opacity: .4; cursor: var(--sp-cursor-default, default); }
 
 /* skills */
 .lo-skills { display: flex; flex-direction: column; gap: .07rem; }
 .lo-skill {
   position: relative; display: flex; align-items: flex-start; gap: .14rem; width: 100%; padding: .1rem .12rem .1rem .16rem;
-  font: inherit; color: var(--text-md); text-align: left; cursor: pointer;
+  font: inherit; color: var(--text-md); text-align: left; cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
   transition: background var(--t-fast), border-color var(--t-fast);
   touch-action: manipulation;
@@ -309,7 +309,7 @@
 .lo-mods { display: flex; flex-wrap: wrap; gap: .08rem; }
 .lo-mod {
   position: relative; flex: 1 1 1.9rem; min-width: 1.7rem; max-width: 3.2rem; display: flex; align-items: center; gap: .1rem; padding: .08rem .12rem .08rem .08rem;
-  font: inherit; color: var(--text-md); text-align: left; cursor: pointer;
+  font: inherit; color: var(--text-md); text-align: left; cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
   transition: background var(--t-fast), border-color var(--t-fast); touch-action: manipulation;
 }
@@ -373,7 +373,7 @@
 .own-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(4.4rem, 32px, calc(270px * var(--sp-ui, 1))), 1fr)); gap: .08rem; }
 .own-card {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: .08rem; min-width: 0;
-  padding: .07rem .1rem .07rem .07rem; font: inherit; color: var(--text-hi); text-align: left; cursor: pointer; touch-action: manipulation;
+  padding: .07rem .1rem .07rem .07rem; font: inherit; color: var(--text-hi); text-align: left; cursor: var(--sp-cursor-pointer, pointer); touch-action: manipulation;
   background: rgba(255, 255, 255, .03); border: 1px solid var(--line); border-left: 3px solid var(--tc, var(--line-3));
   transition: background var(--t-fast), border-color var(--t-fast);
 }
@@ -444,20 +444,20 @@
 .lo-dswitch { display: inline-flex; align-items: stretch; height: max(.7rem, 32px, calc(40px * var(--sp-ui, 1))); padding: max(.04rem, calc(3px * var(--sp-ui, 1)));
   gap: max(.04rem, calc(3px * var(--sp-ui, 1))); background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px var(--line-2); }
 .lo-dswitch__opt { display: inline-flex; align-items: center; gap: .08rem; padding: 0 max(.12rem, calc(8px * var(--sp-ui, 1))); font: inherit; color: var(--text-md);
-  background: none; border: 0; cursor: pointer; text-align: left; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  background: none; border: 0; cursor: var(--sp-cursor-pointer, pointer); text-align: left; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
 .lo-dswitch__opt .icon { width: max(.26rem, 16px); height: max(.26rem, 16px); flex: none; }
 .lo-dswitch__txt { display: flex; flex-direction: column; justify-content: center; line-height: 1.1; }
 .lo-dswitch__txt > span { font-size: max(calc(.18 * var(--t)), 12px); font-weight: 900; letter-spacing: .04em; }
 .lo-dswitch__txt small { font-family: var(--font-display); font-size: max(calc(.09 * var(--t)), 7px); letter-spacing: .14em; color: var(--text-dim); }
 .lo-dswitch__opt:hover:not(:disabled):not(.is-on) { color: var(--text-hi); background: rgba(255, 255, 255, .06); }
-.lo-dswitch__opt.is-on { color: #052119; background: var(--mint-400); cursor: default; }
+.lo-dswitch__opt.is-on { color: #052119; background: var(--mint-400); cursor: var(--sp-cursor-default, default); }
 .lo-dswitch__opt.is-on .lo-dswitch__txt small { color: #0b3a2c; }
-.lo-dswitch__opt:disabled { opacity: .45; cursor: default; }
+.lo-dswitch__opt:disabled { opacity: .45; cursor: var(--sp-cursor-default, default); }
 
 .lo-bbar .lo-dswitch { height: max(.6rem, 32px, calc(36px * var(--sp-ui, 1))); }
 /* (fork) 干员持有 in the bottom bar, left of 简洁 / 展开: quiet, the bar's own look (the user's call of 2026-11-09) */
 .lo-ownbtn { display: inline-flex; align-items: center; gap: max(.06rem, calc(6px * var(--sp-ui, 1))); height: max(.6rem, 32px, calc(36px * var(--sp-ui, 1)));
-  margin-right: max(.1rem, calc(8px * var(--sp-ui, 1))); padding: 0 max(.12rem, calc(10px * var(--sp-ui, 1))); font: inherit; font-size: max(calc(.14 * var(--t)), 11px); color: var(--text-md); cursor: pointer;
+  margin-right: max(.1rem, calc(8px * var(--sp-ui, 1))); padding: 0 max(.12rem, calc(10px * var(--sp-ui, 1))); font: inherit; font-size: max(calc(.14 * var(--t)), 11px); color: var(--text-md); cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(255, 255, 255, .03); border: 1px solid var(--line-2); transition: color var(--t-fast), border-color var(--t-fast); }
 .lo-ownbtn:hover { color: var(--text-hi); border-color: var(--line-3); }
 .lo-ownbtn .icon { width: max(.18rem, 13px); height: max(.18rem, 13px); color: var(--text-lo); }
@@ -587,7 +587,7 @@
 /* (fork) the one 导出 / 导入 dialog (screens/loadout.js, ui/backupModel.js): the parts as ticks, each with its count (导出)
    or, read from the text, what it holds (导入; a part its own parser refused says why) */
 .lo-io__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(2.4rem, 32px, calc(150px * var(--sp-ui, 1))), 1fr)); gap: max(.06rem, calc(6px * var(--sp-ui, 1))); margin: 0 0 max(.1rem, calc(8px * var(--sp-ui, 1))); }
-.lo-io__part { display: flex; flex-wrap: wrap; align-items: center; gap: max(.06rem, calc(6px * var(--sp-ui, 1))); padding: max(.06rem, calc(6px * var(--sp-ui, 1))) max(.1rem, calc(8px * var(--sp-ui, 1))); cursor: pointer;
+.lo-io__part { display: flex; flex-wrap: wrap; align-items: center; gap: max(.06rem, calc(6px * var(--sp-ui, 1))); padding: max(.06rem, calc(6px * var(--sp-ui, 1))) max(.1rem, calc(8px * var(--sp-ui, 1))); cursor: var(--sp-cursor-pointer, pointer);
   font-size: max(calc(.16 * var(--t)), 12px); color: var(--text-hi); background: rgba(255, 255, 255, .03); border: 1px solid var(--line-2); }
 /* a ticked part: .is-on mirrors its checkbox (no :has(): Firefox ESR 115, Safari < 15.4) */
 .lo-io__part.is-on { border-color: var(--mint-700); background: rgba(78, 216, 175, .08); }
@@ -595,7 +595,7 @@
 .lo-io__part b { margin-left: auto; color: var(--mint-400); }
 .lo-io__part.is-empty b { color: var(--text-lo); }
 .lo-io__part small { flex-basis: 100%; font-size: max(calc(.13 * var(--t)), 10px); color: var(--text-lo); }
-.lo-io__part.is-bad { cursor: default; border-style: dashed; }
+.lo-io__part.is-bad { cursor: var(--sp-cursor-default, default); border-style: dashed; }
 .lo-io__part.is-bad small { color: var(--red-premium); }
 .lo-io__found { margin-top: max(.1rem, calc(8px * var(--sp-ui, 1))); }
 .lo-io__bad { margin: max(.08rem, calc(6px * var(--sp-ui, 1))) 0 0; font-size: max(calc(.15 * var(--t)), 11px); color: var(--red-premium); }
@@ -605,7 +605,7 @@
 .lo-dtop { flex: none; display: flex; justify-content: flex-end; padding: .08rem .12rem 0; }
 .lo-oswitch { display: inline-flex; border: 1px solid var(--line-2); }
 .lo-oswitch button { display: inline-flex; align-items: center; gap: .05rem; min-height: max(.32rem, 22px); padding: 0 .14rem; background: #0a0d0c;
-  border: 0; color: var(--text-lo); font-size: max(.14rem, 10px); font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+  border: 0; color: var(--text-lo); font-size: max(.14rem, 10px); font-weight: 700; letter-spacing: .08em; cursor: var(--sp-cursor-pointer, pointer); }
 .lo-oswitch button + button { border-left: 1px solid var(--line-2); }
 .lo-oswitch button:hover { color: var(--text-md); }
 .lo-oswitch button.is-on { color: var(--text-on-mint); background: var(--mint-500); }
@@ -621,7 +621,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .ofit-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ofit-art__zoom { position: absolute; right: .06rem; bottom: .06rem; display: grid; place-items: center; width: max(.3rem, 20px); height: max(.3rem, 20px);
   background: rgba(0, 0, 0, .55); border: 1px solid var(--line-2); color: var(--text-md); font-size: max(.14rem, 11px); }
-.ofit-sprite { cursor: pointer; }
+.ofit-sprite { cursor: var(--sp-cursor-pointer, pointer); }
 .ofit-sprite canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the full-size artwork (ArtViewer) */
 .ofit-viewer .modal__body { padding: .08rem; }
@@ -636,7 +636,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .ofit-dialog .lo-detail__body { overflow: visible; padding: 0; }
 .ofit-dialog .ofit-stage { height: min(56vh, 5.6rem); }
 .ofit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(2.4rem, 32px, calc(150px * var(--sp-ui, 1))), 1fr)); gap: .08rem; }
-.ofit-card { position: relative; display: flex; align-items: center; gap: .08rem; min-width: 0; padding: .06rem .08rem; text-align: left; cursor: pointer;
+.ofit-card { position: relative; display: flex; align-items: center; gap: .08rem; min-width: 0; padding: .06rem .08rem; text-align: left; cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(255, 255, 255, .03); border: 1px solid var(--line-2); color: var(--text-md); }
 .ofit-card:hover, .ofit-card.is-shown { border-color: var(--line-3); }
 .ofit-card.is-on { color: var(--text-hi); background: linear-gradient(90deg, rgba(78, 216, 175, .14), rgba(78, 216, 175, .02) 75%); border-color: var(--mint-500); }
@@ -672,7 +672,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-skins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .1rem; align-items: start; }
 .lo-skin {
   position: relative; min-width: 0; display: flex; flex-direction: column; gap: .04rem; padding: .06rem;
-  font: inherit; color: var(--text-md); text-align: left; cursor: pointer;
+  font: inherit; color: var(--text-md); text-align: left; cursor: var(--sp-cursor-pointer, pointer);
   background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
   transition: background var(--t-fast), border-color var(--t-fast); touch-action: manipulation;
 }
@@ -743,7 +743,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-top__note { margin: 0; max-width: min(8.4rem, 100%); font-size: max(calc(.15 * var(--t)), 10px); color: var(--text-lo); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lo-tbtn { position: relative; display: inline-flex; align-items: center; gap: .06rem; height: max(.4rem, 28px); padding: 0 max(.14rem, calc(8px * var(--sp-ui, 1)));
   font: inherit; font-size: max(calc(.15 * var(--t)), 11px); font-weight: 700; color: var(--text-md); background: rgba(255, 255, 255, .04);
-  border: 1px solid var(--line-2); cursor: pointer; white-space: nowrap; }
+  border: 1px solid var(--line-2); cursor: var(--sp-cursor-pointer, pointer); white-space: nowrap; }
 .lo-tbtn:hover, .lo-tbtn.is-on { color: var(--text-hi); border-color: var(--mint-700); }
 .lo-tbtn .icon { width: max(.18rem, 12px); height: max(.18rem, 12px); }
 
@@ -766,12 +766,12 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-tray .lo-popwrap { display: flex; }
 .lo-tray__btn, .lo-tray .lo-filterbtn { display: inline-flex; align-items: center; gap: .08rem; height: auto; padding: 0 max(.16rem, calc(10px * var(--sp-ui, 1))); font: inherit;
   font-size: max(calc(.18 * var(--t)), 12px); font-weight: 900; letter-spacing: .04em; line-height: 1.1; color: var(--text-md); white-space: nowrap;
-  background: rgba(255, 255, 255, .045); border: 0; box-shadow: none; cursor: pointer; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  background: rgba(255, 255, 255, .045); border: 0; box-shadow: none; cursor: var(--sp-cursor-pointer, pointer); transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
 .lo-tray__btn .icon, .lo-tray .lo-filterbtn__icon .icon { width: max(.26rem, 16px); height: max(.26rem, 16px); flex: none; color: var(--mint-400); }
 .lo-tray__stack .lo-tray__btn { flex: 1 1 0; font-size: max(calc(.15 * var(--t)), 11px); }
 .lo-tray__stack .lo-tray__btn .icon { width: max(.2rem, 13px); height: max(.2rem, 13px); }
 .lo-tray__btn:hover:not(:disabled), .lo-tray .lo-filterbtn:hover { color: var(--text-hi); background: rgba(255, 255, 255, .1); }
-.lo-tray__btn:disabled { opacity: .45; cursor: default; }
+.lo-tray__btn:disabled { opacity: .45; cursor: var(--sp-cursor-default, default); }
 /* 搜索: the tray's main tile, white type; mint-edged while a filter is on */
 .lo-tray .lo-filterbtn { color: var(--text-hi); }
 .lo-tray .lo-filterbtn.is-on { background: rgba(78, 216, 175, .14); box-shadow: inset 0 0 0 1px var(--mint-500); }
@@ -782,7 +782,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-tray .lo-resetbtn .icon { color: inherit; }
 .lo-tray .lo-resetbtn:hover:not(:disabled) { color: var(--red-premium); background: rgba(255, 84, 84, .1); }
 /* 干员持有 (and the fork's 筛选): big blocks at the right */
-.lo-filterbtn { display: inline-flex; align-items: stretch; height: max(.7rem, 32px, calc(40px * var(--sp-ui, 1))); padding: 0; font: inherit; border: 0; cursor: pointer; text-align: left; }
+.lo-filterbtn { display: inline-flex; align-items: stretch; height: max(.7rem, 32px, calc(40px * var(--sp-ui, 1))); padding: 0; font: inherit; border: 0; cursor: var(--sp-cursor-pointer, pointer); text-align: left; }
 .lo-filterbtn__txt { display: flex; flex-direction: column; justify-content: center; padding: 0 max(.14rem, calc(8px * var(--sp-ui, 1))); line-height: 1.1; }
 .lo-filterbtn__icon { display: grid; place-items: center; width: max(.62rem, 32px, calc(34px * var(--sp-ui, 1))); }
 .lo-filterbtn__icon .icon { width: 58%; height: 58%; }
@@ -853,7 +853,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-op__card { position: relative; width: var(--opw); min-height: 0; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto; column-gap: max(.05rem, calc(3px * var(--sp-ui, 1))); padding: max(.06rem, calc(3px * var(--sp-ui, 1))) max(.06rem, calc(3px * var(--sp-ui, 1))) max(.07rem, calc(4px * var(--sp-ui, 1)));
   background: linear-gradient(180deg, rgba(44, 50, 48, .94), rgba(24, 28, 27, .96)); border: 1px solid transparent;
-  box-shadow: 0 .05rem .16rem rgba(0, 0, 0, .45); transition: border-color var(--t-fast), box-shadow var(--t-fast); cursor: pointer; }
+  box-shadow: 0 .05rem .16rem rgba(0, 0, 0, .45); transition: border-color var(--t-fast), box-shadow var(--t-fast); cursor: var(--sp-cursor-pointer, pointer); }
 /* (fork) no frame around a card (the user's call of 2026-11-09): the border is clear, kept for the selection's mint ring
    and the 自选 slot's amber warning */
 .lo-op.is-sel .lo-op__card { border-color: var(--mint-400); box-shadow: 0 0 0 1px var(--mint-400), 0 0 .18rem rgba(89, 244, 202, .3); }
@@ -873,7 +873,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-op__mark { width: max(.12rem, 8px); height: max(.12rem, 8px); margin-top: auto; background: var(--mint-400); transform: rotate(45deg); box-shadow: 0 0 6px rgba(89, 244, 202, .6); }
 /* (fork) the portrait is the whole card's background, no frame: the rail, the skill / module column, the name and the
    bonds sit on it over shades from the left, the right and the bottom (the user's calls of 2026-11-08) */
-.lo-op__pick { position: absolute; inset: 0; z-index: 0; display: block; padding: 0; overflow: hidden; cursor: pointer; border: 0; }
+.lo-op__pick { position: absolute; inset: 0; z-index: 0; display: block; padding: 0; overflow: hidden; cursor: var(--sp-cursor-pointer, pointer); border: 0; }
 .lo-op__pick::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgba(12, 16, 15, .9), rgba(12, 16, 15, .5) 16%, transparent 34%, transparent 64%, rgba(12, 16, 15, .55) 80%, rgba(12, 16, 15, .9)),
     linear-gradient(0deg, rgba(12, 16, 15, .95), rgba(12, 16, 15, .6) 16%, transparent 34%); }
@@ -932,7 +932,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
    is drawn per card (data-open: screens/loadoutDeck.js slideDetails — near the view at once, the rest when idle) */
 .lo-deck.is-details .lo-op.has-side { width: calc(var(--cw) + var(--morew)); }
 .lo-op__side { grid-row: 1; grid-column: 3; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  gap: max(.08rem, calc(5px * var(--sp-ui, 1))); min-height: 0; cursor: default; }
+  gap: max(.08rem, calc(5px * var(--sp-ui, 1))); min-height: 0; cursor: var(--sp-cursor-default, default); }
 .lo-op__skills, .lo-op__mlist, .lo-op__mstep { display: flex; flex-direction: column; align-items: center; gap: max(.04rem, calc(3px * var(--sp-ui, 1))); width: 100%; min-height: 0; flex: 0 1 auto; }
 .lo-op__mods { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 0; flex: 0 1 auto;
   padding-top: max(.06rem, calc(4px * var(--sp-ui, 1))); }
@@ -954,7 +954,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-op__side .lo-q { flex: 0 1 auto; width: 100%; height: auto; aspect-ratio: 1; min-height: 0; max-height: var(--side); }
 .lo-op__side .lo-q:not(.is-on) { opacity: .5; }
 .lo-op__side .lo-q:not(.is-on):hover:not(:disabled) { opacity: .9; }
-.lo-op__side .lo-q:disabled { cursor: default; opacity: .35; }
+.lo-op__side .lo-q:disabled { cursor: var(--sp-cursor-default, default); opacity: .35; }
 /* (fork) the 时装 view's column (screens/loadoutDeck.js OutfitSide): the operator's own look, then its outfits, as portrait
    icons from the top; the worn one ringed in mint; more than fit scroll within the column */
 .lo-op__side--ofit { justify-content: flex-start; gap: max(.05rem, calc(4px * var(--sp-ui, 1))); overflow-y: auto; scrollbar-width: none; }
@@ -990,7 +990,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-op.has-side[data-warm], .lo-op[data-warm] .lo-op__morein { content-visibility: visible; }
 /* (fork) only its own up / down stays in it: a sideways swipe on a panel moves the deck (touch) */
 .lo-op__morein { box-sizing: border-box; width: var(--morew); height: 100%; content-visibility: auto; padding: max(.06rem, calc(4px * var(--sp-ui, 1))); overflow-y: auto; overscroll-behavior-y: contain;
-  scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; cursor: default;
+  scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; cursor: var(--sp-cursor-default, default);
   background: rgba(16, 20, 19, .94); border: 1px solid rgba(255, 255, 255, .08); border-left: 0; }
 /* (fork) sized from outside (the width above, the card's height), so its text is laid out on its own: a change
    anywhere in the deck laid out every panel again, 61–88 ms in 「展开」 against 15 ms contained, and each idle batch of
@@ -1017,7 +1017,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 /* 甄选干员 (自选编队) closing tiers 5 / 6 */
 /* an empty slot to fill; a filled one is an operator card (screens/diy.js DiyDeckSlot: DeckOpCard) */
 .lo-op--diy.is-empty { flex-direction: column; align-items: center; justify-content: center; gap: max(.08rem, calc(4px * var(--sp-ui, 1))); width: var(--opw); padding: .1rem; font: inherit; color: var(--text-hi);
-  cursor: pointer; background: linear-gradient(180deg, rgba(150, 160, 156, .2), rgba(80, 88, 85, .14)); border: 1px solid rgba(255, 255, 255, .16); }
+  cursor: var(--sp-cursor-pointer, pointer); background: linear-gradient(180deg, rgba(150, 160, 156, .2), rgba(80, 88, 85, .14)); border: 1px solid rgba(255, 255, 255, .16); }
 .lo-op--diy.is-empty:hover { border-color: var(--tc); background: linear-gradient(180deg, rgba(170, 180, 176, .26), rgba(90, 98, 95, .18)); }
 .lo-diy__frame { position: relative; display: grid; place-items: center; width: 74%; aspect-ratio: 1 / 1.25; color: rgba(255, 255, 255, .78);
   border-left: 2px solid rgba(255, 255, 255, .5); border-right: 2px solid rgba(255, 255, 255, .5); }
@@ -1035,7 +1035,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
    chips (the levels' pill, the bond discs) in the game's mint, a ring and icon (players could not find the grey icon it
    was, 2026-11-10; no glow, the user's call); opens the slot's picker */
 .lo-diy__change { flex: none; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-top: max(.04rem, calc(3px * var(--sp-ui, 1))); padding: 0; font: inherit;
-  color: var(--mint-400); cursor: pointer; background: rgba(6, 30, 23, .85); border: 1.5px solid var(--mint-500); border-radius: 999px;
+  color: var(--mint-400); cursor: var(--sp-cursor-pointer, pointer); background: rgba(6, 30, 23, .85); border: 1.5px solid var(--mint-500); border-radius: 999px;
   transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast); }
 .lo-diy__change:hover, .lo-diy__change:focus-visible { color: var(--text-on-mint); border-color: var(--mint-400); background: var(--mint-500); }
 .lo-diy__change .icon { width: 62%; height: 62%; }
@@ -1045,7 +1045,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
 .lo-diy--filled { --xd: var(--rail); --xtop: max(.06rem, 3px); }
 .lo-diy--filled .lo-op__side { padding-top: calc(var(--xd) + var(--xtop) + 2px); }
 .lo-diy__clear { position: absolute; z-index: 3; top: var(--xtop); right: calc(var(--xtop) + (var(--side) - var(--xd)) / 2); display: grid; place-items: center;
-  width: var(--xd); aspect-ratio: 1; padding: 0; font: inherit; color: #ec5a4a; cursor: pointer; background: rgba(34, 8, 6, .85); border: 1.5px solid #c83a2c;
+  width: var(--xd); aspect-ratio: 1; padding: 0; font: inherit; color: #ec5a4a; cursor: var(--sp-cursor-pointer, pointer); background: rgba(34, 8, 6, .85); border: 1.5px solid #c83a2c;
   border-radius: 999px; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast); }
 .lo-diy__clear::before { content: ''; position: absolute; inset: -4px -4px 0; border-radius: 999px; } /* a bigger tap target, not over the column */
 .lo-diy__clear:hover, .lo-diy__clear:focus-visible { color: #fff; border-color: #e0574a; background: #a3241a; }
@@ -1063,7 +1063,7 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
   animation: lo-drawer-slide 320ms cubic-bezier(.16, .84, .3, 1) backwards; }
 @keyframes lo-drawer-slide { from { transform: translateX(-.6rem); opacity: 0; } }
 .lo-drawer__close { flex: none; display: flex; align-items: center; gap: .06rem; height: max(.42rem, 30px); padding: 0 .16rem; font: inherit;
-  font-size: max(calc(.15 * var(--t)), 11px); font-weight: 700; color: var(--text-md); background: #161b19; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  font-size: max(calc(.15 * var(--t)), 11px); font-weight: 700; color: var(--text-md); background: #161b19; border: 0; border-bottom: 1px solid var(--line); cursor: var(--sp-cursor-pointer, pointer); }
 .lo-drawer__close:hover { color: var(--mint-400); }
 .lo-drawer__close .icon { width: max(.18rem, 12px); height: max(.18rem, 12px); }
 .lo-drawer .lo-detail { flex: 1 1 auto; min-height: 0; border: 0; box-shadow: none; }
@@ -1105,11 +1105,11 @@ button.ofit-art:focus-visible { outline: 2px solid var(--mint-400); outline-offs
    this scroller's edge at .14rem) */
 .lo-bbar__tiers { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .04rem; overflow-x: auto; scrollbar-width: none; padding-top: max(.24rem, calc(17px * var(--sp-ui, 1))); }
 .lo-bbar__tier { position: relative; flex: none; display: inline-flex; align-items: center; gap: .05rem; height: max(.42rem, 28px); padding: 0 max(.16rem, calc(8px * var(--sp-ui, 1))); font: inherit;
-  font-size: max(calc(.15 * var(--t)), 11px); color: var(--text-lo); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  font-size: max(calc(.15 * var(--t)), 11px); color: var(--text-lo); background: none; border: 0; border-bottom: 2px solid transparent; cursor: var(--sp-cursor-pointer, pointer); white-space: nowrap; }
 .lo-bbar__tier + .lo-bbar__tier::before { content: ""; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--line); }
 .lo-bbar__tier:hover:not(:disabled) { color: var(--text-hi); }
 .lo-bbar__tier.is-on { color: var(--text-hi); border-bottom-color: var(--mint-500); }
-.lo-bbar__tier:disabled { opacity: .35; cursor: default; }
+.lo-bbar__tier:disabled { opacity: .35; cursor: var(--sp-cursor-default, default); }
 .lo-bbar__roman { display: grid; place-items: center; min-width: max(.3rem, 18px); height: max(.26rem, 16px); padding: 0 2px; font-size: max(calc(.13 * var(--t)), 9px); font-weight: 800;
   border: 1px solid currentColor; border-radius: 3px; }
 .lo-bbar__diy { position: absolute; left: 50%; top: max(-.2rem, calc(-14px * var(--sp-ui, 1))); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 1px; padding: 0 4px;
