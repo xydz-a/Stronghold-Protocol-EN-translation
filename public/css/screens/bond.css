@@ -175,14 +175,18 @@
   padding: .1rem .1rem .06rem; background: rgba(8, 11, 10, .93); border: 1px solid var(--line-2); border-top: 2px solid var(--mint-700);
   box-shadow: 0 .06rem .24rem rgba(0, 0, 0, .65); animation: bgrid-in var(--t-fast) var(--ease-out); }
 .bstrip-grid .bslot { width: var(--gslot); }
-.bstrip-grid .bslot .bond { --disc: .44rem; }
+.bstrip-grid .bslot { --bslot-k: .68; }
 .bstrip-grid .bslot .bond__name { font-size: .13rem; }
 .bstrip-grid .bslot__count { top: -.05rem; right: -.02rem; font-size: .12rem; }
 .bstrip-grid .bslot__count small { font-size: .1rem; }
 @keyframes bgrid-in { from { opacity: 0; transform: translateY(-.06rem); } }
 @media (prefers-reduced-motion: reduce) { .bstrip-grid { animation: none; } }
 .bslot { position: relative; display: flex; flex-direction: column; align-items: center; width: .74rem; padding-top: .18rem; }
-.bslot .bond { --disc: .52rem; }
+/* (fork) --bslot-k scales the strip's discs: the official ring (bondFrame, ~1.57× the disc) at the old .52rem disc was
+   wider than the fork's .74rem slot and towered over the names (David's playtest of 2026-11-30); .8 keeps the ring inside
+   the slot. The stage mark's centre follows it. */
+.bslot { --bslot-k: .8; }
+.bslot .bond { --disc: calc(.52rem * var(--bslot-k)); }
 .bslot .bond__name { font-size: .14rem; font-weight: 500; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .bslot.is-open .bond__core { box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem rgba(23, 249, 183, .6); }
 /* a bond the mode never activates, with members (the server's `off` entry): the briefing's grey ✕ disc, the chips'
@@ -208,7 +212,7 @@
 
 /* Stage mark above each bond disc (the official phase level Ⅰ–Ⅲ, centred on the ring's top rim); stack counts stay on the disc. */
 .bslot__stage {
-  position: absolute; top: calc(.18rem + .26rem - var(--bond-frame-size) * (0.5 - var(--bond-rim-top))); left: 50%; transform: translate(-50%, -50%);
+  position: absolute; top: calc(.18rem + .26rem * var(--bslot-k, 1) - var(--bond-frame-size) * var(--bslot-k, 1) * (0.5 - var(--bond-rim-top))); left: 50%; transform: translate(-50%, -50%);
   display: flex; justify-content: center; height: .24rem; color: #fff; font-size: .18rem;
   pointer-events: none;
 }
