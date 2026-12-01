@@ -4,6 +4,7 @@
 
 import { seedReleaseRead } from '../helpers/releaseNotes.js';
 import { HARNESS_MSG } from './harnessControl.mjs';
+import { seedLoadoutView } from '../helpers/loadoutView.js';
 import { DEFAULT_VERSION } from '../../shared/versions.js';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -346,9 +347,11 @@ export class Client {
    * while the browser has none: a version picked in the page survives its reloads). Default: DEFAULT_VERSION, 第二期下半
    * — the suites were written on 盟约 (its difficulty names, the 4-slot 自选编队, no 选择自编 step); since 2026-11-09 a
    * fresh browser's lobby starts on 规程 (LOBBY_DEFAULT_VERSION), which `null` keeps (the browser's own choice).
+   * `loadoutView`: the 干员调配 view (`sp.pref.loadout.view`, test/helpers/loadoutView.js). Default 'list' — the suites were
+   * written on the list; since 2026-11-30 a fresh browser opens the card view, which `null` keeps.
    */
-  constructor(puppeteer, base, label, { w = 1920, h = 1080, prefix = 'coop', lobbyVersion = DEFAULT_VERSION } = {}) {
-    Object.assign(this, { puppeteer, base, label, w, h, prefix, lobbyVersion, problems: [], log: [], shots: [] });
+  constructor(puppeteer, base, label, { w = 1920, h = 1080, prefix = 'coop', lobbyVersion = DEFAULT_VERSION, loadoutView = 'list' } = {}) {
+    Object.assign(this, { puppeteer, base, label, w, h, prefix, lobbyVersion, loadoutView, problems: [], log: [], shots: [] });
   }
 
   async open(query = '') {
@@ -382,6 +385,7 @@ export class Client {
       try { if (localStorage.getItem('sp.pref.lang') == null) localStorage.setItem('sp.pref.lang', JSON.stringify('zh')); } catch { /* ignore */ }
     });
     await seedReleaseRead(page, { film: true });
+    if (this.loadoutView) await seedLoadoutView(page, this.loadoutView);
     if (this.lobbyVersion) {
       await page.evaluateOnNewDocument((id) => {
         if (window.top !== window || !/^https?:$/.test(location.protocol)) return;

@@ -613,16 +613,12 @@ function kitBeast(ab) {
   const combat = ab.sk.CombatAoe;
   return [
     {
+      // 矩兽 comes alone: level_act3autochess_h07_11 / _s name no 后兽 (enemyDbRefs, waves, branches). Spawning one here
+      // (from the handbook link only) gave the field its 【自化】: every escort it touched hit all allies (全场) + 1 LP.
       spawn(b, e) {
         e.profile.noAttack = true;
         const v = -(tv(ab, 'Huge.one_minus_status_resistance', -0.8));
         b.applyStatus(e, 'resist', { source: e, value: v > 0 ? Math.min(1, v) : 0.5 });
-        // (fork) 后兽 holds the middle of the field (David's playtest of 2026-11-26: it walked the route — and has no
-        // walk animation; the event's 时移 jumps between stage tiles this mode does not have) [src: David's playtest]
-        if (!b.aliveEnemies().some((o) => o !== e && o.defId === TAIL)) {
-          const at = fieldCentre(b) ?? [e.y, e.x + 1];
-          b.spawnEnemy(TAIL, partOpts(e, at, waitAt(at[0], at[1], 'WALK')));
-        }
       },
       tick(b, e, a, dt) {
         // No hp_ratio key on this record: overload once below half health [ASSUMED].
@@ -676,22 +672,6 @@ function kitBeast(ab) {
       },
     },
   ];
-}
-
-/** The ground tile nearest the middle of the battle rect, else null. */
-function fieldCentre(b) {
-  const R = b.rect;
-  if (!R) return null;
-  const cy = (R.r0 + R.r1) / 2, cx = (R.c0 + R.c1) / 2;
-  let best = null, bd = Infinity;
-  for (let r = R.r0; r <= R.r1; r++) {
-    for (let c = R.c0; c <= R.c1; c++) {
-      if (!b.grid.groundPassable(r, c)) continue;
-      const d = (r - cy) * (r - cy) + (c - cx) * (c - cx);
-      if (d < bd - 1e-9) { bd = d; best = [r, c]; }
-    }
-  }
-  return best;
 }
 
 function aimAt(unit, y, x) {

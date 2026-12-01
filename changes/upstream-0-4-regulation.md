@@ -96,6 +96,15 @@ Also:
 - Kept from the fork over upstream: the battle effects engine (upstream's round 86–88 official effects are not included; those skills keep the fork's effects or the procedural ones), the straight-line shooters' unlimited reach, Palladulis charging at 1.5 tiles/s, leaked spawns and splits costing LP, the Frost Guard's delayed cold blast and the Soul Remnants' pickup and beam, the fit-to-width bond strip, outfits and outfit voices, and the always-on damage meter.
 - Touch's Field Medic now follows upstream's rule: every player of the match gets it, the holder included after changing commands.
 
+### Upstream merge: 0.4.1
+
+- Merged upstream's [`v0.4.1`](https://github.com/sganggs/Stronghold-Protocol/releases/tag/v0.4.1) release (47 commits after the previous merge).
+- New from upstream: 规程's lobby after the official one (the Solo / Team Simulation switch, the Protocol Database, the Change Theme screen, the 规程 achievement banner), the official briefing proportions and Ready cards, the Protocol Start loading screen with the map fly-through, the alliance quick view after the official panel, and the official "Perfect Operation!" banner. Settings → Classic Interface keeps the earlier screens.
+- In 规程's lobby the fork's Solo Matchmaking takes the official "Search for Teammates" place beside Team Simulation; Grand Alliance rooms stay under Team Simulation.
+- Kept from the fork: the Operator Loadout card deck and its Custom Squad picker (upstream's official Supply Depot panel and Custom Squad picker are not included).
+- Gameplay from upstream: Bestial Ju comes alone, as in the official levels (no Bestial Hou, so the fork's "Hou stays in the centre" fix is gone with it); the Handmade Catapult throws its stones again; Grumpy Tin's S1 casts correctly; in solo 规程 the briefing opens on the first core group and you can switch until you are ready.
+- 规程's map preview and in-game board need the scenes in the newer layout: install the 0.4.1 release art (`npm run assets:release-local -- --tag v0.4.1`) or re-extract with `--only scene`.
+
 ### Official effects come with the release art
 
 - `npm run assets:release-local` now also installs `data/local-fx.json`, the file list of the official battle effects, when the release zip has one (v0.4.0 does). Before: the effects' files arrived but were never served, so the board drew the game's own effects and the "Official Effects" setting stayed hidden.
