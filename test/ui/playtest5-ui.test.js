@@ -122,7 +122,7 @@ describe('9: the prep camera keeps the bench clear of the shop bar on phones in 
     const shop = read('public/css/screens/game-shop.css');
     const bonds = read('public/css/screens/bond.css');
     // (fork) no scroller since 2026-11-10 (as many as fit + 「+N」): the 44 px collapse toggle still sets the band's floor.
-    assert.match(bonds, /\.bslot \.bond \{ --disc: \.52rem; \}/);
+    assert.match(bonds, /\.bslot \{ --bslot-k: \.8; \}\n\.bslot \.bond \{ --disc: calc\(\.52rem \* var\(--bslot-k\)\); \}/);   // (fork) the ring-sized disc
     assert.match(bonds, /\.gm__bonds \.bonds-toggle \{[^}]*min-height: 44px;/);
     assert.equal(HUD_REM.bondStripBottom, Number(game.match(/--dock-bond-bottom:\s*([\d.]+)/)[1]), 'camera fallback matches the CSS dock boundary');
     assert.equal(HUD_REM.bondStripTop, Number(game.match(/\.gm__bonds\s*\{[^}]*?\btop:\s*([\d.]+)rem/)[1]), 'camera fallback matches the CSS bond strip top');
