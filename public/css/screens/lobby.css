@@ -424,9 +424,11 @@
 .hub-entries { grid-area: entries; position: relative; z-index: 1; display: flex; align-items: stretch; justify-content: flex-end; gap: var(--hub-gap); min-width: 0; }
 .hub-entry-wrap { flex: 0 1 var(--hub-card-w); display: flex; flex-direction: column; gap: .06rem; min-width: 0; animation: card-in var(--t-slow) var(--ease-out) backwards; }
 .hub-entry-wrap:nth-child(2) { animation-delay: 60ms; }
+/* (fork) the classic cards only: 规程's official entries (.hub-entries--reg, upstream 0.4.1) stay the column flex box they
+   are drawn as — as a grid their switch and slabs fell into card-wide columns and ran off the screen's right edge */
 @supports (grid-template-rows: subgrid) {
-  .hub-entries:not(.is-queued) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--hub-card-w)); grid-template-rows: auto auto; row-gap: .06rem; }
-  .hub-entries:not(.is-queued) .hub-entry-wrap { grid-row: span 2; display: grid; grid-template-rows: subgrid; }
+  .hub-entries:not(.is-queued):not(.hub-entries--reg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--hub-card-w)); grid-template-rows: auto auto; row-gap: .06rem; }
+  .hub-entries:not(.is-queued):not(.hub-entries--reg) .hub-entry-wrap { grid-row: span 2; display: grid; grid-template-rows: subgrid; }
 }
 /* the description: who plays (a little brighter, with the card's icon), then what sets the mode apart. 10 px at least: a
    window under 1400 px wide made it 6–9 px at 小. [ASSUMED] the floor and the colours */
@@ -1662,6 +1664,9 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
 .hub-entries--reg[data-script="alphabetic"] .reg-slab { --reg-name: min(calc(.3 * var(--t)), .4rem); width: max(3.4rem, calc(1.24rem + 6.6 * var(--reg-name))); }
 .hub-entries--reg[data-script="alphabetic"] .reg-slab__name { font-size: min(calc(.3 * var(--t)), .4rem); }
 .hub-entries--reg[data-script="alphabetic"] .reg-slab.is-primary { width: max(4.08rem, calc(1.92rem + 6.6 * var(--reg-name))); }
+/* (fork) 单人匹配 (the official 搜寻队友 place): 「Matchmaking」 is the longest word an entry name has, so its slab is as wide as
+   the bright one beside it */
+.hub-entries--reg[data-script="alphabetic"] .reg-slab--match { width: max(4.08rem, calc(1.92rem + 6.6 * var(--reg-name))); }
 .reg-slab__icon { position: absolute; left: .2rem; top: 50%; width: .9rem; height: .9rem; transform: translateY(-50%); overflow: visible; }
 .reg-slab__ring { fill: rgba(16, 60, 50, .6); stroke: #2fd9ad; stroke-width: 4; filter: drop-shadow(0 0 4px rgba(47, 217, 173, .6)); }
 .reg-slab__ink { fill: #36e3b6; }
