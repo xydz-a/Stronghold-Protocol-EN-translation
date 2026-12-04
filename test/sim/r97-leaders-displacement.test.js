@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getVersionData } from '../../server/data.js';
-import { makeBattle, enemyRec, checkInvariants } from '../helpers/battleHarness.js';
+import { castNow, makeBattle, enemyRec, checkInvariants } from '../helpers/battleHarness.js';
 import { REGULATION_SELF_BOUND, SELF_BOUND } from '../../server/sim/content/bosses.js';
 
 const V = getVersionData('act3autochess@V3_1_1');
@@ -59,7 +59,7 @@ test('克莱门莎 S2 on the 规程 leaders: a 失重 械 / 茧 never rides; a �
     const u = h.unit(1), e = h.b.enemies.find((x) => x.defId === key);
     if (light) weightless(h, e);
     const before = [e.x, e.y];
-    u.skill.gainSp(999, 'init'); assert.ok(u.skill.activate('test'));
+    u.skill.gainSp(999, 'init'); assert.ok(castNow(u, 'test'));   // (fork) past the skill's begin clip
     h.run(0.7);
     const c = u.mem.clemntCabin;
     assert.equal(c.passengers.includes(e), rides, `${key} 失重 ${light}: weight ${e.weight}`);

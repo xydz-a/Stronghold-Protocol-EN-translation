@@ -260,7 +260,8 @@ test('聚焦魂灵残迹 laser uses the 下半 atk_scale 0.2', () => {
   const gun = h.unit('t_gun');
   const hp = gun.hp;
   h.spawn('enemy_1429_lrwzrd', { pos: [9, 8], route: waitAt(9, 8) });
-  h.spawn('enemy_1428_lrsoul', { pos: [9, 7], route: waitAt(9, 7) });
+  // (fork) the fork's pickup reaches 0.25 tiles (PRTS), so the vortex waits on the 法骸's own tile
+  h.spawn('enemy_1428_lrsoul', { pos: [9, 8], route: waitAt(9, 8) });
   assert.equal(h.runUntil(() => gun.hp < hp, 4), true);
   // atk 400 × scale 0.2 × (1 + min(step 0.2, ladder 0.25))
   assert.ok(Math.abs(hp - gun.hp - 96) < 0.05, hp - gun.hp);

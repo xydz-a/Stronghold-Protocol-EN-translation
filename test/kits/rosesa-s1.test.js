@@ -4,7 +4,7 @@ import { getVersionData } from '../../server/data.js';
 import { setGameData } from '../../server/sim/content/support/index.js';
 import { DataSource } from '../../server/sim/simdata.js';
 import { kitCoverage } from '../../tools/kit-coverage.mjs';
-import { chessRec, makeBattle } from '../helpers/battleHarness.js';
+import { castNow, chessRec, makeBattle } from '../helpers/battleHarness.js';
 
 for (const version of ['act3autochess@V3_1', 'act3autochess@V3_1_1']) {
   test(`${version} counts Rosesa S1 as authored for both forms`, (t) => {
@@ -92,7 +92,7 @@ for (const type of ['phys', 'arts']) {
     const hit = () => h.b.dealDamage({ source: null, target, type, amount: 1000 });
     close(hit(), 1000);
     assert.ok(!target.findBuff('rosesa:dot'), 'S2 must be active');
-    assert.ok(u.skill.activate('test', { free: true }));
+    assert.ok(castNow(u, 'test', { free: true }));   // (fork) past the skill's begin clip
     const start = h.b.time;
     close(hit(), 800);
     assert.ok(target.findBuff('rosesa:dot'));

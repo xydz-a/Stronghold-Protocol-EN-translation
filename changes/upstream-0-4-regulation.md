@@ -109,6 +109,18 @@ Also:
 
 - `npm run assets:release-local` now also installs `data/local-fx.json`, the file list of the official battle effects, when the release zip has one (v0.4.0 does). Before: the effects' files arrived but were never served, so the board drew the game's own effects and the "Official Effects" setting stayed hidden.
 
+### Upstream merge: 0.4.2 (Season 3 · Part 2)
+
+- Merged upstream's [`v0.4.2`](https://github.com/sganggs/Stronghold-Protocol/releases/tag/v0.4.2) release (114 commits after the 0.4.1 merge).
+- New from upstream: the version **Season 3 · Part 2** (第三期下半, the official 2 December 规程 update), now the default; the old 规程 becomes Season 3 · Part 1 and stays as it was. It brings the new operators Caleido, 截云 and Swire (replacing Ju and Wuyou in the rotation), Morpheus as a Custom Squad pick, the swapped Siracusa / Kjerag effects and strategies, Lemuen's DEA-X and Thorns the Lodestar's ALC-Y modules, and its own battle music. Also: our own match interface follows the theme's colours, the Closure theme's board TV, the test bench can pick any version, theme voices follow the voice language, and the bond popup lists a banned bond's banned members again.
+- Gameplay from upstream: Bestial Ju blocks two tiles in the Final Assault; Clemence's cabin follows PRTS (huge units are not carried); Weightless no longer stacks; the Pegasus item on an Arcane operator no longer loops with Arcane's extra damage; Rose Salt's S1 no longer defers allies' damage while armed; Earthspirit's S2 slows; the death-spawns of a few enemies cost 1 LP each when they leak.
+- Kept from the fork: the battle effects engine (upstream's new 截云 flywheel binding is ported into it, and the Closure TV's two-sided material), the Operator Loadout deck and its Custom Squad picker, and Thorns the Lodestar's S3 area between the targeted operators. With ALC-Y his special unit is one more corner of that area, as upstream has it; a single landing point is that point (the client's rule), not upstream's assumed disc.
+- Season 3 · Part 2's data is built with the fork's tools, so Togawa Sakiko is in its Custom Squad pool like in Part 1. Its English keeps the fork's 规程 wording wherever the Chinese text is unchanged and uses upstream's Terra Archive text for what is new.
+
+### Bond progress rings sit on their discs
+
+- An alliance that is not active yet showed its partial ring (the member progress) off-centre and smaller than the full ring. The partial ring pictures are cut from the full ring's corner, so each is now placed where it belongs in the full ring's frame: a ring keeps one size and one centre as it fills.
+
 Kind: player
 
 Server cost: none
@@ -117,4 +129,5 @@ Operator notes:
 
 - Re-run `npm run assets:release-local` once to get `data/local-fx.json` (the official effects), then turn on Settings → Official Effects.
 - Grand Alliance needs the server started with `SP_LARGE_ROOMS=1` (unchanged from the fork); it is now offered on every season.
+- Season 3 · Part 2 needs its art and music: install the 0.4.2 release art (`npm run assets:release-local -- --tag v0.4.2`) or fetch it with the asset tools.
 - After pulling, rebuild the unit art the merge touched on a machine with the art (`node tools/fetch-assets.mjs --offline --add-only --refresh-units=<list from npm run merge:generated>`, then `npm run merge:generated -- --rebuilt`).

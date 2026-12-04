@@ -149,12 +149,14 @@ test('ALC-Y S3 uses its deployment unit as a vertex until the cast expires, incl
   h.invariants();
 });
 
+// (fork) the area is the fork's (server/sim/polygon.js thorn2Area): an enemy is in it when its collider overlaps it (body.js
+// bodyInConvex; a plain enemy's is a circle of ENEMY_COLLIDER_RADIUS 0.1), so the strip reaches 0.325 + 0.1 off its line
 test('ALC-Y S3 with only the caster connects the deployment unit with a strip 0.65 tiles wide', () => {
   const h = field(2);
   const u = h.unit(1);
   const inside = foe(h, [10, 6], 'FLY'), outside = foe(h, [10, 6], 'FLY');
-  inside.y += 0.32;
-  outside.y += 0.33;
+  inside.y += 0.415;
+  outside.y += 0.435;
   cast(u);
   h.run(0.3);
   assert.ok(inside.findBuff('thorn2:sea'));
@@ -181,14 +183,16 @@ test('ALC-Y pulses keep her damage-dealt multipliers and RES ignore; only the AT
   h.invariants();
 });
 
-test('ALC-Y S3 on a single landing point (the caster alone, facing off the field: the unit lands on her tile) covers the usual disc', () => {
+// (fork) one landing point is the point itself (polygon.js thorn2Area, the client's [p, p]), not upstream's RING1 disc
+// [ASSUMED there]: only an enemy whose collider covers it is in the area
+test('ALC-Y S3 on a single landing point (the caster alone, facing off the field: the unit lands on his tile) is that point', () => {
   const h = field(2, { col: 0, dir: 'LEFT' });
   const u = h.unit(1);
-  assert.deepEqual(u.mem.visionAnchor, { x: 0, y: 10 }, 'the 视界 unit on her own tile');
-  const near1 = foe(h, [10, 1], 'FLY'), far = foe(h, [10, 2], 'FLY');
+  assert.deepEqual(u.mem.visionAnchor, { x: 0, y: 10 }, 'the 视界 unit on his own tile');
+  const on = foe(h, [10, 0], 'FLY'), near1 = foe(h, [10, 1], 'FLY');
   cast(u);
   h.run(0.3);
-  assert.ok(near1.findBuff('thorn2:sea'), 'one tile away: inside the RING1 disc');
-  assert.equal(far.findBuff('thorn2:sea'), null, 'two tiles away: outside');
+  assert.ok(on.findBuff('thorn2:sea'), 'on the landing point');
+  assert.equal(near1.findBuff('thorn2:sea'), null, 'one tile away: outside');
   h.invariants();
 });

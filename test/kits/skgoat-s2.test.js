@@ -81,8 +81,10 @@ for (const [form, id, moduleId, interval, duration, initSp, cost] of [
     assert.equal(sk.active, false, 'full SP waits for a selectable enemy in range');
     const air = h.spawn('air', { pos: [11, 6] });
     h.step();
-    assert.equal(sk.active, true, 'a flyer alone triggers DEFAULT');
-    assert.equal(h.hooksOf('skillStart')[0].reason, 'DEFAULT');
+    assert.equal(sk.active, true, 'a flyer alone triggers it');
+    // (fork) it starts through the trigger's extra SEARCH row (server/sim/skills.js `also`: an enemy in her range, checked
+    // every tick), which names itself as the reason
+    assert.equal(h.hooksOf('skillStart')[0].reason, 'SEARCH');
     assert.equal(u.s.flags.disarm, true);
     const ground = h.spawn('ground', { pos: [10, 7] });
     const entered = h.b.time;

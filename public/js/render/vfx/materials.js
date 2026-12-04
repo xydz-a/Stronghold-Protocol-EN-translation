@@ -58,6 +58,8 @@ const BY_NAME = {
   'Torappu/Particles-L2D/Rim/Rim Tint (Add)': 'rimTint', 'Torappu/Particles-L2D/Rim/Rim Tint (AlphaBlend)': 'rimTint',
   'Torappu/Particles/Flipbook(Add)': 'flipbook', 'Torappu/Particles/Flipbook(Blend)': 'flipbook',
   'Torappu/Particles/Multiply': 'multiply', 'Torappu/Particles-L2D/Multiply': 'multiply',
+  // 可露希尔's board trap (trap_2000_acclsr, the theme's shop trap): its parts' furniture / trap shaders
+  'Torappu/Furni/AlphaBlend(2Face)': 'basic', 'Torappu/Scene/Trap/Shadow': 'trapLit', 'Torappu/Furni/Height-Dissolve': 'heightDissolve',
   // the dynamic illustrations' shaders (render/vfx/glsl-l2d.js; L2D_SHADERS below gives their variants)
   'Torappu/Particles-L2D/Dissolve/Dissolve AB Double edge': 'dissolveDoubleEdge', 'Hidden/Particles-L2D/Dissolve/Dissolve AB Double edge': 'dissolveDoubleEdge',
   'Torappu/Particles-L2D/Dissolve/Dissolve Add Double edge': 'dissolveDoubleEdge',
@@ -87,8 +89,6 @@ const L2D_SHADERS = {
   'Torappu/Particles-L2D/Particles-Poker-Reflect': { vx: 'tangent' },
   // the Ram/Disturb(CustomData) fragment with the main UV always disturbed, plus its vertex displacement
   'Torappu/Particles-L2D/Ram/VertexDisturb(CustomData)': { vx: 'vdisturb' },
-  // 可露希尔's board trap (trap_2000_acclsr, the theme's shop trap): its parts' furniture / trap shaders
-  'Torappu/Furni/AlphaBlend(2Face)': 'basic', 'Torappu/Scene/Trap/Shadow': 'trapLit', 'Torappu/Furni/Height-Dissolve': 'heightDissolve',
 };
 
 const fallbacks = new Map(); // shader name → family it falls back to

@@ -2032,42 +2032,6 @@ export const FX_BINDINGS = Object.freeze({
   skchr_clemnt_3: Object.freeze({
     lock: binding({ owner: 'src', projectile: 'projectile_chr_clemnt_s3', at: 'point', hold: 'projectile_life_time', holdS: 5, cover: ['blast'] }),
   }),
-  // 克莱门莎 S2 风暴潮 (op-clemnt.js startCabin / finishCabin). The mode S2 / S2[Down] ability
-  // EmitProjectile (PassiveBuffAbility, template clemnt_s2[emit_projectile]) lists
-  // projectile_chr_clemnt_s2_lr, projectile_chr_clemnt_s2_ud and projectile_chr_clemnt_s2_range, but its
-  // uses only kept the owner's mark loop. TalentFx already plays clemnt_skill_02_mark_01 while that mode
-  // is on; the skill loop clemnt_skill_02_buff_01 and the mode attack's start / hit play on their own
-  // signals. They are not rebound here (copying them into the skill graph would draw them twice).
-  // 'anchor' is the cabin's flight to the kit's stop (AdvancedMovement speed 2, distance 3, main
-  // bullet_01 / bullet_02). 'tide' is the vortex left there (projectile_chr_clemnt_s2_range, lifeTimeType
-  // INFINITY, main clemnt_skill_02_bullet_range_01) for the fx's dur, which is the skill time still left.
-  // [ASSUMED] lr is LEFT/RIGHT and ud is UP/DOWN: the projectile names, not a selector node in the uses.
-  // S2[Down] is the down-facing attack mode, not a third bullet. Passengers' 'teleport' has no clemnt
-  // prefab and stays the procedural carry.
-  skchr_clemnt_2: Object.freeze({
-    anchor: binding({
-      owner: 'id',
-      flight: true,
-      during: true,
-      projectiles: Object.freeze(['projectile_chr_clemnt_s2_lr', 'projectile_chr_clemnt_s2_ud']),
-      facing: Object.freeze({
-        LEFT: 'projectile_chr_clemnt_s2_lr',
-        RIGHT: 'projectile_chr_clemnt_s2_lr',
-        UP: 'projectile_chr_clemnt_s2_ud',
-        DOWN: 'projectile_chr_clemnt_s2_ud',
-      }),
-    }),
-    tide: binding({
-      owner: 'id',
-      keys: ['clemnt_skill_02_bullet_range_01'],
-      projectile: 'projectile_chr_clemnt_s2_range',
-      at: 'point',
-      hold: 'fx',
-      holdS: 14,
-      during: true,
-      cover: ['tide'],
-    }),
-  }),
   // 截云 S2 掷旧尘 (ver-bdhkgt.js onStart: one 'zone' on the farthest attack-range tile she faces,
   // id = her, dur = projectile_delay_time, skill 'bdhkgt:wheel'). index.json skchr_bdhkgt_2's only
   // ability is ProjectileToTileAbility of projectile_chr_bdhkgt_s2 (mount MUZZLE, AdvancedMovement
