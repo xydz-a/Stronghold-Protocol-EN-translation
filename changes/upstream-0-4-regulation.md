@@ -115,11 +115,16 @@ Also:
 - New from upstream: the version **Season 3 · Part 2** (第三期下半, the official 2 December 规程 update), now the default; the old 规程 becomes Season 3 · Part 1 and stays as it was. It brings the new operators Caleido, 截云 and Swire (replacing Ju and Wuyou in the rotation), Morpheus as a Custom Squad pick, the swapped Siracusa / Kjerag effects and strategies, Lemuen's DEA-X and Thorns the Lodestar's ALC-Y modules, and its own battle music. Also: our own match interface follows the theme's colours, the Closure theme's board TV, the test bench can pick any version, theme voices follow the voice language, and the bond popup lists a banned bond's banned members again.
 - Gameplay from upstream: Bestial Ju blocks two tiles in the Final Assault; Clemence's cabin follows PRTS (huge units are not carried); Weightless no longer stacks; the Pegasus item on an Arcane operator no longer loops with Arcane's extra damage; Rose Salt's S1 no longer defers allies' damage while armed; Earthspirit's S2 slows; the death-spawns of a few enemies cost 1 LP each when they leak.
 - Kept from the fork: the battle effects engine (upstream's new 截云 flywheel binding is ported into it, and the Closure TV's two-sided material), the Operator Loadout deck and its Custom Squad picker, Thorns the Lodestar's S3 area between the targeted operators, and leaked spawns costing LP (upstream now charges for the death spawns too, but keeps the Giant Rock Spider's periodic summons free; here they cost LP as well). With ALC-Y his special unit is one more corner of that area, as upstream has it; a single landing point is that point (the client's rule), not upstream's assumed disc.
-- Season 3 · Part 2's data is built with the fork's tools, so Togawa Sakiko is in its Custom Squad pool like in Part 1. Its English keeps the fork's 规程 wording wherever the Chinese text is unchanged and uses upstream's Terra Archive text for what is new.
+- Season 3 · Part 2's data is built with the fork's tools, so Togawa Sakiko is in its Custom Squad pool like in Part 1. Its English is the fork's own (see below).
 
 ### Bond progress rings sit on their discs
 
 - An alliance that is not active yet showed its partial ring (the member progress) off-centre and smaller than the full ring. The partial ring pictures are cut from the full ring's corner, so each is now placed where it belongs in the full ring's frame: a ring keeps one size and one centre as it fills.
+
+### Season 3 · Part 2 in English
+
+- Everything in Season 3 · Part 2 now shows in English. The new texts had no translation: Caleido, Jieyun, Morpheus and his Kaltons, Thorns the Lodestar's ALC-Y and Lemuen's DEA-X modules, the Siracusa / Kjerag alliance effects and strategies that swapped places, the attributes that changed, two new enemies and the Breaching Gear LVIII–LX enemy effects. They are the fork's translations (`tools/i18n/dict-en.act3autochess-v3_1_1.json`), in the wording of the earlier seasons.
+- Upstream's English for this version matched records by their position in the roster, which Part 2 reshuffles, so several operators showed someone else's name and texts (Jieyun as Andreana, Olga as Minimalist), and changed attributes kept their old wording. The English is now matched by the Chinese text itself: every other text uses the fork's existing translation of the same text in the earlier seasons.
 
 Kind: player
 
