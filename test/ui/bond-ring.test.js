@@ -151,3 +151,21 @@ test('the bond strip (规程): every active slot sits its stage numeral on the u
   assert.equal(bondFrame(indom.props).key, 'bondBoardIcon/2_2');
   assert.equal(bondFrame(head(bonds[3]).props).key, 'bondBoardIcon/2_1', 'inactive: the member progress');
 }));
+
+// (fork, the owner's screenshot of 2026-12-04: the inactive discs' rings sat off-centre) the partial rings are crops of the
+// N_N ring's 55 px canvas from its top-left corner (2_1 / 4_2 27×55, 3_1 27×40, 3_2 51×55, 4_1 27×27; measured on the
+// ArknightsAssets2 files): the disc names its sprite and bond.css places each crop at its size from the box's top-left
+test('a partial ring is drawn at its size from the top-left of the full ring\'s box, not centred', () => {
+  const src = read('public/js/ui/components.js');
+  assert.match(src, /data-frame=\$\{key\.slice\(key\.indexOf\('\/'\) \+ 1\)\}/);
+  const css = read('public/css/screens/bond.css');
+  const size = (k) => {
+    const m = css.match(new RegExp(`^\\.bond\\.is-sprite[^\\n{]*\\[data-frame="${k}"\\][^\\n{]*\\{ --bf-w: (\\d+); --bf-h: (\\d+); \\}`, 'm'));
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  };
+  assert.deepEqual(['2_1', '3_1', '3_2', '4_1', '4_2'].map(size), [[27, 55], [27, 40], [51, 55], [27, 27], [27, 55]]);
+  assert.match(css, /\[data-frame="4_2"\]\) \.bond__disc::before \{\s*background-size: calc\(100% \* var\(--bf-w\) \/ 55\) calc\(100% \* var\(--bf-h\) \/ 55\);\s*background-position: 0 0;/);
+  assert.match(css, /\[data-frame="4_2"\]\) \.bond__core::before \{ background-image: none; \}/);
+  // the full rings and the empty 1_0 keep `center / contain`
+  for (const k of ['1_0', '1_1', '2_2', '3_3', '4_3', '4_4']) assert.equal(size(k), null, k);
+});

@@ -388,6 +388,21 @@ button.bpop__harmony:hover { border-style: solid; color: #fff; }
 .bond.is-sprite.is-active:not(.is-disabled) .bond__core::before { background-color: var(--mint-400); }
 .bond.is-sprite .bond__core > .bond__icon, .bond.is-sprite .bond__core > .bond__glyph { position: relative; }
 
+/* (fork) The partial rings (member progress) are crops of their N_N ring, cut from the top-left corner of its 55 px canvas
+   (the files from ArknightsAssets2: 2_1 / 4_2 27×55, 3_1 27×40, 3_2 51×55, 4_1 27×27; 4_3 is the whole 55×55). `center /
+   contain` centred and enlarged each crop, so the arc sat off-centre (the owner's screenshot, 2026-12-04): each one is
+   drawn at its size in the 55 px box, pinned to the box's top-left, as the client places it. They hold no centre plate,
+   so the enlarged plate layer draws nothing for them. --bf-w / --bf-h: the crop's size in that canvas's pixels. */
+.bond.is-sprite:is([data-frame="2_1"], [data-frame="4_2"]) { --bf-w: 27; --bf-h: 55; }
+.bond.is-sprite[data-frame="3_1"] { --bf-w: 27; --bf-h: 40; }
+.bond.is-sprite[data-frame="3_2"] { --bf-w: 51; --bf-h: 55; }
+.bond.is-sprite[data-frame="4_1"] { --bf-w: 27; --bf-h: 27; }
+.bond.is-sprite:is([data-frame="2_1"], [data-frame="3_1"], [data-frame="3_2"], [data-frame="4_1"], [data-frame="4_2"]) .bond__disc::before {
+  background-size: calc(100% * var(--bf-w) / 55) calc(100% * var(--bf-h) / 55);
+  background-position: 0 0;
+}
+.bond.is-sprite:is([data-frame="2_1"], [data-frame="3_1"], [data-frame="3_2"], [data-frame="4_1"], [data-frame="4_2"]) .bond__core::before { background-image: none; }
+
 /* Fielded members glow; elite portraits retain their existing gold border. */
 .bpop__member.is-on .square-op-thumb__art { border-color: var(--mint-400); box-shadow: 0 0 .1rem rgba(23, 249, 183, .45); box-shadow: 0 0 .1rem color-mix(in srgb, var(--mint-glow) 45%, transparent); }
 .bpop__member.is-on .square-op-thumb.is-golden .square-op-thumb__art { border-color: var(--gold); }
