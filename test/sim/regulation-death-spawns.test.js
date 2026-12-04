@@ -169,17 +169,20 @@ for (const rulesVersion of [version, 'act3autochess@V3_1_1']) {
     } finally { match.m.dispose(); }
   });
 
-  test(`${rulesVersion}: the giant rock spider's periodic summon does not count as a leak`, () => {
+  // (fork) the fork's 规程 summons take the child record's own count flag too (fc2072fe, 2026-11-26: the records leave
+  // notCountInTotal unset and give lifePointReduce 1), where upstream keeps this summon uncounted [ASSUMED there]: it
+  // costs LP like a death spawn, and stays outside the wave counter
+  test(`${rulesVersion}: the giant rock spider's periodic summon counts as a leak, outside the wave counter`, () => {
     for (const [key, childKey] of [['enemy_1133_harchn', 'enemy_1137_plasm'], ['enemy_1133_harchn_2', 'enemy_1138_tumor']]) {
       const h = makeBattle({ content: 'generic', extraContent: [enemiesMod], defs: { enemies: data.enemies }, timeLimit: 30 });
       const parent = spawn(h, key);
       assert.equal(h.runUntil(() => h.enemies().some(e => e.defId === childKey), 6), true, key);
       assert.equal(parent.alive, true, 'the child comes from SummonToken');
       const child = h.enemies().find(e => e.defId === childKey);
-      assert.deepEqual([child.counted, child.inTotal], [false, false], key);
+      assert.deepEqual([child.counted, child.inTotal], [true, false], key);
       h.b.leak(child);
       assert.equal(h.eventsOf('leak').length, 1, key);
-      assert.equal(battleProgress(h.b).leaks, 0, key);
+      assert.equal(battleProgress(h.b).leaks, 1, key);
       assert.equal(h.b.errorCount, 0, key);
     }
   });

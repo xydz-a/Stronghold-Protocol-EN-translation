@@ -384,6 +384,7 @@ test('the four interface packs carry the new setting', () => {
 
 // Match-screen colours that still name the old palette. They are outside the swept selectors
 // (.btn / .modal / .ping / .set- in components.css, .fsbtn in devices.css, and the match screens).
+// (fork) components.css's line numbers are the fork's: its own rules sit above some of these.
 const LITERAL_ALLOW = {
   // .panel--glow — a lobby plate, not a match dialog
   'public/css/components.css': new Set([
@@ -395,13 +396,13 @@ const LITERAL_ALLOW = {
     514, // .tabs__tab::after
     607, // .pbanner glow
     686, // --rd-glow
-    842, // .field__box:focus-within
-    1014, // .crash__box
-    1077, // .plugpanel__diy
-    1139, // .verpick__row.is-covenant
-    1163, // .vervote
-    1230, // .combo__opt
-    1270, // .settings-nav__item
+    890, // .field__box:focus-within
+    1065, // .crash__box
+    1164, // .plugpanel__diy
+    1226, // .verpick__row.is-covenant
+    1250, // .vervote
+    1317, // .combo__opt
+    1526, // .settings-nav__item
   ]),
 };
 

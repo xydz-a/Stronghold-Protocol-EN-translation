@@ -140,7 +140,7 @@
   --ebubble-ttl: 3000ms;
   --ebubble-age: 0ms;
   position: relative; display: block; box-sizing: border-box; width: max-content; max-width: 3.2rem; padding: .08rem .13rem;
-  background: rgba(8, 11, 10, .92); border: 1px solid var(--line-2); border-radius: .08rem; color: var(--text-hi, #f2f2f2);
+  background: rgba(8, 11, 10, .92); background: color-mix(in srgb, var(--bg-ink) 92%, transparent); border: 1px solid var(--line-2); border-radius: .08rem; color: var(--text-hi, #f2f2f2);
   font-size: max(.2rem, 12px); line-height: 1.3; white-space: normal; overflow-wrap: anywhere; transform-origin: .09rem 47%;
   /* (fork) CJK breaks: no line opens on a closing mark, small kana or ー; no last line of a single word where it can be helped */
   line-break: strict; text-wrap: pretty;
@@ -151,7 +151,7 @@
 .cbubble.team__bubble { position: absolute; }
 .ewheel__tabs { position: absolute; left: .15rem; bottom: 100%; display: flex; gap: .04rem; }
 .ewheel__tab {
-  padding: .04rem .14rem; background: rgba(8, 11, 10, .94); border: 1px solid var(--line-2); border-bottom: 0;
+  padding: .04rem .14rem; background: rgba(8, 11, 10, .94); background: color-mix(in srgb, var(--bg-ink) 94%, transparent); border: 1px solid var(--line-2); border-bottom: 0;
   color: var(--text-lo); font-size: max(.17rem, 11px); line-height: 1.3; cursor: var(--sp-cursor-pointer, pointer);
 }
 .ewheel__tab:hover { color: var(--text-hi); }
@@ -159,7 +159,7 @@
 /* Text tab: a slim bar instead of the emote plate, one row: box, letters left, send */
 .ewheel__panel.is-text {
   left: 0; width: min(max(4.6rem, 32px, calc(320px * var(--sp-ui, 1))), 80vw); height: auto; padding: .1rem; scale: 1; transform-origin: 0 100%;
-  background: rgba(8, 11, 10, .94); border: 1px solid var(--line-2); user-select: text; -webkit-user-select: text;
+  background: rgba(8, 11, 10, .94); background: color-mix(in srgb, var(--bg-ink) 94%, transparent); border: 1px solid var(--line-2); user-select: text; -webkit-user-select: text;
 }
 .ewheel__panel.is-text::before { content: none; }
 .ewheel__panel.is-text .ewheel__tabs { left: -1px; }

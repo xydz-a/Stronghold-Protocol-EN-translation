@@ -806,10 +806,11 @@
 .dmg__seg.is-alt { background: var(--mint-500); }
 /* a round segment's hover tip (the result screen's match chart): round + damage, anchored over the segment */
 .dmg__tip { position: absolute; bottom: calc(100% + .05rem); left: 50%; z-index: 2; transform: translateX(-50%); padding: .02rem .07rem;
-  background: rgba(8, 11, 10, .96); border: 1px solid var(--mint-700); color: var(--text-hi); font-size: calc(.13 * var(--t)); white-space: nowrap;
+  background: rgba(8, 11, 10, .96); background: color-mix(in srgb, var(--bg-ink) 96%, transparent); border: 1px solid var(--mint-700); color: var(--text-hi); font-size: calc(.13 * var(--t)); white-space: nowrap;
   pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--t-fast) var(--ease-out); }
 .dmg__seg:hover { background: var(--mint-400); }
-.dmg__seg:hover .dmg__tip { opacity: 1; visibility: visible; }
+/* `inherit`, not `visible`: a covered screen (ui/cover.js data-covered) keeps the tip hidden with it */
+.dmg__seg:hover .dmg__tip { opacity: 1; visibility: inherit; }
 .dmg__num { min-width: calc(.6 * var(--t)); text-align: right; color: var(--text-hi); }
 /* the result chart's row: name and number above a bar the row's full width, so every bar shares one scale; a long name
    gives way before the number */

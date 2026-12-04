@@ -267,8 +267,8 @@ describe('lobby: versions', () => {
       const st = h.got(a, 'queue.state').at(-1);
       assert.equal(st.difficulty, 'ABYSS');
       assert.deepEqual(st.versions, ALL, 'no version dropped');
-      // 规程·序列Ⅰ offers 终极 in co-op (its MULTI ABYSS mode), so it keeps the asked difficulty like 第二期下半
-      assert.deepEqual(st.at, Object.fromEntries(ALL.filter((v) => v !== DEFAULT_VERSION && v !== 'act3autochess@V3_1').map((v) => [v, 'HARD'])));
+      // both 规程 halves offer 终极 in co-op (their MULTI ABYSS mode), so they keep the asked difficulty like 第二期下半
+      assert.deepEqual(st.at, Object.fromEntries(ALL.filter((v) => v !== DEFAULT_VERSION && !v.startsWith('act3autochess@')).map((v) => [v, 'HARD'])));
       // a repeat without the older versions keeps the wait and clears their difficulties
       ok(h.lobby.queueJoin(a, { difficulty: 'ABYSS', versions: [DEFAULT_VERSION] }));
       assert.equal(h.got(a, 'queue.state').at(-1).at, undefined);

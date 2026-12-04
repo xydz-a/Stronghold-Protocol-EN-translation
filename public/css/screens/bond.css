@@ -161,18 +161,18 @@
 .bstrip__more { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .02rem;
   min-width: .62rem; height: .44rem; margin-top: .04rem; padding: 0 .06rem; cursor: var(--sp-cursor-pointer, pointer);
   font-size: .16rem; font-weight: 700; color: var(--mint-400); line-height: 1;
-  background: rgba(8, 11, 10, .78); border: 1px solid var(--mint-700); border-radius: .22rem;
+  background: rgba(8, 11, 10, .78); background: color-mix(in srgb, var(--bg-ink) 78%, transparent); border: 1px solid var(--mint-700); border-radius: .22rem;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .6); transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out); }
 .bstrip__more-chev { width: max(.18rem, 14px); height: max(.18rem, 14px); transform: rotate(90deg); transition: transform var(--t-fast) var(--ease-out); }
 .bstrip__more.is-on .bstrip__more-chev { transform: rotate(-90deg); }
 .bstrip__more:hover, .bstrip__more:focus-visible, .bstrip__more.is-on { background: rgba(20, 84, 67, .85); border-color: var(--mint-500); }
 .bstrip__more:focus-visible { outline: 2px solid var(--mint-500); outline-offset: 1px; }
-.bstrip__more.is-open { box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem rgba(23, 249, 183, .6); }
+.bstrip__more.is-open { box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem rgba(23, 249, 183, .6); box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem color-mix(in srgb, var(--mint-glow) 60%, transparent); }
 .sp-coarse .bstrip__more { min-height: 32px; min-width: 40px; font-size: max(.16rem, 11px); }
 .bstrip-grid { --gslot: .66rem; --ggap: .04rem; position: absolute; top: calc(100% + .06rem); z-index: 6; pointer-events: auto;
   display: grid; grid-template-columns: repeat(auto-fill, var(--gslot)); gap: .06rem var(--ggap); box-sizing: border-box;
   width: calc(var(--cols) * var(--gslot) + (var(--cols) - 1) * var(--ggap) + .2rem + 2px); max-width: 100%;
-  padding: .1rem .1rem .06rem; background: rgba(8, 11, 10, .93); border: 1px solid var(--line-2); border-top: 2px solid var(--mint-700);
+  padding: .1rem .1rem .06rem; background: rgba(8, 11, 10, .93); background: color-mix(in srgb, var(--bg-ink) 93%, transparent); border: 1px solid var(--line-2); border-top: 2px solid var(--mint-700);
   box-shadow: 0 .06rem .24rem rgba(0, 0, 0, .65); animation: bgrid-in var(--t-fast) var(--ease-out); }
 .bstrip-grid .bslot { width: var(--gslot); }
 .bstrip-grid .bslot { --bslot-k: .68; }
