@@ -159,6 +159,48 @@ test('茧 volley hits the highest-HP operators and evade stacks from missing hea
   assert.equal(s2.s.dodgeArts, 0.8);
 });
 
+// (fork, 2026-12-04) PRTS 假想敌：茧: the first time HP falls under 75% / 50% / 25% → one Evade.duration window each, not a
+// dodge that never ends (it was re-applied every tick)
+test('茧 伪装: one 15 s dodge window per 25% of HP lost, not a permanent dodge', () => {
+  const h = fight({ timeLimit: 120 });
+  const s = put(h, SPIDER_2, [9, 8]);
+  h.step(1);
+  assert.equal(s.s.dodgePhys, 0, 'full health: none');
+  s.hp = s.s.maxHp * 0.7;
+  h.run(1);
+  assert.equal(s.s.dodgePhys, 0.8, 'under 75%: the window opens');
+  h.run(15);
+  assert.equal(s.s.dodgePhys, 0, 'it closes after 15 s while HP stays under 75%');
+  s.hp = s.s.maxHp * 0.45;
+  h.run(1);
+  assert.equal(s.s.dodgeArts, 0.8, 'under 50%: a second window');
+  h.run(15);
+  s.hp = s.s.maxHp * 0.2;
+  h.run(1);
+  assert.equal(s.s.dodgePhys, 0.8, 'under 25%: the third');
+  h.run(15);
+  s.hp = s.s.maxHp * 0.01;
+  h.run(1);
+  assert.equal(s.s.dodgePhys, 0, 'no fourth window');
+  assert.equal(h.b.errorCount, 0);
+});
+
+// (fork, 2026-12-04) PRTS 假想敌：鳍 (隐秘核心): each jump hits at 75% of the multiplier before it
+test('鳍 (隐秘核心) jumps lose 25% of the multiplier on each jump', () => {
+  const h = fight({ units: [3, 4, 5, 6].map((col, i) => ({ chessId: 't_gun', row: 10, col, uid: i + 1 })) });
+  const e = put(h, EEL_2, [9, 2]);
+  h.step(1);
+  const ops = h.allies().slice().sort((a, c) => a.tileC - c.tileC);
+  const before = ops.map((u) => u.hp);
+  // one attack on the first operator: 1 charge stack (×1.2), chain.max_target 2 + 1 → two jumps
+  h.b.dealDamage(e, ops[0], { amount: e.s.atk, type: 'arts', isAttack: true });
+  const lost = ops.map((u, i) => before[i] - u.hp);
+  const atk = e.s.atk;
+  assert.ok(near(lost[1], atk * 1.2 * 0.75, 1e-6), `first jump ${lost[1]}`);
+  assert.ok(near(lost[2], atk * 1.2 * 0.75 * 0.75, 1e-6), `second jump ${lost[2]}`);
+  assert.equal(lost[3], 0, 'no third jump at one stack');
+});
+
 test('鳍 holds a damage cut while it is not blocked', () => {
   const h = fight();
   const e = put(h, EEL, [9, 8]);

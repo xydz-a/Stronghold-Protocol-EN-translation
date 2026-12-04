@@ -58,7 +58,7 @@
       "boost": null,
       "setup": {"stageId":"act3autochess_m01","bossId":"boss_12","hiddenBossId":null,"factions":["DOT","CRITIC"]},
       "end": {"victory":true,"roundsPassed":9,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":28,"bossPoolLeft":0,"virtualMs":70100},
-      "rng": {"setup":23,"shop":229,"waves":0,"draft":0,"bots":6995,"meta":5},
+      "rng": {"setup":23,"shop":235,"waves":0,"draft":0,"bots":6995,"meta":5},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"ai_0":[1,28,6,0,0,1,3,"54bb5a5e",0,"preciShip 0/2",4,4,0,6]},
@@ -84,9 +84,9 @@
           "title": {"id":"comment_1","name":"百花齐放","picId":"comment_icon_1_0","text":"对敌方领袖造成伤害最高（仅胜利时）"},
           "trophies": 0,
           "reward": 0,
-          "stats": {"activatedLayers":62,"bossDamage":146642,"dmgDealt":939058,"gold":95,"itemsEquipped":7,"kills":134,"leaks":0,"lpLost":0,"merges":5,"perfectRounds":8,"refreshes":28},
-          "lineup": ["3_25_b@12,3","2_04_b@11,3","3_02_b@11,6","4_24_a@11,7","5_18_a@10,3","6_09_a@10,7","5_06_a@9,8","1_02_b@9,9[3_04_e_b+2_04_e_b]"],
-          "bonds": ["arcaneShip 1/20","docShip 0/2","kjeragShip 0/4","preciShip 0/6","sargonShip 2/42","siracusaShip 0/2"]
+          "stats": {"activatedLayers":64,"bossDamage":145715,"dmgDealt":899837,"gold":96,"itemsEquipped":7,"kills":134,"leaks":0,"lpLost":0,"merges":5,"perfectRounds":8,"refreshes":29},
+          "lineup": ["1_09_b@12,3","3_25_b@11,3","3_02_b@11,6","4_24_a@11,7","5_18_a@10,3","6_09_a@10,7","5_06_a@9,8","1_02_b@9,9[3_04_e_b+2_04_e_b]"],
+          "bonds": ["arcaneShip 2/22","docShip 0/2","kjeragShip 0/4","preciShip 0/6","sargonShip 2/42","siracusaShip 0/2"]
         }
       }
     },

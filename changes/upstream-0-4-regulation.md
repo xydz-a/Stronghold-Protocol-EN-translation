@@ -126,6 +126,11 @@ Also:
 - Everything in Season 3 · Part 2 now shows in English. The new texts had no translation: Caleido, Jieyun, Morpheus and his Kaltons, Thorns the Lodestar's ALC-Y and Lemuen's DEA-X modules, the Siracusa / Kjerag alliance effects and strategies that swapped places, the attributes that changed, two new enemies and the Breaching Gear LVIII–LX enemy effects. They are the fork's translations (`tools/i18n/dict-en.act3autochess-v3_1_1.json`), in the wording of the earlier seasons.
 - Upstream's English for this version matched records by their position in the roster, which Part 2 reshuffles, so several operators showed someone else's name and texts (Jieyun as Andreana, Olga as Minimalist), and changed attributes kept their old wording. The English is now matched by the Chinese text itself: every other text uses the fork's existing translation of the same text in the earlier seasons.
 
+### OpFor: Cocoon and OpFor: Fin fight as described
+
+- OpFor: Cocoon's camouflage dodge was meant to come in three 15-second windows: the first time its HP falls under 75%, 50% and 25%. It was renewed every moment once it had lost a quarter of its HP, so it kept 50% physical and arts dodge (80% in the Hidden Core) for the rest of the fight. Each threshold now gives one window.
+- OpFor: Fin's Hidden Core attack jumped between operators at full strength. Each jump now hits at 75% of the one before (PRTS), so a fully charged attack's six jumps deal about 45% less in total (a lightly charged one barely changes).
+
 Kind: player
 
 Server cost: none

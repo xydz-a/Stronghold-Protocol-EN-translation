@@ -369,13 +369,21 @@ function pickByHp(b, enemy, maxTarget, batch) {
   return picked;
 }
 
+/**
+ * 茧's 伪装: PRTS 假想敌：茧 — checked when hit and every second, the first time its HP falls under 75% / 50% / 25%
+ * (Evade.hp_ratio steps) it gains Evade.prob physical and arts dodge for Evade.duration s, not stacking. Each threshold
+ * gives one window: until 2026-12-04 the buff was re-applied on every tick below 75%, so 茧 kept 50% (隐秘核心 80%)
+ * dodge for the rest of the fight (the owner's playtest: practically invulnerable).
+ */
 function refreshEvade(b, e, ab) {
   const ratio = tv(ab, 'Evade.hp_ratio', 0.25);
   const prob = tv(ab, 'Evade.prob', 0);
   const dur = tv(ab, 'Evade.duration', 15);
   if (!(ratio > 0) || !(prob > 0)) return;
-  const steps = Math.floor((1 - e.hpRatio) / ratio + 1e-9);
-  if (steps <= 0) return;
+  const last = Math.max(0, Math.ceil(1 / ratio - 1e-9) - 1);
+  const steps = Math.min(last, Math.floor((1 - e.hpRatio) / ratio + 1e-9));
+  if (steps <= (e.mem.regEvadeSteps ?? 0)) return;
+  e.mem.regEvadeSteps = steps;
   b.addBuff(e, { key: 'reg:evade', duration: dur, refresh: 'replace', mods: { dodgePhys: prob, dodgeArts: prob } });
 }
 
@@ -550,13 +558,20 @@ function kitEel(ab) {
         const charge = 1 + stacks * tv(ab, 'Charge.atk', 0.2);
         let from = c.target;
         const seen = new Set([from.id]);
+        // PRTS 假想敌：鳍: 「每次跳跃攻击力倍率降低至之前的75%」 — each jump keeps chain.atk_scale of the one before (the
+        // charged attack ×0.75, ×0.5625, …). Until 2026-12-04 every jump hit at the first jump's ×0.75, so a 5-stack
+        // attack's six jumps dealt ~1.8× what they should.
+        let mul = charge;
+        let ep = ratio;
         for (let i = 0; i < jumps && i < 8; i++) {
           const n = nearestAlly(b, e2, from, range, seen);
           if (!n) break;
           seen.add(n.id);
-          hurt(b, e2, n, e2.s.atk * chainScale * charge, 'arts');
-          // Jump arts scales with the charge stacks. The neural proc does not [ASSUMED].
-          elem(b, e2, n, 'neural', e2.s.atk * ratio * chainScale);
+          mul *= chainScale;
+          ep *= chainScale;
+          hurt(b, e2, n, e2.s.atk * mul, 'arts');
+          // The neural proc decays with the jumps too, but takes no charge [ASSUMED].
+          elem(b, e2, n, 'neural', e2.s.atk * ep);
           from = n;
         }
       },
