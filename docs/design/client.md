@@ -154,6 +154,8 @@ spares those units until level 3. 设置「简化单位动画」 (`spriteAnim`):
 level never turns a unit into an impostor; only a crowd past 88 does, on any device), 无限制 (unlimited: never,
 the pen's idle figures included). The official effects keep using the load level in every mode.
 
+A clip that paints every slot with one colour key of white at alpha 0, on a skeleton whose setup pose is opaque and that still has another clip, is drawn at the setup alpha (`render/spine.js restoreFlatHiddenAlpha`, before the mesh is built). 卡尔顿 (`token_10073_morphs_ghost`) is the extracted case: Idle, Attack, Start and Die are that key on all 31 slots, Default (duration 0) is already opaque, and the bone curves still move. The client's `Torappu/Spine/Skeleton-AlphaSplit (Z-Distorted)` writes output alpha as texture alpha times vertex alpha, and the Front renderer has `pmaVertexColors` on, so those keys upload a zero vertex colour and the body draws no pixels. [ASSUMED] the battle `SpineAnimator` puts the setup alpha back after that first-frame key (`_ResetSetAlphaInFirstFrame`); the method body is not in the shipped assets. A one-slot model is left alone (战术锚点's Idle hides its only attachment and the manifest plays Default). A slot born transparent, and a real fade (two keys, or one form such as `enemy_1269_nhfly` Die_2), stay as authored.
+
 Enemy skill clips (§35.19, §35.48): a sim ['cast', id, slot] swaps the unit's `skill` role to its slot's clip
 (`anims.skills[slot]`, `UnitView.setSkillSlot`), which the SKILL anim code right after plays. A slot marked `strike` is an
 attack-class skill the sim casts inside one of its attacks (its `before` hook, no skill window: 杰斯顿·威廉姆斯, “碎铳之簧”):
@@ -581,9 +583,27 @@ its loading/error state, all tiles and newly selected details visible. Ready-dat
 report and detail nodes; an ordinary update must not restart entry effects. Nothing in the report loops: the mist is
 still, because an endless transform animation kept the mist, the survey lines, the body and the right column on GPU
 layers of their own, and at a phone's pixel density those tiles outran the GPU tile memory (blank bands with a sharp
-edge). While the report is open the lobby under it is not drawn (`data-covered`, visibility only). Reduced motion
+edge). While the report is open the lobby under it is not drawn (a full-screen cover, next paragraph). Reduced motion
 stops the tile hover transitions. Other screens' entry effects are inventoried in §35.113; this fix changes only
 S.W.E.E.P.
+
+**Overlays and GPU tile memory (§37.413).** A phone or tablet gives the page a fixed budget of GPU tile memory (Chrome
+on Android: at most 256 MB, less under memory pressure, and the same for a tablet's 2.3× the pixels of a phone); a
+composited layer that gets no tiles stays blank or flickers while the DOM is right. Every overlay registers with
+`ui/cover.js`: every Modal through `useModalFocus` (`cover` 'dim' by default; 'full' for a dialog that fills the screen
+with an opaque veil — S.W.E.E.P. and its codex, 选择模拟协议, 请选择模拟难度, 选择同盟方式), the theme screen ('full'),
+干员调配 and 统计数据 ('full', `useCover`) and 玩法说明 ('dim'). Under the topmost full overlay everything else under
+`.app-root` that it covers gets `data-covered` (visibility hidden, no transitions inside; layout and state are kept). While any overlay is
+open every endless CSS animation outside the overlays gets `data-held` (animation none — a paused animation keeps its
+GPU layer; its transform and opacity are kept inline unless a script owns them) and resumes at the time it was held when
+the last overlay closes; JS loops listen (`onCoverChange`: the 盟约 scene holds and its cycle clock waits). While an
+overlay is open `.app-root`'s children are watched, so a route screen mounted under it is covered and held at once;
+`useModalFocus` reads the focus before it registers and gives it back after the cover is gone. The toasts, the connection banner, the trusted-plugin banner, the floating
+version vote and the tooltip layer are never covered (`COVER_KEEP`; a plugin's element can opt in with `data-cover-keep`). The always-on
+backdrops stay small: 规程's turning rays are the visible disc only and hold still on touch devices, the 盟约 scene keeps
+`will-change` only while it fades (`data-still`), `.app-bg` is not drawn under a screen that paints all of itself (the
+lobby, the settlement, a match on the opaque 3D field), and touch devices draw no backdrop blur. `overlay-cover.e2e`
+checks covered / held / restored and the layer budgets at 1280×854 × 2.5 with touch.
 
 The room footer's version and difficulty pills share their height, padding, font size and radius, including the
 short-screen text rules. The version's Tooltip wrapper carries the footer height so the child's percentage height
@@ -934,6 +954,8 @@ kit knows (远牙 S3's line, 纯烬艾雅法拉 S3's whole field) shows from bat
 
 Audio: autochess BGM per phase, UI SFX (buy/sell/refresh/level/merge/ready/timer), a prep piece's landing sound (its battle deploy sound, once per landing, in landing voices of its own that take over the oldest, §31.8), per-unit attack/hit SFX (throttled; an impact plays for a hostile attack's phys / arts / true damage only, never an operator's skill-mode file for a normal attack; each bank's own instance limit, pitch and delay — §34.25; a skill cue that reaches the client before its unit — the sim emits a deploy-tick cast ahead of the unit's `['spawn']` — is held and sounds once when the unit is tracked, `AudioManager.pendingSkill`, GitHub PR #292 by @LimitlessHPPK; entering a field late hands the sound the buffered `spawn` tuples only, `screens/game/early.js audioEarly`, so no old death, deploy or cast replays), boss music in R14/15. While the music is silent — muted, or the BGM volume at 0 — no BGM is downloaded: the track the screen wants is remembered, a different one still playing stops, and the wanted track is fetched once the music is audible again (`AudioManager.bgmSilent`; about 14 MB a match for a player who turned the music off).
 
+A season's own table is `audio.seasons[<season>]` (docs/ASSETS.md "BGM"). A sub-version whose official `bgmEvent` banks differ from that season is `audio.seasons[<version id>]` (第三期下半 `act3autochess@V3_1_1`). `musicSeason` returns that id only when the loaded manifest has the table, otherwise the season, so an older manifest keeps the season keys. Resolution looks up the id, then the season, then the top-level 第二期 chain (`seasonSlot`). A boss the version-id table does not name does not borrow the season's other boss. 联防 with `unite: null` (第一期: escaped levels name no `bgmEvent`) keeps that round's 开战 track [ASSUMED]. Title, lobby, room, replay and settlement still choose the version by the same route branches (`musicVersion`). The lobby bank stays the activity's `sys.ON_ACTIVITY_LOADED.<season>` even for an id key.
+
 ---
 
 ## 13. Local-client art (optional, host-side)
@@ -995,6 +1017,11 @@ normal or boss piece and its pen rectangle, including a stage refresh while the 
 remembered framing, side and shop state. **[ASSUMED]** seat s draws the
 block whose `ownerSeat` is s (the blocks are the same piece; the renderer passes no seat, so the first block); the key
 light is `sub_01`'s; the pen camera is fitted to the pen rect instead of the official `enemy_camera_param`.
+
+盐坨子炮 (MAP10) opens its prep card from the model or the tile underneath. Hit testing uses the rendered
+mesh on the 3D board and the rendered box on the 2D board. Only the primary button opens it, and a unit on the
+same press wins. The cannon reports its stage tile directly, including the row-6 mounts outside the Boss prep
+deployment grid.
 
 阻隔工事 (`trap_1105_accrate`, renderer `crate`; 0.3.1, GitHub #663, DESIGN §34.7): static prep crates and
 battle DeviceViews use the client's own 636-vertex / 344-triangle model and `TX_trap_1105_accrate`, extracted under
@@ -1485,7 +1512,8 @@ resume would otherwise draw frames with the lobby's data, whose chess ids name o
 adds ` version=<id>`.
 
 **Lobby.** `ui/versionPicker.js`: VersionSwitch (the chip before 恢复本机对局; a single non-default entry is a plain tag;
-载入中 n% / 校验失败 + 重试) and VersionPicker (the project's Modal: one row per enabled version — its name, the official
+载入中 n% / 校验失败 + 重试) and VersionPicker (the project's Modal: one row per enabled version, oldest official period on top — `inPeriodOrder`, by
+`VERSION_PERIODS` `from`; the stats screen's version filter uses the same order — its name, the official
 period line, 当前 / 服务器默认 / 预览 with 「核心规则已按该版本。悬赏抽取、部分数值和六名敌人的攻击前摇仍是推算」 [ASSUMED], and in a language other than
 Simplified Chinese that its game texts are Chinese for now). The title shows a non-default version under 盟约.
 选择模拟协议 lists `offeredDifficulties(config, roomMode)` of the version shown (its config's modes) and selects
@@ -1665,7 +1693,17 @@ owner's recordings of 2026-11-30. `screens/lobby.js` decides (`official = season
   初始生命值 only where it changed; leaders with their handbook abilities (隐秘核心 a heading line); the new 战术特训敌人 — from
   the version's own data (the official log words strategies more vaguely [ASSUMED: the data's wording]); 快速前往 lists the
   sections and groups to jump to [ASSUMED: never opened in the recording], ↑ goes back to the top. The lists are checked
-  against 第二期下半's and 规程's data by the unit test (new / gone / changed, the 初始生命值 flags).
+  against 第二期下半's and 规程's data by the unit test (new / gone / changed, the 初始生命值 flags). 第三期下半 (the
+  2026-12-02 update) shows 调整 1.0.1 (2026.12.2) above the same 协议开放 [ASSUMED: the title, PRTS's — the in-game one is not
+  published]: PRTS's transcription in its sections and order (盟约调整 / 策略调整 / 预设干员调整 / 干员特质调整 / 装备调整 /
+  敌人出场调整 / 模式参数调整), each list under its mark (新增 / 增加 / 轮替 / 移除 / 调整 / 变更). The changed bonds and
+  strategies are cards led by what changed (PRTS's lines, ↗ up / ↘ down / ⇒ replaced coloured); operators are rows of tier,
+  name and 盟约 from the data with their 特质 (garrisons.json, the elite's numbers after a slash where only the numbers
+  differ, else the elite's text on a line of its own) or a line of what changed; the rotated operators greyed (their art by
+  charId: their chess ids belong to others in that data), the 盟约调整 table (等阶 | 干员 | joined | left), 定期存折's row,
+  the enemy taken out of the draw, the parameter lines. Where PRTS and the data disagree the data wins (归溟幽灵鲨 Ⅳ,
+  隐德来希 Ⅴ, 耶拉's “不眠雪山”, 折光's 层数, 承曦格雷伊's items); the unit test checks the entry against 第三期上半's and
+  第三期下半's data (the bonds, strategies, roster, membership, 特质 rows, passbook and enemy that changed).
 - **Every 盟约 version** (§37.406, the owner's request of 2026-11-30): a 协议数据库 tile under the 成就统计 card in the hub's
   own style (`HubTile`, `data-testid="db-tile"`; on short screens `ProtocolDbPlate` `compact` `look="covenant"`, the white
   plate with a book in the glyph square) and the bottom-left 更换主题. The window there wears 盟约's title (the lobby's
@@ -1705,13 +1743,17 @@ it is such a pack, imported by its owner.
   reduced motion draw them still, as in a match. The built-in look plays ac_n_initial's pack [ASSUMED: the official default
   theme; a match keeps the hand-made bar and plates]; a custom pack shows its banner pictures (`bannerEffects`); one with
   none says so. An official pack with `sprites/special_desc_trap.webp` (可露希尔's: the theme bundle's
-  `arts/effectpreview` picture of its shop trap `trap_2000_acclsr`, a 3D model that is not extracted) has it on the board
+  `arts/effectpreview` picture of its shop trap `trap_2000_acclsr`; the model itself stands on the match board since §37.456, THEMES.md) has it on the board
   through every effect at the official `img_special_desc_trap_temp` place (`PREVIEW_TRAP_BOX`, fractions of the
   973 × 522 board), above the board and under the HUD, the avatars and the banners.
 - **卫戍语音:** the theme's background art (a custom pack's preview) and its lines in the official trigger order with the
   official titles (`voiceRows`: one title per trigger, numbered when a title has several lines), each played at the 干员语音
   volume by `uiTheme.js playThemeVoiceLine` (another tap or line stops it). The official 语音已设置 is left out: the voice
-  belongs to the theme here [ASSUMED].
+  belongs to the theme here [ASSUMED]. The lines are the player's 语音语言 dub, as a match speaks them: a theme's
+  `voiceLangs[<lang>]` line where it has one, else its Chinese `voice` line (`shared/uiTheme.js themeVoiceLines` /
+  `themeVoiceIn`; an official pack whose theme.json predates `voiceLangs` speaks the voice/<dub>/ files it has beside
+  voice/, `derivedVoiceLangs`; docs/THEMES.md "Dubs"). 可露希尔 has Chinese and Japanese, 乌萨斯齐心团 Chinese only
+  (the official SINGLE pack), 卫戍协议终端 no voice.
 Sizes are the recording's (1 px = .01rem at 1920 wide); short screens keep 44 px taps and capped text [ASSUMED: sizes, colours,
 the backdrop]. Tests: `test/ui/theme-screen.test.js`, `test/ui/theme-screen.e2e.test.js`.
 
@@ -1934,6 +1976,15 @@ Commercial Packaging displays each equipment instance's existing sale count and 
 original-owner rewards. Chiave displays active refresh progress and rewards earned this round without resetting counters.
 The sidebar and 本局信息 use the watched player's effects in both preparation scouting and combat spectating; a field
 with multiple members has no inferred owner's progress. Battle displays retain the values captured at preparation end.
+
+### Regulation custom squad confirmation
+
+The roster is arranged in compact portrait cards with the operator's profession, configured skill and module, and
+alliance marks. Each tier has its own selection count and remains visible with no configured candidates. Both tiers
+start at zero. The same confirmation button submits the selected slots, including an empty list. A human who has
+not confirmed when the countdown ends brings an empty list. Autoplay and bot seats keep their own selection
+policy. The initial count and tier layout are visible in [BV1qvWi6tEd4](https://www.bilibili.com/video/BV1qvWi6tEd4)
+(this round did not re-watch that recording or the silent clip).
 
 ### Studio class size limits (§37.17)
 

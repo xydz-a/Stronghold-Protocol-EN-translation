@@ -47,8 +47,9 @@
 //        pieceDragStart { uid, piece, from } · pieceDrop { uid, piece, from, target } · pieceDragEnd {uid, dropped}
 //        pieceClick { uid, piece, button, detail, clientX, clientY } (battle units: { unitId, uid, unit, … })
 //        pieceDetail (right-click / long-press) · pieceHover { uid } | { uid: null } (battle: + unitId, unit)
-//        tileClick { row, col, x, y } — the ground itself was tapped and nothing stands there (GitHub issue #184:
-//        a special terrain tile's own tip; the screen resolves it with gameLogic.terrainInfo)
+//        tileClick { row, col, button, clientX, clientY, stageTile? } — a terrain tile or a stage device was tapped.
+//        A prep cannon's primary click reports stage coordinates directly, including when it stands outside the
+//        deployment board. A unit, map character, leader or pen figure on the same press wins.
 //        tileHover { row, col, area, idx } | null (while dragging: the drop target — the tile under the pointer)
 //   view.pieceScreenRect(uid) → { left, top, right, bottom, width, height, x, y } (client px: the drawn body) | null
 //                               (null also until the piece is first drawn)
@@ -107,8 +108,8 @@
 // hit tiles (the sim's hit rectangle, render/pick.js hitTiles) are lit in red beside it (LEADER_HIT_STYLE). Display only.
 // Final Assault / Hidden Core prep (research 09 §1.2, render/prepfield.js): `view.setCamera('bossPrep', { side })`
 // (or 'prep' with a boss-row rect) shows the prep pieces on the player's half of the boss field — board rows 9–12 →
-// boss rows 2–5, bench 7 → 0, temp 8 → 1, side 'R' mirrored col c → 20 − c with RIGHT ↔ LEFT. Every public
-// coordinate stays in BOARD space (pieceDrop targets, canPlace, highlightTiles, tileScreen, holdPiece, setPieceDir,
+// boss rows 2–5, bench 7 → 0, temp 8 → 1, side 'R' mirrored col c → 20 − c with RIGHT ↔ LEFT. Deployment
+// coordinates stay in BOARD space (pieceDrop targets, canPlace, highlightTiles, tileScreen, holdPiece, setPieceDir,
 // stored `dir`); `view.prepField()` → { kind, side, mirror } and `tileScreen(...).mirror` tell the direction wheel
 // that a screen-right swipe means board LEFT on the mirrored half. The pair partner's board stands on the other half
 // (`priv.bossMate` units, already in boss-field coordinates — server/match/match/views.js bossMateView), read-only
@@ -157,6 +158,8 @@ import { TileField, deviceModelOf } from './tiles.js';
 import { UnitView, ItemView, DeviceView, FORMS, syncView } from './units.js';
 import { FxSystem, ensureDamageFonts, projSpeed } from './fx.js';
 import { OfficialFx } from './vfx/system.js';
+import { FxLibrary } from './vfx/library.js';
+import { BoardTrapFx } from './vfx/boardTrap.js';
 import { FxWiring } from './vfx/wiring.js';
 import { PluginFxPlayer } from './vfx/pluginPlayer.js';
 import { resolveOfficialFx, touchDevice } from './vfx/tier.js';
@@ -481,6 +484,16 @@ export async function createFieldView(host, options = {}) {
   setupCleanup.push(() => ofx.destroy());
   layers.vfxGround.addChild(ofx.ground);
   layers.vfxOver.addChild(ofx.over);
+  // a theme's shop trap on the board (可露希尔's TV, DESIGN §37.456): its own effects layer and library (the files come
+  // from the theme's group, not the shared fx list), on the real clock in both phases
+  // (opts.themeFetch reads an imported pack's JSON from its stored bytes: a blob: URL is not fetched under connect-src 'self')
+  const trapFetch = typeof opts.themeFetch === 'function' ? opts.themeFetch : undefined;
+  const trapOfx = new OfficialFx({ P, renderer: app.renderer, assets, cam: () => cam, heightAt, lib: new FxLibrary({ assets, list: { groups: {} }, fetch: trapFetch }) });
+  const boardTrap = new BoardTrapFx(trapOfx, { groups: () => opts.data?.get?.('local')?.groups || null, themeId: () => settings.uiTheme, fetch: trapFetch });
+  setupCleanup.push(() => { boardTrap.clear(); trapOfx.destroy(); });
+  layers.vfxGround.addChild(trapOfx.ground);
+  layers.vfxOver.addChild(trapOfx.over);
+  ctx.boardTrap = boardTrap;
   const wiring = new FxWiring(ofx, {
     speed: projSpeed,
     stage: () => stageRec,
@@ -510,6 +523,8 @@ export async function createFieldView(host, options = {}) {
   /** The tier the effects run at now: the setting (auto: 精简 on touch devices) while the 3D board draws. */
   function syncOfficialFx() {
     ofx.setTier(board3d ? resolveOfficialFx(settings.officialFx, ofx.available) : 'off');
+    // the trap follows the 官方特效 setting (off = no trap) [ASSUMED]; its library is available once a theme's trap loads
+    trapOfx.setTier(board3d ? resolveOfficialFx(settings.officialFx, true) : 'off');
   }
   // (fork) the effects' index (455 KB on the wire, 8.9 MB to parse) after the board and the operators on screen: a battle
   // that starts first waits for it itself (wiring.begin)
@@ -556,6 +571,7 @@ export async function createFieldView(host, options = {}) {
     contextChange() {
       if (destroyed) return;
       ofx.contextLost();
+      trapOfx.contextLost();
       impostors.contextLost();
       for (const v of views.values()) if (v.imp) v.imp.dirty = true;
       for (const v of penViews.values()) if (v.imp) v.imp.dirty = true;
@@ -589,6 +605,15 @@ export async function createFieldView(host, options = {}) {
   // lost-context recovery: the THREE module + art pack of the last 3D board, the pending retry, failures so far
   const recover = { THREE: null, pack: null, timer: 0, tries: 0, since: 0, off: false, count: 0 };
   setupCleanup.push(() => { clearTimeout(recover.timer); disable3d(); });
+  // the 3D field paints the whole field (alpha off) and covers the screen: while it is on, the screen is data-opaque and the
+  // app backdrop under it is not drawn — a full-screen layer of GPU tiles nobody saw (theme.css, §37.413)
+  const markOpaque = (on) => {
+    try {
+      const s = host.closest?.('.screen');
+      if (!s) return;
+      if (on) s.setAttribute('data-opaque', ''); else s.removeAttribute('data-opaque');
+    } catch { /* ignore */ }
+  };
   /** The stage's official scene, once loaded (the procedural board shows meanwhile and when there is none). */
   function useOfficialScene(st) {
     const id = st && typeof st.id === 'string' ? st.id : '';
@@ -607,6 +632,7 @@ export async function createFieldView(host, options = {}) {
       Object.assign(c3.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', display: 'block', pointerEvents: 'none', zIndex: '0' });
       host.insertBefore(c3, canvas);
       board3dCanvas = c3;
+      markOpaque(true);
       const b = new BoardScene(THREE, pack, {
         canvas: c3, antialias: settings.quality !== 'low' && (globalThis.devicePixelRatio || 1) < 2, shadows: settings.quality !== 'low',
       });
@@ -637,6 +663,7 @@ export async function createFieldView(host, options = {}) {
     try { b?.destroy(); } catch { /* ignore */ }
     try { board3dCanvas?.remove(); } catch { /* ignore */ }
     board3dCanvas = null;
+    markOpaque(false);
     if (!destroyed) {
       tiles.setExternal(false); backdrop.visible = true; tiles.project(cam, true);
       for (const [g, r] of hlReq) drawHighlight(r.tiles, r.style, g);
@@ -1578,9 +1605,31 @@ export async function createFieldView(host, options = {}) {
     emit('tileClick', { row: t.row, col: t.col, button: e.button, clientX: e.clientX, clientY: e.clientY });
   }
 
+  /** Primary click on a prep cannon, after every unit pick has missed. Returns true when it emitted. */
+  function prepCannonClick(ev, e) {
+    if (e.button !== 0) return false;
+    if (!(mode === 'prep' || (mode === 'battle' && battleMeta?.prep))) return false;
+    const ground = groundTile(ev.x, ev.y);
+    const cannon = board3d ? board3d.pickPrepCannon(ev.x, ev.y, ground) : tiles.pickPrepCannon(cam, ev.x, ev.y, ground);
+    if (!cannon) return false;
+    emit('tileClick', { row: cannon.row, col: cannon.col, stageTile: true, button: e.button, clientX: e.clientX, clientY: e.clientY });
+    return true;
+  }
+
+  let trapDown = null;       // { x, y, t } of the last pointerdown: a short still tap on the trap's tile clicks it
+  /** The official click reaction of the theme's board trap (rest_click / battle_click) for a tap on its tile. */
+  function tapTrap(ev) {
+    const d = trapDown;
+    trapDown = null;
+    const at = boardTrap.tile();
+    if (!d || !at || Math.hypot(ev.x - d.x, ev.y - d.y) > 10 || performance.now() - d.t > 600) return;
+    const t = groundTile(ev.x, ev.y);
+    if (t && t.row === at.row && t.col === at.col) boardTrap.click();
+  }
   const onPointerDown = (e) => {
     if (destroyed) return;
     const ev = evPayload(e);
+    trapDown = ev.button === 0 || ev.button == null ? { x: ev.x, y: ev.y, t: performance.now() } : null;
     if (mode === 'battle') {
       const v = battleUnitAt(ev.x, ev.y);
       if (v) {
@@ -1592,7 +1641,7 @@ export async function createFieldView(host, options = {}) {
       }
       const pv = penViews.size ? penUnitAt(ev.x, ev.y) : null;
       if (pv) emitPenClick(pv, e);
-      else emitTileClick(ev, e);
+      else if (!prepCannonClick(ev, e)) emitTileClick(ev, e);
       return;
     }
     if (drag.pointerDown(ev)) { try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } return; }
@@ -1607,6 +1656,7 @@ export async function createFieldView(host, options = {}) {
       const pv = penUnitAt(ev.x, ev.y);
       if (pv) { emitPenClick(pv, e); return; }
     }
+    if (prepCannonClick(ev, e)) return;
     emitTileClick(ev, e);
   };
   const onPointerMove = (e) => {
@@ -1624,7 +1674,11 @@ export async function createFieldView(host, options = {}) {
     }
     drag.pointerMove(ev);
   };
-  const onPointerUp = (e) => { if (!destroyed && mode !== 'battle') drag.pointerUp(evPayload(e)); try { canvas.releasePointerCapture(e.pointerId); } catch { /* ignore */ } };
+  const onPointerUp = (e) => {
+    if (!destroyed) tapTrap(evPayload(e));
+    if (!destroyed && mode !== 'battle') drag.pointerUp(evPayload(e));
+    try { canvas.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+  };
   const onPointerCancel = (e) => { if (!destroyed) drag.pointerCancel(evPayload(e)); };
   const onPointerLeave = (e) => { if (!destroyed && !drag.dragging) drag.pointerLeave(evPayload(e)); if (hoverUnit) { hoverUnit = null; emit('pieceHover', { uid: null, unitId: null }); } };
   const onContext = (e) => e.preventDefault();
@@ -2253,6 +2307,7 @@ export async function createFieldView(host, options = {}) {
       tiles.project(cam);
       updateBackdrop(clock);
       syncGrassFx();
+      boardTrap.update(board3d, mode, dt);
       if (mode === 'battle') {
         const renderT = frozen ? interp.snapToNewest() : interp.update(now / 1000);
         if (Number.isFinite(renderT)) {
@@ -2411,6 +2466,8 @@ export async function createFieldView(host, options = {}) {
     setPen(list) { if (destroyed) return false; setPenList(Array.isArray(list) ? list : null); return true; },
     enterBattle,
     finishBattle() { if (!destroyed && mode === 'battle') presentation.finish(); },
+    /** The theme's board trap cheers (rest_cheer / battle_cheer of its phase): a round won without losing life. */
+    trapCheer() { if (!destroyed) boardTrap.cheer(); },
     pushSnapshot,
     pushEvents,
     /**
@@ -2535,6 +2592,7 @@ export async function createFieldView(host, options = {}) {
       if (SPRITE_ANIM_MODES.includes(s.spriteAnim) && s.spriteAnim !== settings.spriteAnim) { settings.spriteAnim = s.spriteAnim; impInterval = pickImpostorInterval(); }
       if (typeof s.officialFx === 'string' && s.officialFx !== settings.officialFx) { settings.officialFx = s.officialFx; syncOfficialFx(); }
       if (s.noteFx === 'ours' || s.noteFx === 'official') noteLayer.setMode(s.noteFx);   // (fork) sandbox comparison
+      if (typeof s.uiTheme === 'string') settings.uiTheme = s.uiTheme; // the board trap reads it each frame (render/vfx/boardTrap.js)
       if (q !== settings.quality) { board3d?.setQuality?.(settings.quality); resize(); }
     },
     resize,
@@ -2578,6 +2636,7 @@ export async function createFieldView(host, options = {}) {
       try { board3d?.destroy(); } catch { /* ignore */ }
       board3d = null;
       try { board3dCanvas?.remove(); } catch { /* ignore */ }
+      markOpaque(false);
       releaseGl(app.renderer);
       try { app.destroy(true, { children: true, texture: false, baseTexture: false }); } catch { /* ignore */ }
       canvas.remove();

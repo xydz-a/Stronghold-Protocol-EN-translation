@@ -180,3 +180,14 @@ test('One for All: the reveal sounds are UI keys (pick = room join, reveal = mat
   assert.ok(js.includes('player=${vote ? { ...p, bandId: null } : p}'), 'no card avatar shows the winner (PlayerAvatar draws the band icon)');
   assert.ok(game.includes('warmOfaSounds()') && js.includes("audio.warmUi(OFA_SOUNDS)"), 'the reveal sounds load ahead');
 });
+
+test('规程 loading covers the viewport on any aspect; the art keeps its ratio (#1028)', () => {
+  const css = read('public/css/screens/protocol-boot.css');
+  assert.match(css, /\.rload \{[^}]*background: #050505/);
+  assert.match(css, /\.pboot--reg\.is-loading \.rload \{ position: fixed; inset: 0; z-index: 2; \}/);
+  assert.match(css, /\.rload__art \{[^}]*width: 100%; height: 100%;[^}]*object-fit: contain; object-position: center/);
+  assert.match(css, /\.rload__art \{[^}]*max-width: none; max-height: none/);
+  assert.match(css, /\.rload__text \{[^}]*left: 50%; top: 50%; transform: translate\(-50%, -50%\)/);
+  assert.doesNotMatch(css, /!important/);
+  assert.doesNotMatch(css, /:has\(/);
+});

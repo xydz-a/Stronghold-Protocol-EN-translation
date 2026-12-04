@@ -56,6 +56,7 @@ import {
   setOps, resetOps,
 } from '../ui/loadoutModel.js';
 import { loadoutStore, openLoadout, closeLoadout, backFromLoadout, setEntries, setOpsMap, applyLoadoutEntries, setNotOwned, applyOwnershipImport, setDiyPicks, applyDiyImport, importedEntries, importedNotOwned } from '../ui/loadoutSync.js';
+import { useCover } from '../ui/cover.js';
 // 皮肤 (docs/SKINS.md): a self-contained section — everything it does lives in ui/skinPicker.js, so this screen keeps
 // one import and one line in its detail body
 import { SkinSection } from '../ui/skinPicker.js';
@@ -495,6 +496,9 @@ export function DataMissing({ files }) {
 
 /** The overlay screen. */
 function LoadoutScreen({ st }) {
+  // the overlay fills the screen: what it covers (the lobby, the room, the briefing) is not drawn (ui/cover.js, §37.413)
+  const loRef = useRef(null);
+  useCover(true, 'full', loRef);
   const ready = useData('chess', 'bonds', 'assets', 'local', 'backups', 'garrisons', 'effects');
   const phase = useStore((s) => s.match?.public?.phase || null);
   const inMatch = useStore((s) => !!s.room?.inMatch);
@@ -787,8 +791,10 @@ const outfitsNow = useStore((s) => s.outfits, Object.is, outfitStore); // (fork)
       if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && loadoutStore.get().tab !== 'ownership') {
         const ids = filterRoster(rosterOf(data.list('chess')), loadoutStore.get().filters, loadoutStore.get().entries, getChess, getBond, loadoutStore.get().ops, potentialEditable).map((c) => c.chessId);
         if (!ids.length) return;
-        const cur = Math.max(0, ids.indexOf(loadoutStore.get().sel));
-        const next = ids[(cur + (e.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length];
+        const cur = ids.indexOf(loadoutStore.get().sel);
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        // a selection the filters hide (still shown in the panel) enters the list at its first / last operator
+        const next = cur < 0 ? ids[step > 0 ? 0 : ids.length - 1] : ids[(cur + step + ids.length) % ids.length];
         loadoutStore.set({ sel: next });
         e.preventDefault();
       }
@@ -866,7 +872,7 @@ const outfitsNow = useStore((s) => s.outfits, Object.is, outfitStore); // (fork)
   // 返回 when openLoadout came with onBack (the S.W.E.E.P.报告): '返回{name}' — en: "Back to {name}";
   // '返回{name} (Esc)' — en: "Back to {name} (Esc)"
   return html`<${Fragment}>
-  <div class=${cx('lo', 'lo--deck', cameBack && 'lo--back')} role="dialog" aria-modal="true" aria-label=${t('干员调配')}>
+  <div ref=${loRef} class=${cx('lo', 'lo--deck', cameBack && 'lo--back')} role="dialog" aria-modal="true" aria-label=${t('干员调配')}>
     <div class="lo__bg" aria-hidden="true"></div>
     <header class="lo-top lo-top--deck">
       <div class="lo-top__left">
@@ -1005,10 +1011,6 @@ export function LoadoutHost() {
     if (shouldAutoClose(st, phase, inMatch, wasInMatch.current, ready)) closeLoadout();
     wasInMatch.current = inMatch;
   }, [phase, inMatch, st.open, ready]);
-  useEffect(() => {
-    if (st.open) document.documentElement.classList.add('sp-loadout-open');
-    else document.documentElement.classList.remove('sp-loadout-open');
-  }, [st.open]);
   if (!st.open) return null;
   return html`<${LoadoutScreen} st=${st} />`;
 }

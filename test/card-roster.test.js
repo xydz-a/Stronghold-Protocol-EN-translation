@@ -47,8 +47,8 @@ test('data/card-roster.json is what the version data gives, byte for byte (else:
   assert.equal(roster.format, CARD_ROSTER_FORMAT);
 });
 
-// (fork) 丰川祥子 char_4182_oblvns is in the default's and 规程's pools (docs/DATA.md diyExcludedTeams): one row more
-test('each period\'s rows are exactly its card candidates (188 / 182 / 167 / 166 / 201), 251 in all', async () => {
+// (fork) 丰川祥子 char_4182_oblvns is in the default's and both 规程 pools (docs/DATA.md diyExcludedTeams): one row more
+test('each period\'s rows are exactly its card candidates (188 / 182 / 167 / 166 / 201 / 203), 254 in all', async () => {
   const roster = readRoster();
   const counts = {};
   for (const src of await sources()) {
@@ -57,9 +57,10 @@ test('each period\'s rows are exactly its card candidates (188 / 182 / 167 / 166
     assert.deepEqual(got, want, src.id);
     counts[src.id] = got.length;
   }
-  assert.deepEqual(counts, { act2autochess: 188, 'act2autochess@V2_1': 182, act1autochess: 167, 'act1autochess@V1_1': 166, 'act3autochess@V3_1': 201 });
-  assert.equal(roster.operators.length, 251);
-  assert.equal(parseCardRoster(roster).ids.size, 251, 'every committed row parses');
+  // 第三期下半 (2026-12-02): 镜匠, 截云 and 莫菲丝 (自选) are new, 矩 and 乌有 left its pool (still 第三期上半's)
+  assert.deepEqual(counts, { act2autochess: 188, 'act2autochess@V2_1': 182, act1autochess: 167, 'act1autochess@V1_1': 166, 'act3autochess@V3_1': 201, 'act3autochess@V3_1_1': 203 });
+  assert.equal(roster.operators.length, 254);
+  assert.equal(parseCardRoster(roster).ids.size, 254, 'every committed row parses');
   assert.ok(roster.operators.every((o) => isCharId(o.charId)), 'every row passes room.card\'s wire check (shared/protocol.js isCharId)');
 });
 
@@ -100,7 +101,7 @@ test('the elite rule: 蜜蜡 (第二期上半 only, an elite record) is golden; 
   assert.equal(rows.get('char_003_kalts').appellation, 'Kal\'tsit', 'a 自选-only row has its appellation (backups.units)');
   const counts = { golden: 0, plain: 0 };
   for (const o of rows.values()) counts[o.golden ? 'golden' : 'plain']++;
-  assert.deepEqual(counts, { golden: 217, plain: 34 });
+  assert.deepEqual(counts, { golden: 219, plain: 35 });
 });
 
 test('no hidden preset and no stand-in body: char_616_pithst and char_600_cpione are in no period', () => {
@@ -202,5 +203,5 @@ test('the CLI: writes, --check passes on a current file and fails (exit 1, the n
 test('the committed file passes the CLI\'s --check', () => {
   const r = spawnSync(process.execPath, [TOOL, '--check'], { encoding: 'utf8', timeout: 60_000 });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /checked data\/card-roster\.json: 251 operators/);
+  assert.match(r.stdout, /checked data\/card-roster\.json: 254 operators/);
 });

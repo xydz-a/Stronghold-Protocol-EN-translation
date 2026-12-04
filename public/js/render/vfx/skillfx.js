@@ -21,6 +21,7 @@
 //   s.simFx(kind, x, y, extra)   a kit 'fx' tuple the official layer stands for (true: the procedural one is skipped)
 //   s.auraHit(v, claimed)        b.ev 'dmg' (HP) no attack owns: a hit of an enemy aura's tick of this frame (true: drawn)
 //   s.bindsReached(src, proj)    a skill binding of the shooter's places the projectile's reached effects (FxWiring._arrive)
+//   s.landArrived(src, proj)     a fly binding's `arrive` keys start now (the flight landed); bindsReached still swallows onReached
 //   s.idleOff(v)                 (fork) the idle buffs a unit's talents must hide now: its skill's plan.idle `talent`
 //                                entries' while the skill is on (render/vfx/talentfx.js sync)
 //   s.keys(views)                every key to preload; s.clear()
@@ -147,6 +148,25 @@ const flyDraws = (p, lib) => {
 };
 /** (fork) Plan kinds whose skill lasts (its loops are held for it); another's buff loops with a life run their own time. */
 const SKILL_LASTS = new Set(['lasting', 'ammo', 'passive']);
+
+/**
+ * The projectile a `flight` or `fly` binding throws. `facing` maps the owner's dir onto one id
+ * (skills.js). A dir the map does not name does not fall through to another facing. No matching
+ * `facing` entry uses `projectile`, so a binding that only names `projectile` is unchanged.
+ */
+function thrownProjectile(bind, v, idx) {
+  let id = null;
+  const map = bind?.facing;
+  if (map && typeof map === 'object') {
+    const dir = String(v?.dir || '').toUpperCase();
+    const pk = map[dir];
+    if (typeof pk === 'string' && pk) id = pk;
+  }
+  if (!id && typeof bind?.projectile === 'string') id = bind.projectile;
+  const key = lc(id);
+  return key && idx?.projectiles ? idx.projectiles[key] || null : null;
+}
+
 /** Battle seconds after a release in which a stale energy reading is ignored (the next store takes an attack interval). */
 const RELEASE_GUARD_S = 0.35;
 /** A fx on the unit: its (x, y) within this many tiles (render/fx/simfx.js ANCHOR_SNAP). */
@@ -1321,7 +1341,8 @@ export class SkillFx {
       const U = extra[field] != null ? this.units.get(extra[field]) : null;
       const bind = U ? FX_BINDINGS[U.skillId]?.[kind] : null;
       if (bind && bind.only && Object.entries(bind.only).some(([k, val]) => extra[k] !== val)) continue;
-      if (bind && bind.owner === field && (!bind.during || this._lasts(U))) {
+      // `tag`: only the fx whose extra.skill is the kit's skill tag (截云 S2's 'bdhkgt:wheel'), not an item's or a bond's
+      if (bind && bind.owner === field && (!bind.during || this._lasts(U)) && (!bind.tag || extra.skill === bind.tag)) {
         if (bind.none) return true;   // (fork) the official draws nothing there (skills.js `none`)
         if (bind.startRows) { this._heldStart(U, bind, extra); return true; }
         if (bind.attack) return this._boundAttack(U, bind);
@@ -1551,7 +1572,10 @@ export class SkillFx {
     const held = [];
     // (fork) `hold: 'until'` (with `until`): no timer — the `until` kind of the same unit ends it (FxWiring.release too)
     const timed = !(bind.hold === 'until' && bind.until);
-    for (const k of keys) {
+    // `arrive` (截云 S2's wheel): those keys wait for the flight to land (landArrived); the others loop from the throw
+    const wait = new Set((bind.arrive || []).map(lc).filter(Boolean));
+    const laterKeys = wait.size ? keys.filter((k) => wait.has(k)) : [];
+    for (const k of wait.size ? keys.filter((k) => !wait.has(k)) : keys) {
       const h = this.w.playOn(k, at, { loop: true, important: true });
       if (!h) continue;
       drew = true;
@@ -1560,7 +1584,8 @@ export class SkillFx {
       later(this.w.ofx, holdS, () => h.stop());
       this.marks.push({ owner: U.id, r: Math.round(y), c: Math.round(x), until: this.w.ofx.time + holdS, h, cover: bind.cover || [] });
     }
-    if (!drew) return false;
+    const armed = laterKeys.length && timed ? this._armArrive(U, bind, laterKeys, at, x, y, holdS) : false;
+    if (!drew && !armed) return false;
     // (fork) `line`: a line effect from the owner's muzzle to the unit the fx names, kept on both while it is held
     const line = bind.line ? this._line(U, bind.line, tv, holdS) : null;
     if (line) held.push(line);
@@ -1611,7 +1636,7 @@ export class SkillFx {
    * and does not wait on this flight]. `followUp` keeps the ground point out of the expected-hit table.
    */
   _flyThrown(U, bind, x, y) {
-    const proj = bind.projectile ? this.w.idx?.projectiles?.[lc(bind.projectile)] : null;
+    const proj = thrownProjectile(bind, U.v, this.w.idx);
     const src = U.v;
     if (!proj || !src || !Number.isFinite(x) || !Number.isFinite(y)) return;
     const speed = Number(proj.movement?.speed);
@@ -1866,6 +1891,43 @@ export class SkillFx {
   _endLock(L) { for (const h of L.hs) h.stop(); }
 
   /**
+   * Remember `keys` until projectile `proj` lands (FX_BINDINGS `arrive`). The hold ends at throw-time plus `holdS`,
+   * the kit's window, not a new window measured from the landing. False when the projectile is not in the index:
+   * the binding then does not claim the fx.
+   */
+  _armArrive(U, bind, keys, at, x, y, holdS) {
+    const proj = bind.projectile ? this.w.idx?.projectiles?.[lc(bind.projectile)] : null;
+    if (!proj || !U?.v || !keys.length || !(holdS > 0)) return false;
+    const until = this.w.ofx.time + holdS;
+    const r = Math.round(y), c = Math.round(x), cover = bind.cover || [];
+    (U.arrivals ||= []).push({ proj, keys, at, until, r, c, cover });
+    // covered from the throw, before the area exists (the kit may re-send the zone while the shot is in the air);
+    // h is null: a later stop of owned marks has no handle of this mark to stop
+    this.marks.push({ owner: U.id, r, c, until, h: null, cover });
+    return true;
+  }
+
+  /**
+   * The flight of an `arrive` binding landed (wiring._arrive, inside the bindsReached return): start the withheld loops
+   * at the zone point, stopped when the throw-time hold ends. A flight that outlasts that hold plays nothing.
+   */
+  landArrived(src, proj) {
+    const U = proj ? this.units.get(idOf(src)) : null;
+    if (!U?.arrivals?.length) return;
+    const i = U.arrivals.findIndex((p) => p.proj === proj);
+    if (i < 0) return;
+    const pending = U.arrivals.splice(i, 1)[0];
+    const left = pending.until - this.w.ofx.time;
+    if (!(left > 0)) return;
+    for (const k of pending.keys) {
+      const h = this.w.playOn(k, pending.at, { loop: true, important: true });
+      if (!h) continue;
+      later(this.w.ofx, left, () => h.stop());
+      this.marks.push({ owner: U.id, r: pending.r, c: pending.c, until: pending.until, h, cover: pending.cover });
+    }
+  }
+
+  /**
    * Whether a skill binding of the shooter's places projectile `proj`'s reached effects (FX_BINDINGS `projectile` at
    * 'point', in force — `during`: while the skill lasts —): its kit's area fx plays them at the zone's point for the zone's
    * time, so the flight's arrival does not play them again (0.3.1: 锡人's flask drew twice — on the ground and, for 8 s,
@@ -1876,6 +1938,8 @@ export class SkillFx {
     const binds = U ? FX_BINDINGS[U.skillId] : null;
     if (!binds) return false;
     for (const b of Object.values(binds)) {
+      // a `flight` binding leaves onReached to the landing (_flight); swallowing it would drop the burst
+      if (b.flight) continue;
       if (b.at === 'point' && b.projectile && this.w.idx?.projectiles?.[lc(b.projectile)] === proj && (!b.during || this._lasts(U))) return true;
     }
     return false;

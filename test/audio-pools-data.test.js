@@ -89,6 +89,8 @@ test('every generated attack/hit reference resolves to a valid pool and its sele
   // (fork) + 123 references, + 212 pools: every skill's own ability banks (tools/assets/skillSounds.mjs; effect-gaps audit 2
   // fix #1): 73 skill swings and 50 skill impacts, and the pools of those, the new casts and the start / end sounds
   // (skillOn / skillOff); 214 new banks, two of which the lines above register already
+  // 第三期下半 (2026-12-02; upstream 0.4.2: +16 references, +16 pools): 镜匠, 截云, 莫菲丝 and 卡尔顿, 乌萨斯突击者队长 and
+  // 联合政府军犬pro (attack / hit and their mode banks)
   // (fork) Since 2026-11-11 (at 1174 references, 11 outfit references, 1347 pools) the expected numbers are no literals
   // here: test/audio-pools-data.snapshot.json holds them per unit, per outfit and per pool (sound count), one line each,
   // so parallel branches stop conflicting on one total. A change that moves them reruns
