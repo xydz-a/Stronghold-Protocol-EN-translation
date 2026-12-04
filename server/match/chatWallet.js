@@ -55,7 +55,8 @@ export function noteChatKills(m, field, res) {
  */
 export function settleChatWallet(ps, round) {
   if (ps.chatPending == null) return;
-  ps.chatLeft = Math.min(ps.chatPending, CHAT_MAX_LETTERS);
+//  ps.chatLeft = Math.min(ps.chatPending, CHAT_MAX_LETTERS);
+  ps.chatLeft = 50;
   ps.chatRound = round;
   ps.chatPending = null;
   ps.dirty();
@@ -95,7 +96,7 @@ export function sendChat(m, ps, raw) {
     }
     return OK;
   }
-  ps.chatLeft -= letterCount(text);
+//  ps.chatLeft -= letterCount(text);
   m.broadcast(frame, ps.playerId);
   return OK;
 }
