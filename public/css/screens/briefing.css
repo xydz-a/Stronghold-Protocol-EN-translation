@@ -411,7 +411,7 @@
   gap: .16rem 0; padding: .16rem .2rem .12rem;
 }
 .brief--reg .brief-bond { min-width: 0; width: auto; }
-.brief--reg .brief-bond .bond { --disc: .93rem; }
+.brief--reg .brief-bond .bond { --disc: .5rem; }
 .brief--reg .brief-bond .bond__name { font-size: calc(.22 * var(--t)); }
 /* 本局禁用干员 at the official proportions (recording BV1hmWL6fEmQ 0:13, 1280×720: the bond disc ≈ 70 px, portraits ≈ 87 px
    in rows of at most 7, 14 px apart): each portrait grey in a light frame, the red 禁用 corner (ui/matchInfo.js
