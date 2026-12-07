@@ -1014,6 +1014,13 @@
 .rs-seats--wide .rseat.is-lit .rseat__art::after { display: none; }
 .rs-seats--wide .rseat.is-lit .rseat__clip { background: var(--lit); }
 .rs-seats--wide .rseat__art img { object-position: 50% 18%; }
+/* (fork) the portrait in place of the full art (an operator newer than the last fetch-assets run, or an art the framing
+   table lacks): the official half-body portraits share one layout (tools/card-art-framing.mjs PORTRAIT_FACE 0.32,
+   PORTRAIT_TOP 0.06 of their height), so one framing fits them all — the face at about the card's 0.38 and the head's top
+   at about 0.02 (tools/dyn-cover-framing.mjs BAND, TOP_MIN), the figure centred. Covering the wide card zoomed the 1:2
+   picture onto the face (about 28 % of its height showed). object-fit fill at its own box, as CardArt, so the dissolve
+   draws it where it sits (dynCards.js geom `placed`). */
+.rs-seats--wide .rseat__art img.seat__portrait:not(.card-art) { inset: -6% 0 auto; margin: 0 auto; width: auto; height: 138%; max-width: none; object-fit: fill; }
 /* one's own card: a mint ring around the whole card, a dark gap between it and a ready card's own border */
 .rs-seats--wide .rseat.is-me { outline: 2px solid #4fe8c0; outline-offset: 5px; box-shadow: 0 0 0 5px #0b0e0d, 0 0 .3rem 7px rgba(79, 232, 192, .35); }
 /* the host: a crown in a tab on the card's top edge, where the clip is */

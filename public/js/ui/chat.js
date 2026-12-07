@@ -1,6 +1,6 @@
 // public/js/ui/chat.js — the text side of the 交流 panel (ui/emotes.js EmoteWheel; server/match/chatWallet.js is the rule).
-// The player types as many letters as last round's kills, and the box takes no more; the server chops anything over it
-// whatever a page sends. The text itself shows as a bubble by the sender's avatar (ChatBubble, ui/emotes.js); there is no
+// A line holds at most the wallet's letters (CHAT_MATCH_LETTERS, every round; sending spends nothing), and the box takes no
+// more; the server chops anything over it whatever a page sends. The text itself shows as a bubble by the sender's avatar (ChatBubble, ui/emotes.js); there is no
 // log and no history in the match, on purpose. Muting is ChatMuteButton below, in the team panel (ui/teamPanel.js) and on
 // the room screen's seats (screens/room.js). (fork, 2026-11-11) A line is plain text, at most CHAT_LINE_LETTERS letters
 // (shared/text.js chatLine), whatever the wallet holds; the room screen's chat is ui/chatLog.js.
@@ -27,22 +27,20 @@ export function useChatBox({ pub, priv, myId, online }) {
   const serverLeft = priv?.chatLeft;
   const round = priv?.chatRound ?? 0;
   const [left, setLeft] = useState(serverLeft ?? 0);
-  // Spending marks nothing dirty on the server and a dropped line is never answered, so this page counts down by itself
-  // and every m.private (a new `priv`) puts it right: a line the server dropped gives its letters back. A frame the server
-  // built just before it read a line can overstate the count for a moment; the server chops anything over the real one.
+  // the server's count from every m.private (a new `priv`); sending spends nothing (the user's rule of 2026-12-07), so the
+  // page no longer counts down by itself
   useEffect(() => { setLeft(serverLeft ?? 0); }, [priv]);
   const [text, setText] = useState('');
   const [cooling, setCooling] = useState(false);
   const coolTimer = useRef(null);
   useEffect(() => () => clearTimeout(coolTimer.current), []);
-  // the wallet shrank under what is typed (a new round's smaller amount)
+  // the wallet shrank under what is typed
   useEffect(() => { setText((v) => fitChatInput(v, left).value); }, [left]);
 
   const others = Array.isArray(pub?.players) && pub.players.some((p) => !p.isBot && p.playerId !== myId);
   const send = () => {
     const line = chatLine(text, left);
     if (!line || cooling || !online || !actions.chat(line)) return;
-    setLeft(left - letterCount(line));
     setText('');
     store.set((s) => ({ emotes: [...s.emotes.slice(-(EMOTE_KEEP - 1)), chatEntry(myId, line, Date.now())] }));
     setCooling(true);

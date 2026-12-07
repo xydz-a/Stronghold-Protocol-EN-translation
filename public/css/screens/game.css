@@ -475,7 +475,9 @@
   display: flex; align-items: flex-start; gap: max(.1rem, calc(8px * var(--sp-ui, 1))); }
 
 /* ---- team panel ------------------------------------------------------------------------------------------- */
-.team { position: absolute; left: .22rem; top: 2.36rem; display: flex; flex-direction: column; gap: .14rem; pointer-events: none; }
+/* --team-gap: the space between the roster's rows, which the 「同盟盟约速查」 flyout's rows repeat (.team__fly-rows) so each
+   of its rows stays level with its player */
+.team { --team-gap: .14rem; position: absolute; left: .22rem; top: 2.36rem; display: flex; flex-direction: column; gap: var(--team-gap); pointer-events: none; }
 .team__row { position: relative; display: flex; align-items: center; gap: .1rem; pointer-events: auto; }
 .team__btn {
   position: relative; padding: 0; background: none; border: 0;
@@ -493,7 +495,7 @@
 .team__you { position: absolute; z-index: 3; right: -.08rem; top: -.08rem; width: .22rem; height: .22rem; display: grid; place-items: center; background: var(--mint-500); color: var(--text-on-mint); clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
 .team__you .icon { width: .14rem; height: .14rem; }
 /* (fork) a large room's team panel (shared/largeRoom.js): 8 rows packed tighter, a squad badge on each avatar */
-.team--large { gap: .04rem; }
+.team--large { --team-gap: .04rem; }
 .team--large .team__btn { transform: scale(.86); transform-origin: left center; }
 .team__squad { position: absolute; left: -.02rem; bottom: -.04rem; font-family: var(--font-num); font-size: .11rem; font-weight: 700; padding: 0 .04rem; background: #cfd8d4; color: #0b1520; }
 .team__squad.is-b { background: #9fd3ff; }
@@ -633,7 +635,9 @@
   position: absolute; left: 0; top: 0; bottom: 0; pointer-events: auto;
   width: var(--fly-w, calc(100vw - 4rem)); padding: 0 .1rem 0 .06rem;
 }
-.team__fly-rows { display: flex; flex-direction: column; gap: .14rem; height: 100%; overflow: hidden; }
+/* the roster's own gap (--team-gap): with a fixed .14rem a Grand Alliance's rows (.04rem apart) drifted down .1rem a row,
+   so the 8th sat about a row below its player and the window cut it off */
+.team__fly-rows { display: flex; flex-direction: column; gap: var(--team-gap, .14rem); height: 100%; overflow: hidden; }
 .team__fly-row {
   display: grid; grid-template-columns: minmax(0, .63fr) minmax(0, 1fr) var(--fly-square, .86rem);
   column-gap: .1rem; align-items: center; height: var(--fly-row-h, .8rem); flex: none;

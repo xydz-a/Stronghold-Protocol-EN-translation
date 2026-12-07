@@ -1,4 +1,4 @@
-// (fork) match chat, the kill wallet: server/match/chatWallet.js, shared/text.js and the page's own helpers.
+// (fork) match chat, a constant wallet (CHAT_MATCH_LETTERS, the user's rule of 2026-12-07; it was a kill wallet): server/match/chatWallet.js, shared/text.js and the page's own helpers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { noteChatKills, scheduledEnemies, sendChat, settleChatWallet } from '../../server/match/chatWallet.js';
@@ -6,7 +6,7 @@ import { Lobby } from '../../server/lobby.js';
 import { validateC2S, S2C } from '../../shared/protocol.js';
 import { cleanChat, cleanText, letterCount, chopChat } from '../../shared/text.js';
 import { sanitizeName } from '../../server/net.js';
-import { CHAT_COOLDOWN_MS, CHAT_MAX_LETTERS, EMOTES, PHASE, chatBubbleMs } from '../../shared/constants.js';
+import { CHAT_COOLDOWN_MS, CHAT_MATCH_LETTERS, EMOTES, PHASE, chatBubbleMs } from '../../shared/constants.js';
 import { activeBubbles } from '../../public/js/ui/gameLogic/watch.js';
 import { chatEntry, chatMuted, fitChatInput, toggleChatMute } from '../../public/js/chatState.js';
 import { makeMatch } from './harness.js';
@@ -64,19 +64,22 @@ test('invisible filler: gone from chat, an all-filler line is refused and costs 
   assert.equal(cleanText(hangul), hangul, 'cleanText itself is unchanged');
 });
 
-test('a line is cleaned, charged by its letters and goes to everyone but the sender, by seat', () => {
+test('a line is cleaned, costs nothing and goes to everyone but the sender, by seat', () => {
   const { m, ps, sent } = fixture(10);
   assert.deepEqual(sendChat(m, ps, '   gg  wp   '), { ok: true });
   assert.deepEqual(sent, [{ msg: { t: 'm.chat', p: 1, x: 'gg wp' }, except: 'p_0' }]);
-  assert.equal(ps.chatLeft, 5, 'spaces at the ends are free, the one inside counts');
-  assert.equal(ps.dirtied, 0, 'spending costs no m.private of its own');
+  assert.equal(ps.chatLeft, 10, 'nothing is spent');
+  assert.equal(ps.dirtied, 0, 'a line costs no m.private of its own');
 });
 
-test('over the wallet: chopped to what is left, never refused', () => {
-  const { m, ps, sent } = fixture(6);
+test('over the wallet: chopped to it, never refused, and the next line has the whole wallet again', () => {
+  const { m, ps, sent, wait } = fixture(6);
   assert.deepEqual(sendChat(m, ps, 'a cheater wrote all of this'), { ok: true });
   assert.equal(sent[0].msg.x, 'a chea');
-  assert.equal(ps.chatLeft, 0);
+  assert.equal(ps.chatLeft, 6);
+  wait();
+  sendChat(m, ps, 'abcdefgh');
+  assert.equal(sent[1].msg.x, 'abcdef');
 });
 
 test('no wallet, an empty line, a bot or the cooldown: nothing sent, no error frame', () => {
@@ -92,7 +95,7 @@ test('no wallet, an empty line, a bot or the cooldown: nothing sent, no error fr
   sendChat(m, ps, 'one');
   assert.deepEqual(sendChat(m, ps, 'two'), { ok: true }, 'cooldown');
   assert.equal(sent.length, 1);
-  assert.equal(ps.chatLeft, 7);
+  assert.equal(ps.chatLeft, 10, 'a sent line costs nothing either');
   wait();
   sendChat(m, ps, 'two');
   assert.equal(sent.length, 2);
@@ -101,55 +104,43 @@ test('no wallet, an empty line, a bot or the cooldown: nothing sent, no error fr
   assert.equal(sent.length, 2);
 });
 
-test('the wallet holds the round\'s kills, at most the enemies scheduled, and replaces what was left', () => {
-  const { m, ps } = fixture(4);
+test('every round settles to the same wallet, whatever the kills (a stand-in result too); m.private only on a change', () => {
+  const { m, ps } = fixture(CHAT_MATCH_LETTERS);
   assert.equal(scheduledEnemies(field(5)), 6, 'every spawn entry, by count');
   assert.equal(scheduledEnemies({ players: [] }), Infinity, 'a server-run field reports for itself');
-  noteChatKills(m, field(5), { perPlayer: { p_0: { creditedKills: 3 } } });
-  settleChatWallet(ps, 2);
-  assert.equal(ps.chatLeft, 3, 'nothing carries over');
-  assert.equal(ps.chatRound, 2);
-  noteChatKills(m, field(5), { perPlayer: { p_0: { creditedKills: 1e9 } } });
-  settleChatWallet(ps, 3);
-  assert.equal(ps.chatLeft, 6, 'a faked report buys the enemies sent');
-  noteChatKills(m, { players: ['p_0'] }, { perPlayer: { p_0: { creditedKills: 1e9 } } });
-  settleChatWallet(ps, 4);
-  assert.equal(ps.chatLeft, CHAT_MAX_LETTERS, 'the safety ceiling');
-});
-
-test('zero kills is zero letters; 联防 kills add to the battle\'s; a stand-in result keeps the old wallet', () => {
-  const { m, ps } = fixture(4);
-  noteChatKills(m, field(5), { perPlayer: { p_0: { creditedKills: 0 } } });
-  settleChatWallet(ps, 2);
-  assert.equal(ps.chatLeft, 0);
-  noteChatKills(m, field(5), { perPlayer: { p_0: { creditedKills: 2 } } });
-  noteChatKills(m, field(1), { perPlayer: { p_0: { creditedKills: 9 } } });
-  settleChatWallet(ps, 3);
-  assert.equal(ps.chatLeft, 4, '2 + 2, each field clamped to its own schedule');
+  for (const [kills, round] of [[0, 2], [3, 3], [1e9, 4]]) {
+    noteChatKills(m, field(5), { perPlayer: { p_0: { creditedKills: kills } } });
+    settleChatWallet(ps, round);
+    assert.equal(ps.chatLeft, CHAT_MATCH_LETTERS, `${kills} kills`);
+    assert.equal(ps.chatPending, null);
+  }
   noteChatKills(m, field(5), { synthetic: true, perPlayer: { p_0: { creditedKills: 0 } } });
-  settleChatWallet(ps, 4);
-  assert.equal(ps.chatLeft, 4);
-  assert.equal(ps.chatRound, 3);
+  settleChatWallet(ps, 5);
+  assert.equal(ps.chatLeft, CHAT_MATCH_LETTERS);
+  assert.equal(ps.dirtied, 0, 'an unchanged wallet sends no m.private');
+  ps.chatLeft = 3;
+  settleChatWallet(ps, 6);
+  assert.equal(ps.chatLeft, CHAT_MATCH_LETTERS, 'put back');
+  assert.equal(ps.chatRound, 6);
+  assert.equal(ps.dirtied, 1);
 });
 
-test('in a match: nothing to spend in round 1; the next prep\'s wallet is round 1\'s kills, for the living only', () => {
+test('in a match: round 1 can already chat, CHAT_MATCH_LETTERS a line, for the living and the defeated alike', () => {
   const h = makeMatch({ mode: 'coop', humans: 2, seed: 67, fake: true }).start();
   const m = h.m;
   h.drive(() => m.phase === PHASE.PREP && m.round === 1);
   const [a, b] = ['p_0', 'p_1'].map((id) => m.players.get(id));
-  assert.equal(a.privateView().chatLeft, 0);
-  assert.equal(a.privateView().chatRound, 0);
+  assert.equal(a.privateView().chatLeft, CHAT_MATCH_LETTERS);
   assert.deepEqual(m.handle('p_0', { t: 'g.chat', x: 'hello' }), { ok: true });
-  assert.equal(h.lastBc('m.chat'), null, 'round 1: emotes only');
+  assert.deepEqual(h.lastBc('m.chat'), { t: 'm.chat', p: a.seat, x: 'hello' }, 'round 1 has its letters');
+  assert.equal(a.chatLeft, CHAT_MATCH_LETTERS);
   b.alive = false;
-  b.chatLeft = 7;
   h.drive(() => m.phase === PHASE.PREP && m.round === 2);
-  assert.equal(a.chatRound, 1);
-  assert.equal(a.chatLeft, Math.min(CHAT_MAX_LETTERS, a.creditedKills));
-  assert.equal(b.chatLeft, 7, 'defeated: last words, no refill');
-  a.chatLeft = 3;
-  assert.deepEqual(m.handle('p_0', { t: 'g.chat', x: 'gg!!!' }), { ok: true });
-  assert.deepEqual(h.lastBc('m.chat'), { t: 'm.chat', p: a.seat, x: 'gg!' });
+  assert.equal(a.chatLeft, CHAT_MATCH_LETTERS);
+  assert.equal(b.chatLeft, CHAT_MATCH_LETTERS, 'defeated: still the same wallet');
+  const long = 'x'.repeat(CHAT_MATCH_LETTERS + 20);
+  assert.deepEqual(m.handle('p_0', { t: 'g.chat', x: long }), { ok: true });
+  assert.equal(h.lastBc('m.chat').x, 'x'.repeat(CHAT_MATCH_LETTERS), 'a line is cut to the wallet');
 });
 
 test('a reconnect: the wallet and the cooldown are still there, m.private says so, and no line is replayed', () => {
@@ -164,12 +155,12 @@ test('a reconnect: the wallet and the cooldown are still there, m.private says s
   h.sent.length = 0;
   m.onReconnect('p_0');
   m.flush(true);
-  assert.equal(h.lastTo('p_0', 'm.private').chatLeft, 7);
+  assert.equal(h.lastTo('p_0', 'm.private').chatLeft, 9, 'nothing was spent');
   assert.equal(h.lastTo('p_0', 'm.private').chatRound, 1);
   assert.equal(h.sent.some(([, f]) => f.t === 'm.chat'), false);
   assert.equal(h.bc.filter((f) => f.t === 'm.chat').length, 1, 'nothing replayed');
   m.handle('p_0', { t: 'g.chat', x: 'again' });
-  assert.equal(a.chatLeft, 7, 'the cooldown survives the reconnect');
+  assert.equal(h.bc.filter((f) => f.t === 'm.chat').length, 1, 'the cooldown survives the reconnect');
 });
 
 test('lobby: the sender\'s socket gets no frame, every other member does', () => {

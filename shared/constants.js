@@ -384,8 +384,11 @@ export const emoteArtGroup = (id) => { const e = emoteInfo(id); return e ? `emot
 export const emoteArtPath = (id) => { const e = emoteInfo(id); return e ? `/assets/local/emoticon/${e.dir}/${e.picId}.png` : null; };
 export const EMOTE_COOLDOWN_MS = 1000; // activity_table autoChessData.constData.chatCD (s)
 export const EMOTE_BUBBLE_MS = 3000;   // constData.chatTime (s): how long a bubble stays up
-// (fork) match chat, a remake feature: the kill wallet (server/match/chatWallet.js). What a player can spend is decided by
-// the server; the browser only mirrors it.
+// (fork) match chat, a remake feature (server/match/chatWallet.js). What a player can spend is decided by the server; the
+// browser only mirrors it.
+// The letters a match chat line may hold, every round from round 1, never spent (the user's rule of 2026-12-07: "a
+// constant 50"; it was last round's kills, spent letter by letter).
+export const CHAT_MATCH_LETTERS = 50;
 export const CHAT_COOLDOWN_MS = 3000;  // [ASSUMED] one bubble's chatTime, so a message is not replaced before it is read
 export const CHAT_COOLDOWN_GRACE_MS = 500; // the server allows this much less, so network jitter never eats a line the page let through
 export const CHAT_MAX_LETTERS = 200;   // [ASSUMED] a safety ceiling for plugin waves; the official waves stay well under it

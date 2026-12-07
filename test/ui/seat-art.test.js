@@ -557,3 +557,19 @@ test('cardSkinPlayers: the room\'s seats fill only the operators the match\'s da
   // no data known yet (null): the room fills every gap, as before
   assert.deepEqual(cardSkinPlayers(players, stale, null)[0].skins, stale[0].skins);
 });
+
+test('room.css: a wide card without a full art frames the portrait on the face, not zoomed onto it', () => {
+  // the official portraits share one layout (card-art-framing.mjs PORTRAIT_FACE / PORTRAIT_TOP), so one placement fits
+  // them all: 138 % of the card's height from −6 % puts the face at about 0.38 and the head's top at about 0.02 (the
+  // cover framing's BAND / TOP_MIN); object-fit fill at its own box, so the dissolve draws it where it sits
+  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public/css/screens/room.css'), 'utf8');
+  const rule = css.match(/\.rs-seats--wide \.rseat__art img\.seat__portrait:not\(\.card-art\) \{([^}]*)\}/);
+  assert.ok(rule, 'the portrait fallback rule');
+  assert.match(rule[1], /inset: -6% 0 auto;/);
+  assert.match(rule[1], /height: 138%;/);
+  assert.match(rule[1], /width: auto;/);
+  assert.match(rule[1], /object-fit: fill;/);
+  const FACE = 0.32, TOP = 0.06, h = 1.38, top = -0.06;
+  assert.ok(Math.abs(top + FACE * h - 0.38) < 0.01, 'face at the cover band’s lower edge');
+  assert.ok(top + TOP * h >= 0.02, 'head inside the card');
+});

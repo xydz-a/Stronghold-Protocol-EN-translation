@@ -142,6 +142,7 @@ import { PlayerRound } from './player/round.js';
 import { PlayerViews } from './player/views.js';
 import { PlayerDiy, DiyStock } from './player/diy.js';
 import { chatLimitState } from './chatLimit.js';
+import { CHAT_MATCH_LETTERS } from '../../shared/constants.js';
 import { PlayerCommands } from './player/commands.js';
 
 export class PlayerState {
@@ -274,8 +275,8 @@ export class PlayerState {
     };
     this.eliminatedRound = null;
     this.creditedKills = 0;
-    /** (fork) match chat, the kill wallet (chatWallet.js): letters left, the round they were earned in (0: none yet) */
-    this.chatLeft = 0;
+    /** (fork) match chat (chatWallet.js): the letters a line may hold, constant from round 1; the round of the last change */
+    this.chatLeft = CHAT_MATCH_LETTERS;
     this.chatRound = 0;
     /** kills of the round being resolved, until settlement turns them into the wallet (null: no real report) */
     this.chatPending = null;

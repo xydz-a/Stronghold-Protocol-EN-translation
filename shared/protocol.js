@@ -702,7 +702,7 @@ export const C2S = {
   'g.offerRefresh': { offerId: isId, pluginId: isId, seq: (v) => isInt(v, 0, 1000000), cardId: optional(isId), idx: (v) => isInt(v, 0, PLUGIN_OFFER_SLOTS - 1) },
   'g.ready': { ready: isBool },
   'g.emote': { id: (v) => EMOTES.includes(v) },
-  // (fork) match chat: `x` is what the player typed. The match cleans it and chops it to the player's kill wallet and the
+  // (fork) match chat: `x` is what the player typed. The match cleans it and chops it to the player's chat wallet and the
   // line cap instead of refusing it (server/match/chatWallet.js); only a frame far past any line is refused here (a line
   // is at most 300 code points, 600 UTF-16 units). The page sends it without a rid.
   'g.chat': { x: (v) => isStr(v, CHAT_FRAME_MAX) },

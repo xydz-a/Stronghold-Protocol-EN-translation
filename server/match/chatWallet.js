@@ -1,16 +1,17 @@
-// server/match/chatWallet.js — match chat, a remake feature of this fork. Deliberately cruel: last round's kills are the
-// letters a player can type until the next round's result, a new amount replaces whatever was left, and a player with no
-// letters (round 1, zero kills) has the emotes. Rules and bandwidth: docs/design/network.md "Match chat".
+// server/match/chatWallet.js — match chat, a remake feature of this fork. Every line may hold CHAT_MATCH_LETTERS letters,
+// from round 1 on, and sending spends nothing (the user's rule of 2026-12-07: "a constant 50"). It used to be a kill
+// wallet — last round's kills, spent letter by letter —; the kills are still noted, and nothing reads them. Rules and
+// bandwidth: docs/design/network.md "Match chat".
 //
-//   noteChatKills(m, field, result)   a field's result is in: remember each of its players' kills
-//   settleChatWallet(ps, round)       the round's kills become the wallet
+//   noteChatKills(m, field, result)   a field's result is in: remember each of its players' kills (unused by the wallet)
+//   settleChatWallet(ps, round)       the round settles: the wallet is CHAT_MATCH_LETTERS again
 //   sendChat(m, ps, raw)              g.chat: clean, chop to the wallet, send to the room but the sender
 //
 // Every limit is enforced here; the browser only mirrors them. Nothing here answers with an error frame: a refused line
 // costs no download, and a page that follows the rules never has one refused. Nothing is stored or replayed.
 
-import { CHAT_BUSY_MS, CHAT_COOLDOWN_MS, CHAT_MAX_LETTERS } from '../../shared/constants.js';
-import { chatLine, letterCount } from '../../shared/text.js';
+import { CHAT_BUSY_MS, CHAT_COOLDOWN_MS, CHAT_MATCH_LETTERS, CHAT_MAX_LETTERS } from '../../shared/constants.js';
+import { chatLine } from '../../shared/text.js';
 import { msg } from '../../shared/i18n.js';
 import { chatBudgetTake, chatLimitCheck, chatLimitGate, chatLimitState, chatWireBytes, utf8Bytes } from './chatLimit.js';
 import { creditedKillsOf } from '../sim/spec.js';
@@ -49,21 +50,20 @@ export function noteChatKills(m, field, res) {
 }
 
 /**
- * The round's kills replace the wallet: nothing carries over. Settlement only visits living players, so a defeated one
- * keeps the letters of their last round as last words and gets no more.
+ * The round settles: the wallet is CHAT_MATCH_LETTERS, whatever the kills (sending spends nothing, so this only puts back
+ * a wallet a test or an old state left elsewhere). m.private is marked dirty only when the wallet changed.
  * @param {any} ps @param {number} round
  */
 export function settleChatWallet(ps, round) {
-  if (ps.chatPending == null) return;
-//  ps.chatLeft = Math.min(ps.chatPending, CHAT_MAX_LETTERS);
-  ps.chatLeft = 50;
-  ps.chatRound = round;
   ps.chatPending = null;
+  if (ps.chatLeft === CHAT_MATCH_LETTERS) return;
+  ps.chatLeft = CHAT_MATCH_LETTERS;
+  ps.chatRound = round;
   ps.dirty();
 }
 
 /**
- * g.chat: spends letters and sends the line. Spectators never get here (Lobby refuses their g.* intents).
+ * g.chat: sends the line, cut to the wallet; nothing is spent. Spectators never get here (Lobby refuses their g.* intents).
  * (fork, 2026-11-11) The line is plain text (shared/text.js chatLine: no tags, emoji or symbols) and at most
  * CHAT_LINE_LETTERS letters, whatever the wallet holds; the spam limits are server/match/chatLimit.js's with this chat's 3 s gap,
  * and the start of a pause is the only refusal the sender hears of (a toast).
@@ -96,7 +96,6 @@ export function sendChat(m, ps, raw) {
     }
     return OK;
   }
-//  ps.chatLeft -= letterCount(text);
   m.broadcast(frame, ps.playerId);
   return OK;
 }

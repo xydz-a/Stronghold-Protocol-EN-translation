@@ -259,3 +259,11 @@ test('FlyOps: one bar per item over the portrait, the fused ones yellow; the but
   assert.match(many.props.children[0].props.class, /is-many/, 'four or more bars get narrower');
 }, 'flyops'));
 
+
+test('game.css: the flyout rows repeat the roster gap, so a Grand Alliance row stays level with its player', () => {
+  const css = readFileSync(new URL('../../public/css/screens/game.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.team \{[^}]*--team-gap: \.14rem;[^}]*gap: var\(--team-gap\);/);
+  assert.match(css, /\.team--large \{ --team-gap: \.04rem; \}/);
+  assert.match(css, /\.team__fly-rows \{[^}]*gap: var\(--team-gap, \.14rem\);/);
+  assert.doesNotMatch(css, /\.team__fly-rows \{[^}]*gap: \.14rem;/);
+});

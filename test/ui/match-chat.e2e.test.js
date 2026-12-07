@@ -51,7 +51,8 @@ test('typing, the counter, bubbles, escaping, hotkeys and mute', { skip: process
     const mate = m.order.find((p) => p.name === 'Host');
     await page.waitForSelector('.ewheel__btn', { timeout: 60000 });
 
-    // round 1: no letters
+    // round 1 already has the whole wallet (CHAT_MATCH_LETTERS, the user's rule of 2026-12-07); none (chat off on a
+    // seat's state) shows the lock
     const openText = async () => {
       if (!(await page.$('.ewheel__panel'))) await page.click('.ewheel__btn');
       await page.waitForSelector('.ewheel__tab.is-text');
@@ -61,12 +62,15 @@ test('typing, the counter, bubbles, escaping, hotkeys and mute', { skip: process
     await page.waitForSelector('.ewheel__item');
     await shot(page, 'emotes-tab');
     await openText();
+    await page.waitForFunction(() => document.querySelector('.ewheel__tab.is-text .num')?.textContent === '50');
+    await page.waitForSelector('.ewheel__input');
+    me.chatLeft = 0; me.dirty(); m.flush(true);
     await page.waitForSelector('.ewheel__lock');
     assert.equal(await page.$eval('.ewheel__lock', (el) => el.textContent), 'No kills yet. Emotes only.');
     assert.equal(await page.$('.ewheel__item'), null, 'the emotes are behind the switch');
     await shot(page, 'locked');
 
-    // 12 kills: the box stops at 12 letters, and typing presses no hotkeys
+    // a 12-letter wallet: the box stops at 12 letters, and typing presses no hotkeys
     me.chatLeft = 12; me.chatRound = 1; me.dirty(); m.flush(true);
     await page.waitForFunction(() => document.querySelector('.ewheel__tab.is-text .num')?.textContent === '12');
     await page.waitForSelector('.ewheel__input');
@@ -86,11 +90,11 @@ test('typing, the counter, bubbles, escaping, hotkeys and mute', { skip: process
     assert.deepEqual({ p: line.p, x: line.x }, { p: me.seat, x: 'red dragon f' });
     assert.equal((await watcher.waitFor('m.chat')).x, 'red dragon f', 'a spectator reads');
     await page.waitForFunction(() => document.querySelector('.cbubble')?.textContent === 'red dragon f');
-    assert.equal(me.chatLeft, 0);
+    assert.equal(me.chatLeft, 12, 'sending spends nothing');
     await shot(page, 'sent');
-    await page.waitForFunction(() => document.querySelector('.ewheel__tab.is-text .num')?.textContent === '0');
+    await page.waitForFunction(() => document.querySelector('.ewheel__tab.is-text .num')?.textContent === '12');
 
-    // every m.private puts the page's count right: a sent line stays spent, a line the server dropped comes back
+    // the page never counts down: a sent line and a line the server dropped both leave the wallet as it was
     const pokePrivate = () => { me.funds += 1; me.dirty(); m.flush(true); };
     const badge = (n) => page.waitForFunction((want) => document.querySelector('.ewheel__tab.is-text .num')?.textContent === want, {}, String(n));
     me.chatLeft = 10; me.dirty(); m.flush(true);
@@ -105,21 +109,21 @@ test('typing, the counter, bubbles, escaping, hotkeys and mute', { skip: process
     for (let i = 0; i < 3; i++) await page.keyboard.press('Backspace');
     await page.keyboard.type('ab');
     await page.keyboard.press('Enter');
-    await badge(8);
     await host.waitFor('m.chat', (f) => f.x === 'ab');
-    assert.equal(me.chatLeft, 8);
+    await badge(10);
+    assert.equal(me.chatLeft, 10);
     pokePrivate();
     await sleep(300);
-    await badge(8);
+    await badge(10);
     await sleep(3100);
     me.chatLimit.lastAt = m.sched.now(); // the server's gap drops the next line, and says nothing
     await page.keyboard.type('xyz');
     await page.keyboard.press('Enter');
-    await badge(5);
     await sleep(300);
-    assert.equal(me.chatLeft, 8, 'the server dropped it');
+    await badge(10);
+    assert.equal(me.chatLeft, 10, 'the server dropped it');
     pokePrivate();
-    await badge(8);
+    await badge(10);
     me.chatLeft = 0; me.dirty(); m.flush(true);
     await badge(0);
 

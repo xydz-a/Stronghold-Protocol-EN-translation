@@ -131,6 +131,12 @@ Also:
 - OpFor: Cocoon's camouflage dodge was meant to come in three 15-second windows: the first time its HP falls under 75%, 50% and 25%. It was renewed every moment once it had lost a quarter of its HP, so it kept 50% physical and arts dodge (80% in the Hidden Core) for the rest of the fight. Each threshold now gives one window.
 - OpFor: Fin's Hidden Core attack jumped between operators at full strength. Each jump now hits at 75% of the one before (PRTS), so a fully charged attack's six jumps deal about 45% less in total (a lightly charged one barely changes).
 
+### Room cards, the Grand Alliance overview and match chat
+
+- A room card of an operator whose full art the server does not have yet (Season 3 · Part 2's Caleido, Jieyun and Morpheus until the art is fetched) showed the half-body portrait stretched across the wide card, a close-up of the face. It now shows the portrait whole from the head to the waist, centred: the official portraits all place the face alike, so one framing fits them all.
+- In a Grand Alliance, the overview beside the roster (bonds, operators, strategy per player) drifted lower than its players row by row, and the last row was cut off. Its rows now keep the roster's spacing, so each stays level with its player.
+- Match chat: every line may hold up to 50 letters, from round 1 on; sending no longer uses them up (it was last round's kills, spent letter by letter).
+
 Kind: player
 
 Server cost: none
@@ -140,4 +146,5 @@ Operator notes:
 - Re-run `npm run assets:release-local` once to get `data/local-fx.json` (the official effects), then turn on Settings → Official Effects.
 - Grand Alliance needs the server started with `SP_LARGE_ROOMS=1` (unchanged from the fork); it is now offered on every season.
 - Season 3 · Part 2 needs its art and music: install the 0.4.2 release art (`npm run assets:release-local -- --tag v0.4.2`) or fetch it with the asset tools.
+- The room cards of Caleido, Jieyun and Morpheus get their full art (the Default outfit's, framed on the face) once it is fetched: `node tools/fetch-assets.mjs` (it plans every roster operator's default art), then `node tools/card-art-framing.mjs --register none --keep-registered --stills --keep-stills` on the machine with the art (it frames only the arts the table lacks).
 - After pulling, rebuild the unit art the merge touched on a machine with the art (`node tools/fetch-assets.mjs --offline --add-only --refresh-units=<list from npm run merge:generated>`, then `npm run merge:generated -- --rebuilt`).
