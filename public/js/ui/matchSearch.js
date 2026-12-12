@@ -19,7 +19,7 @@ import { RichText } from './gameComponents.js';
 export const UPDATE_NEWS_ID = '0.4.2';
 export const UPDATE_NEWS_PREF = `news.${UPDATE_NEWS_ID}`;
 
-/** The 0.3.4-13 fallback announcement's emphasized lines (mirrors shared/release-news.json when offline or without git). */
+/** The 0.4.2 fallback announcement's emphasized lines (mirrors shared/release-news.json when offline or without git). */
 const UPDATE_HIGHLIGHTS = [
   N_('<@sp.leaf>原版 / 改动匹配分流</>：模拟方式上方新增「偏好：仅限原版 / 允许改动」，大同盟现也支持改动房间'),
   N_('<@sp.leaf>挑战系统</>：完成本地挑战以获取卫戍认证'),
@@ -28,7 +28,7 @@ const UPDATE_HIGHLIGHTS = [
   N_('<@ba.kw>AI 方案与更强机器人</>：可选 Evobot 等策略方案，并显示强度分'),
 ];
 
-/** The 0.3.4-13 fallback announcement's points (mirrors shared/release-news.json). */
+/** The 0.4.2 fallback announcement's points (mirrors shared/release-news.json). */
 const UPDATE_POINTS = [
   N_('大同盟默认创建为私密房间，对陌生人公开时可选择仅限原版或改动房间'),
   N_('设置新增「进阶道具说明」（默认关闭）：为获取干员的道具补充调度等级与共享牌库规则'),
@@ -48,8 +48,8 @@ const UPDATE_POINTS = [
 export function updateNewsView(live, lang = getLang()) {
   const entry = newsEntry(live, [lang, ...langChain(lang)]);
   if (entry) return { id: live.id, title: entry.title, highlights: entry.highlights, points: entry.points, rich: true };
-  // '0.3.4-13 更新' — en: "Update 0.3.4-13"; its lines carry colour tags, so they render as rich text like the live news
-  return { id: UPDATE_NEWS_ID, title: t('0.3.4-13 更新'), highlights: UPDATE_HIGHLIGHTS.map((h) => t(h)), points: UPDATE_POINTS.map((p) => t(p)), rich: true };
+  // '0.4.2 更新' — en: "Update 0.4.2"; its lines carry colour tags, so they render as rich text like the live news
+  return { id: UPDATE_NEWS_ID, title: t('0.4.2 更新'), highlights: UPDATE_HIGHLIGHTS.map((h) => t(h)), points: UPDATE_POINTS.map((p) => t(p)), rich: true };
 }
 
 /**
