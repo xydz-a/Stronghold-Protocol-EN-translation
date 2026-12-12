@@ -133,7 +133,7 @@ test('RulesDialog (all 5 tabs incl. Mod Z) and UpdateNews render zero raw markup
   const { store } = await import('../../public/js/store.js');
   const { DEFAULT_RULES } = await import('../../shared/constants.js');
   const { RulesDialog } = await import('../../public/js/ui/lobbyRules.js');
-  const { UpdateNews } = await import('../../public/js/ui/matchSearch.js');
+  const { UpdateNews, UPDATE_NEWS_ID } = await import('../../public/js/ui/matchSearch.js');
   const { MODZ } = await import('../../shared/modZ.js');
 
   setMessages('en', JSON.parse(readFileSync(path.join(ROOT, 'public/i18n/en.json'), 'utf8')));
@@ -172,7 +172,7 @@ test('RulesDialog (all 5 tabs incl. Mod Z) and UpdateNews render zero raw markup
     render(html`<${UpdateNews} />`, mount);
     await flushEffects();
     const newsTxt = mount.textContent.replace(/\u2060/g, '');
-    assert.match(newsTxt, /Update 0\.3\.4-13/);
+    assert.match(newsTxt, new RegExp(`Update ${UPDATE_NEWS_ID.replaceAll('.', '\\.')}`));
     assert.doesNotMatch(newsTxt, RAW_MARKUP, 'raw markup leaked in UpdateNews');
   }
 
