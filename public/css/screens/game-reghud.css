@@ -158,6 +158,23 @@
 .shopbar--reg .toolbtn--ice.is-on > .toolbtn__img { background-image: var(--reg-frozen-icon-on, var(--reg-frozen-icon, none)); }
 .shopbar--reg .toolbtn--amber > .toolbtn__img { background-image: var(--reg-refresh-icon, none); }
 .shopbar--reg .toolbtn > .toolbtn__lbl { position: relative; z-index: 1; }
+.shopbar--reg .shopbar__tools { grid-template-columns: auto auto auto; }
+/* (fork, GitHub #132) the shared deck button (牌库): no official pack has a plate for it, so it stays the 盟约 bar's mint
+   pill, smaller, laid out in the flow whatever the theme (the [data-reg-theme] rules above place plate words absolutely) */
+.shopbar--reg .toolbtn.toolbtn--deck,
+.shopbar--reg[data-reg-theme] .toolbtn.toolbtn--deck {
+  width: auto; min-width: 0; max-width: none; height: .5rem; max-height: none;
+  padding: 0 .1rem 0 .06rem; gap: .04rem; border: 2px solid var(--tb);
+  background: rgba(8, 11, 10, .90); background: color-mix(in srgb, var(--bg-ink) 90%, transparent);
+  color: var(--tb); font-size: .16rem; letter-spacing: .06em;
+}
+.shopbar--reg[data-reg-theme] .toolbtn--deck > .toolbtn__lbl,
+.shopbar--reg[data-reg-theme] .toolbtn--deck > .icon {
+  position: static; transform: none; display: block;
+  width: auto; height: auto; max-width: none; max-height: none;
+}
+.shopbar--reg .toolbtn--deck > .icon,
+.shopbar--reg[data-reg-theme] .toolbtn--deck > .icon { width: .2rem; height: .2rem; }
 .shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn > .toolbtn__img,
 .shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn > .icon,
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn > .toolbtn__img,

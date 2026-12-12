@@ -25,6 +25,7 @@
 // REQUEST_TIMEOUT_MS is answered INTERNAL too (a living worker never takes that long: the watchdog acts first).
 
 import { ERR } from '../../../shared/constants.js';
+import { anyRule, rulesInForce } from '../../../shared/rules.js';
 import { msg, wireMessage } from '../../../shared/i18n.js';
 import { validHostMessage } from './ipc.js';
 
@@ -76,6 +77,12 @@ export function wireOptions(opts) {
   }
   // Rule switches ride with the content set. A room that declares none keeps today's worker payload.
   if (opts.rules && typeof opts.rules === 'object' && !Array.isArray(opts.rules)) out.rules = opts.rules;
+  // (fork) the room's lobby rules (Fish Edition, SPA-CC Risk tags) and its AI seats' bot profiles: a room of another
+  // official version (规程) or with gameplay plugins plays here, and without them its match ran the original rules with
+  // the default bots. Only when set, so every other worker payload stays as it was.
+  if (opts.lobbyRules && typeof opts.lobbyRules === 'object' && anyRule(opts.lobbyRules)) out.lobbyRules = Object.fromEntries(rulesInForce(opts.lobbyRules).map((k) => [k, Array.isArray(opts.lobbyRules[k]) ? [...opts.lobbyRules[k]] : opts.lobbyRules[k]]));
+  if (opts.botStrategySeats && typeof opts.botStrategySeats === 'object') out.botStrategySeats = { ...opts.botStrategySeats };
+  if (opts.altArtChance === 'every' || opts.altArtChance === 'picked') out.altArtChance = opts.altArtChance;
   return out;
 }
 

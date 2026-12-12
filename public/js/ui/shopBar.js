@@ -705,11 +705,16 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
       chrome.frozenIconOn = chrome.frozenIconOn || uiUrl(assets, 'shopPanel/frozen_icon2') || '';
       chrome.refreshIcon = chrome.refreshIcon || uiUrl(assets, 'shopPanel/refresh_icon') || '';
     }
-    return html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', 'shopbar--reg', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} style=${regChromeStyle(chrome)}
+    // (fork, GitHub #132) the shared deck button (牌库) in every season: 规程's bar has no official plate for it, so it is
+    // a small pill beside the count (game-reghud.css .toolbtn--deck)
+    const regBar = html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', 'shopbar--reg', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} style=${regChromeStyle(chrome)}
         data-reg-theme=${themeKey || undefined} ref=${barRef} aria-label=${t('调度中心')}>
       <div class="shopbar__cluster" ref=${clusterRef}>
         <div class="shopbar__tools">
           <span class="shopbar__remain">${t('剩余可放置角色：')}<b class=${cx('num', remaining === 0 && 't-orange')}>${remaining}</b></span>
+          <button type="button" class="toolbtn toolbtn--deck" data-testid="shop-deck" onClick=${openDeck} title=${t('查看共享牌库里每位干员还剩几张')}>
+            <${Icon} name="cardCompact" /><span class="toolbtn__lbl">${t('牌库')}</span>
+          </button>
           <button type="button" class=${cx('toolbtn', 'toolbtn--ice', frozen && 'is-on')} disabled=${!!frzReason} onClick=${onFreeze}
             title=${frzReason || (frozen ? t('解冻商店 · {key}', { key: hk.freeze }) : t('冻结商店（下回合保留） · {key}', { key: hk.freeze }))}>
             ${(chrome.frozenIcon || chrome.frozenIconOn) ? html`<span class="toolbtn__img" aria-hidden="true"></span>` : html`<${Icon} name="snow" />`}
@@ -760,6 +765,8 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
         </div>
       </div>
     </section><//>`;
+    if (onDeck) return regBar;
+    return html`${regBar}<${DeckModal} open=${deckOpen} round=${round} onClose=${() => setDeckOpen(false)} />`;
   }
 
   const bar = html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} ref=${barRef} aria-label=${t('调度中心')}>
