@@ -278,7 +278,7 @@ const VANILLA_KITTED = new Set(KITTED_CHARS);
 import { isContentHash } from '../shared/plugins/identity.js';
 import { ruleOption } from '../shared/plugins/rules.js';
 import { msg, wireMessage } from '../shared/i18n.js';
-import { DEFAULT_VERSION } from '../shared/versions.js';
+import { DEFAULT_VERSION, versionById } from '../shared/versions.js';
 import { CARD_ROSTER, cardEntries, parseCardRoster } from '../shared/cardRoster.js';
 import { DEFAULT_ROOM_BOT, FILL_PRESETS, isRoomBot } from '../shared/botProfiles.js';
 import { parseTestModeEnv, testModeGate, unrecognizedTestMode } from './testMode.js';
@@ -304,6 +304,9 @@ export const LOBBY_DEFAULTS = Object.freeze({
   largeRooms: null,       // (fork) 8-seat rooms (shared/largeRoom.js): null = the env SP_LARGE_ROOMS=1
   roomListGapMs: 500,     // (fork) rooms.list is sent at most this often to the pages watching it
 });
+
+/** (fork) The season of a room's official version (shared/versions.js), the default version's when it has none. */
+const roomSeason = (room) => (versionById(room?.version) ?? versionById(DEFAULT_VERSION))?.season ?? null;
 
 /** The stamp of a setting a version room's page sent before it reported the room's content ready (header). */
 const UNVERIFIED_CS = 'unverified';
@@ -1545,7 +1548,8 @@ export class Lobby {
     if (!room) return fail(ERR.NOT_IN_ROOM);
     if (room.hostId !== session.playerId) return fail(ERR.NOT_HOST);
     if (room.match) return fail(ERR.ROOM_STARTED);
-    const next = normalizeRules(rules, room.rules);
+    // (fork) only the rules the room's season offers (shared/rules.js ruleOffered): the others stay off
+    const next = normalizeRules(rules, room.rules, { season: roomSeason(room) });
     // a vanilla room (it searches, is a public Grand Alliance, or has a stranger seated) plays the original game
     // (shared/rules.js); a room that searches as 'modded' may still change its rules
     if (room.vanillaLocked) return fail(ERR.CUSTOM_RULES, 'a vanilla room cannot change its rules');
@@ -2055,6 +2059,8 @@ export class Lobby {
       } else this.warnOnce(`[lobby] ${room.code} plugins (${ids.join(', ')}) dropped on the switch to ${version}: ${'error' in r ? r.error : '?'}${'detail' in r && r.detail ? ` (${r.detail})` : ''}`);
     }
     room.version = version;
+    // (fork) the lobby rules the new season does not offer are dropped (shared/rules.js ruleOffered)
+    room.rules = normalizeRules(room.rules, undefined, { season: roomSeason(room) });
     // 「不限时」 belongs to a timed solo only (header): a co-op room, or a version whose solo is not timed, drops it.
     // Switching between the two 第一期 versions keeps it.
     if (room.mode !== 'solo' || !this.versionSoloTimed(version)) room.soloUnlimited = false;

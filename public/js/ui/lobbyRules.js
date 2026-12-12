@@ -13,7 +13,8 @@ import { html, Button, Modal, Icon, Tooltip, Tabs } from './components.js';
 import { BondGlyph, RichText } from './gameComponents.js';
 import { data, useData } from '../data.js';
 import { DEFAULT_RULES, RULE_EXTRA_DEPLOY, RULE_EXTRA_FUNDS, RULE_BIG_STACK_CAP, BOSS_HIT_LIMIT, modeIdFor } from '../../../shared/constants.js';
-import { rulesInForce, ruleLabels, ruleOf, RULES, ruleRisk, tagParent, normalizeRules } from '../../../shared/rules.js';
+import { rulesInForce, ruleLabels, ruleOf, RULES, ruleRisk, tagParent, normalizeRules, ruleOffered } from '../../../shared/rules.js';
+import { roomVersion, seasonOf } from '../versions.js';
 import { loadPref, savePref } from '../store.js';
 import { VIRTUOSA, BLAZE, CC, ISO_PLUS, LATERANO_B_TEXT, LATERANO_B_LIST, VICTORIA_C_TEXT, TOXIC_WASTE_NAME } from '../../../shared/ruleData.js';
 import { t } from '../../../shared/i18n.js';
@@ -34,7 +35,8 @@ const isoName = () => data.lookupBase('items', ISO_PLUS.morphIds[0])?.name || IS
 const isoPairs = (pairs) => Object.entries(pairs).map(([base, b]) => `${data.lookupBase('items', `${base}_a`)?.name || base} → ${bondName(b)}`).join(t('、'));
 
 /** The Damazti Isomorph+ cheat (GitHub #134): off / + / ++, and what the chosen level adds. */
-function IsoPlusChoice({ rules, editable, onSet }) {
+function IsoPlusChoice({ rules, editable, onSet, season = null }) {
+  if (!ruleOffered('isoPlus', season)) return null;
   const v = rules.isoPlus;
   const labels = { off: t('关'), plus: `${isoName()}+`, plusplus: `${isoName()}++` };
   const desc = v === 'off' ? t('选择+或++查看列表：与{name}一同装备时，更多名字像某个盟约的装备（如天师的鼎→炎）也会让携带者成为该盟约的成员；++比+多一件', { name: isoName() })
@@ -297,9 +299,9 @@ function tagLayout(r) {
 }
 
 /** The Risk tags (SPA-CC) as Contingency Contract lays them out: one column per tag, its levels top (1) to bottom. */
-function RiskGrid({ rules, editable, onSet }) {
+function RiskGrid({ rules, editable, onSet, season = null }) {
   useData('bonds', 'enemies', 'chess', 'bands'); // names in the texts: alliances, enemies, operators (Investor 2), Strategies (Strategy 2)
-  const tags = RULES.filter((r) => r.type === 'level');
+  const tags = RULES.filter((r) => r.type === 'level' && ruleOffered(r.key, season));
   const labels = ruleLabels(rules);
   const on = tags.filter((r) => rules[r.key] > 0);
   // a column per tag; a tag group (Famiglia, Patriot, Delegation) takes a column per branch, its shared tiers spanning
@@ -408,7 +410,11 @@ export function RoomRules({ room, isHost, busy, open, onClose, onSet }) {
   // a change the owner makes in the dialog, once the server took it (`onSet` → true): remembered for their next room
   const setOwn = async (patch) => {
     const { own } = restoreAction(room, isHost, null);
-    if (await onSet(patch) === true && own) rememberRules({ ...rules, ...patch });
+    if (await onSet(patch) === true && own) {
+      // (fork) a rule this room's season does not offer keeps what was remembered for it (another season's room set it)
+      const season = seasonOf(roomVersion(room)), next = { ...rules, ...patch }, prev = rememberedRules() || DEFAULT_RULES;
+      rememberRules(Object.fromEntries(RULES.map((r) => [r.key, ruleOffered(r.key, season) ? next[r.key] : prev[r.key]])));
+    }
   };
   return html`<${RulesDialog} open=${open} onClose=${onClose} room=${room} rules=${rules} editable=${isHost && !busy && !room.vanillaLock} onSet=${setOwn} />`;
 }
@@ -473,7 +479,8 @@ export function RulesButton({ room, open, onOpen }) {
 }
 
 /** One rule row: an on/off switch with its explanation. */
-function Toggle({ k, rules, editable, onSet, label, desc }) {
+function Toggle({ k, rules, editable, onSet, label, desc, season = null }) {
+  if (!ruleOffered(k, season)) return null;   // (fork) not in this room's season (shared/rules.js `seasons`)
   const v = rules[k] === true;
   return html`<div class="rules-row">
     <button type="button" role="switch" aria-checked=${v ? 'true' : 'false'} class=${cx('rules-pick__opt', v && 'is-active')}
@@ -485,7 +492,8 @@ function Toggle({ k, rules, editable, onSet, label, desc }) {
 }
 
 /** A module choice (A = the original effect) and the text of the chosen one. */
-function ModuleChoice({ k, bondId, rules, editable, onSet, texts }) {
+function ModuleChoice({ k, bondId, rules, editable, onSet, texts, season = null }) {
+  if (!ruleOffered(k, season)) return null;
   const rule = ruleOf(k);
   const v = rules[k];
   return html`<div class="rules-row">
@@ -506,7 +514,7 @@ function Section({ title, note, children }) {
 }
 
 /** The map choice and the ban picks of the room's difficulty. */
-function Seeded({ room, rules, editable, onSet }) {
+function Seeded({ room, rules, editable, onSet, season = null }) {
   useData('config', 'stages', 'bonds');
   const config = data.get('config');
   const mode = config?.modes?.[modeIdFor(room.mode, room.difficulty)] || null;
@@ -555,9 +563,9 @@ function Seeded({ room, rules, editable, onSet }) {
       </div>
       <${StagePreview} stageId=${rules.stage} />
     </div>
-    <p class="rules-row__desc">${t('每局会随机禁用一些盟约。在这里指定要禁用哪些；没指定的名额仍随机禁用')}</p>
+    ${ruleOffered('bans', season) ? html`<p class="rules-row__desc">${t('每局会随机禁用一些盟约。在这里指定要禁用哪些；没指定的名额仍随机禁用')}</p>
     ${counts.core > 0 ? group(true, counts.core) : null}
-    ${counts.addon > 0 ? group(false, counts.addon) : null}`;
+    ${counts.addon > 0 ? group(false, counts.addon) : null}` : null}`;
 }
 
 /** A battlefield's own number from its name ("战场#04 活性源石" → 4), else its place in the list (1-based). */
@@ -685,12 +693,13 @@ function ModZPicker({ rules, editable, onSet }) {
  * (GitHub #125) The autoAward rule: the toggle, and while it's on, every tag version it can award with its conditions,
  * and the warning that a tag taken by hand is the safe way (Fish, 2026-11-18).
  */
-function AutoAwardToggle({ rules, editable, onSet }) {
+function AutoAwardToggle({ rules, editable, onSet, season = null }) {
   const on = rules.autoAward === true;
+  const awardable = AWARDABLE.filter((a) => ruleOffered(a.key, season));
   return html`<div class="rules-auto">
-    <${Toggle} k="autoAward" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('autoAward', rules)}
+    <${Toggle} k="autoAward" season=${season} rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('autoAward', rules)}
       desc=${t('结算时，房间未选择、且本局证明不会产生任何影响的风险标签会自动加入风险（标记为AUTO），不算作弊')} />
-    ${on ? html`<ul class="rules-auto__list">${AWARDABLE.map((a) => html`<li key=${`${a.key}:${a.level}`}>
+    ${on ? html`<ul class="rules-auto__list">${awardable.map((a) => html`<li key=${`${a.key}:${a.level}`}>
         <b>${riskText(a.key, a.level).short}</b>：${a.needs.map((c) => t(AWARD_CONDITIONS[c])).join(t('；'))}${a.aiOk ? '' : t('；且没有AI队友或托管')}</li>`)}</ul>
       <p class="rules-auto__warn">${t('这些条件只覆盖部分情况：即使本局没有满足条件，选上这个标签也可能照样获胜。想确保拿到风险，仍建议手动选择这些标签。')}</p>` : null}
   </div>`;
@@ -707,10 +716,15 @@ const RULE_TABS = Object.freeze([
 
 /** The dialog: every rule, grouped by category; read-only for everybody but the host. */
 export function RulesDialog({ open, onClose, room, rules, editable, onSet }) {
-  const [tab, setTab] = useState('cheat');
+  const [tabPicked, setTab] = useState('cheat');
   const inForce = new Set(rulesInForce(rules));
+  // (fork) only the rules the room's season offers (shared/rules.js `seasons`): a tab with none of them is not shown
+  const season = seasonOf(roomVersion(room));
+  const tabKeys = (tb) => tb.keys ?? [...RULES.filter((r) => r.category === 'risk').map((r) => r.key), 'autoAward'];
+  const tabs = RULE_TABS.filter((tb) => tabKeys(tb).some((k) => ruleOffered(k, season)));
+  const tab = tabs.some((tb) => tb.id === tabPicked) ? tabPicked : tabs[0]?.id;
   const badge = (tb) => {
-    const keys = tb.keys ?? [...RULES.filter((r) => r.category === 'risk').map((r) => r.key), 'autoAward'];
+    const keys = tabKeys(tb);
     const n = tb.id === 'modZ' ? (rules.modZ || []).length : keys.filter((k) => inForce.has(k)).length;
     return n > 0 ? n : null;
   };
@@ -732,39 +746,39 @@ export function RulesDialog({ open, onClose, room, rules, editable, onSet }) {
     ${editable ? html`<p class="rules-note">${t('新建同盟时会自动沿用你上次的设置')}</p>` : null}
     ${room.vanillaLock ? html`<p class="rules-note">${t('这是原版房间：房间规则已清除并锁定')}</p>` : null}
     ${editable ? null : html`<p class="rules-note">${t('由创建者设置')}</p>`}
-    <${Tabs} class="rules-tabs" size="sm" value=${tab} onChange=${setTab} items=${RULE_TABS.map((tb) => ({ id: tb.id, label: tabLabel[tb.id], badge: badge(tb) }))} />
+    <${Tabs} class="rules-tabs" size="sm" value=${tab} onChange=${setTab} items=${tabs.map((tb) => ({ id: tb.id, label: tabLabel[tb.id], badge: badge(tb) }))} />
     ${tab === 'cheat' ? html`<${Section} title=${t('作弊')} note=${t('结算画面将显示「{mark}」', { mark: 'WITH CHEATS' })}>
-      <${Toggle} k="extraDeploy" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraDeploy', rules)} desc=${t('所有博士的部署上限 +{n}', { n: RULE_EXTRA_DEPLOY })} />
-      <${Toggle} k="extraFunds" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraFunds', rules)} desc=${t('每回合开始时额外获得 {n} 资金', { n: RULE_EXTRA_FUNDS })} />
-      <${Toggle} k="bigStacks" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('bigStacks', rules)} desc=${t('每个盟约的层数上限从 999 提高到 {n}', { n: RULE_BIG_STACK_CAP })} />
-      <${Toggle} k="noHitLimit" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('noHitLimit', rules)} desc=${t('通常对领袖的单次伤害达到 {limit} 以上时，该次攻击会被取消、不造成伤害；开启后取消这个限制（适合与提高盟约层数上限的作弊搭配）', { limit: BOSS_HIT_LIMIT })} />
-      <${Toggle} k="doubleLp" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('doubleLp', rules)} desc=${t('所有博士的初始目标生命翻倍')} />
-      <${Toggle} k="tierStart" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('tierStart', rules)} desc=${t('开局时所有博士各获得每个阶级的随机干员1名（1~6阶）')} />
-      <${Toggle} k="boosterPack" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('boosterPack', rules)} desc=${t('开局时所有博士各获得1个补充包：装备到干员上，从6名与它同阶的干员中免费选择1名（每次换下一批6名）。补充包不会消耗，可以反复使用（AI不会使用）')} />
-      <${Toggle} k="itemBoosterPack" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('itemBoosterPack', rules)} desc=${t('开局时所有博士各获得1个装备补充包：装备到任意干员上，从6件装备中免费选择1件（每次换下一批6件）。装备补充包不会消耗，可以反复使用（AI不会使用）')} />
-      <${Toggle} k="transmitterPlus" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('transmitterPlus', rules)} desc=${t('信标更好用。独自一人时：第一次给六星干员使用信标，候选中必定有缪尔赛思；其他时候，候选中必定有一名你层数最多的盟约的干员。有队友时：原版信标会把被换掉的干员送给收集它的盟约的队友；没有这样的队友时，改为给2名随机队友（5人及以上的房间为3名）各送1名同阶、属于其层数最多盟约的干员')} />
-      <${IsoPlusChoice} rules=${rules} editable=${editable} onSet=${onSet} />
-      ${room.mode === 'solo' ? null : html`<${Toggle} k="untimed" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('untimed', rules)} desc=${t('选择策略、机变阶段与休整期不限时（作战仍有时间限制）')} />`}
+      <${Toggle} season=${season} k="extraDeploy" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraDeploy', rules)} desc=${t('所有博士的部署上限 +{n}', { n: RULE_EXTRA_DEPLOY })} />
+      <${Toggle} season=${season} k="extraFunds" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraFunds', rules)} desc=${t('每回合开始时额外获得 {n} 资金', { n: RULE_EXTRA_FUNDS })} />
+      <${Toggle} season=${season} k="bigStacks" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('bigStacks', rules)} desc=${t('每个盟约的层数上限从 999 提高到 {n}', { n: RULE_BIG_STACK_CAP })} />
+      <${Toggle} season=${season} k="noHitLimit" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('noHitLimit', rules)} desc=${t('通常对领袖的单次伤害达到 {limit} 以上时，该次攻击会被取消、不造成伤害；开启后取消这个限制（适合与提高盟约层数上限的作弊搭配）', { limit: BOSS_HIT_LIMIT })} />
+      <${Toggle} season=${season} k="doubleLp" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('doubleLp', rules)} desc=${t('所有博士的初始目标生命翻倍')} />
+      <${Toggle} season=${season} k="tierStart" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('tierStart', rules)} desc=${t('开局时所有博士各获得每个阶级的随机干员1名（1~6阶）')} />
+      <${Toggle} season=${season} k="boosterPack" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('boosterPack', rules)} desc=${t('开局时所有博士各获得1个补充包：装备到干员上，从6名与它同阶的干员中免费选择1名（每次换下一批6名）。补充包不会消耗，可以反复使用（AI不会使用）')} />
+      <${Toggle} season=${season} k="itemBoosterPack" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('itemBoosterPack', rules)} desc=${t('开局时所有博士各获得1个装备补充包：装备到任意干员上，从6件装备中免费选择1件（每次换下一批6件）。装备补充包不会消耗，可以反复使用（AI不会使用）')} />
+      <${Toggle} season=${season} k="transmitterPlus" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('transmitterPlus', rules)} desc=${t('信标更好用。独自一人时：第一次给六星干员使用信标，候选中必定有缪尔赛思；其他时候，候选中必定有一名你层数最多的盟约的干员。有队友时：原版信标会把被换掉的干员送给收集它的盟约的队友；没有这样的队友时，改为给2名随机队友（5人及以上的房间为3名）各送1名同阶、属于其层数最多盟约的干员')} />
+      <${IsoPlusChoice} season=${season} rules=${rules} editable=${editable} onSet=${onSet} />
+      ${room.mode === 'solo' ? null : html`<${Toggle} season=${season} k="untimed" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('untimed', rules)} desc=${t('选择策略、机变阶段与休整期不限时（作战仍有时间限制）')} />`}
     <//>` : null}
     ${tab === 'modZ' ? html`<${Section} title=${t('Z型模组')} note=${t('结算画面将显示「{mark}」', { mark: 'WITH CHEATS' })}>
       <${ModZPicker} rules=${rules} editable=${editable} onSet=${onSet} />
     <//>` : null}
     ${tab === 'bonds' ? html`<${Section} title=${t('盟约模组')} note=${t('不影响结算标签')}>
-      <${ModuleChoice} k="lateranoMod" bondId="lateranoShip" rules=${rules} editable=${editable} onSet=${onSet} texts=${lateranoTexts} />
-      <${ModuleChoice} k="victoriaMod" bondId="victoriaShip" rules=${rules} editable=${editable} onSet=${onSet} texts=${victoriaTexts} />
+      <${ModuleChoice} season=${season} k="lateranoMod" bondId="lateranoShip" rules=${rules} editable=${editable} onSet=${onSet} texts=${lateranoTexts} />
+      <${ModuleChoice} season=${season} k="victoriaMod" bondId="victoriaShip" rules=${rules} editable=${editable} onSet=${onSet} texts=${victoriaTexts} />
     <//>
     <${Section} title=${t('盟约调整')} note=${t('不影响结算标签')}>
-      <${Toggle} k="virtuosaBonds" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('virtuosaBonds', rules)}
+      <${Toggle} season=${season} k="virtuosaBonds" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('virtuosaBonds', rules)}
         desc=${t('{name}同时属于【{a}】【{b}】【{c}】', { name: chessName(VIRTUOSA.ids[0], VIRTUOSA.ids[0]), a: lat, b: bondName('swiftShip'), c: bondName('deputShip') })} />
-      <${Toggle} k="blaze" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('blaze', rules)}
+      <${Toggle} season=${season} k="blaze" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('blaze', rules)}
         desc=${t('{name}占据{old}在调度中心的位置（相同的阶级与价格，使用为{old}选择的技能），属于【{a}】【{b}】；<售出时>获得1名【{spark}】', { name: blazeName, old: (data.lookupBase('chess', BLAZE.slot.a)?.name || BLAZE.slot.a), a: bondName('yanShip'), b: vic, spark })} />
     <//>` : null}
     ${tab === 'seeded' ? html`<${Section} title=${t('减少随机')} note=${t('结算标题将带有「{mark}」', { mark: 'seeded' })}>
-      <${Seeded} room=${room} rules=${rules} editable=${editable} onSet=${onSet} />
+      <${Seeded} season=${season} room=${room} rules=${rules} editable=${editable} onSet=${onSet} />
     <//>` : null}
     ${tab === 'risk' ? html`<${Section} title=${t('风险')} note=${t('结算标题将带有「+风险」')}>
-      <${AutoAwardToggle} rules=${rules} editable=${editable} onSet=${onSet} />
-      <${RiskGrid} rules=${rules} editable=${editable} onSet=${onSet} />
+      <${AutoAwardToggle} season=${season} rules=${rules} editable=${editable} onSet=${onSet} />
+      <${RiskGrid} season=${season} rules=${rules} editable=${editable} onSet=${onSet} />
     <//>` : null}
   <//>`;
 }

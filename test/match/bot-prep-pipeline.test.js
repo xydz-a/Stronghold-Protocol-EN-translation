@@ -53,7 +53,7 @@ test('§37.339: an offer queued after the last take of prepBegin is taken before
   f.ps.offers.push({ source: 'item' });
   f.actions.takeOffers = (match, player) => { f.calls.push(['takeOffers']); player.offers.length = 0; };
   finish(createPrepSteps(f.actions, { maxRefreshes: 16 }).prepEnd(f.m, f.ps));
-  assert.deepEqual(f.calls.map(x => x[0]), ['resolveTemp', 'takeOffers', 'resolveTemp', 'remember', 'personal', 'ready']);
+  assert.deepEqual(f.calls.map(x => x[0]), ['resolveTemp', 'takeOffers', 'resolveTemp', 'finishLayout', 'remember', 'personal', 'ready']);
   assert.deepEqual(f.ps.offers, []);
 });
 

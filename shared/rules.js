@@ -38,10 +38,22 @@ export const RULE_BIG_STACK_CAP = 9999;
 /** The most ban picks a rules object keeps (the difficulties draw at most 3 core + 4 add-on). */
 export const RULE_BANS_MAX = 12;
 
+// (fork) The seasons a rule is offered in (shared/versions.js OfficialVersion.season): a rule's `seasons` lists them; a rule
+// without one is offered in every season. A rule names its seasons when it touches content by id (chess slots, items,
+// bands, enemies) that another season does not have or gives to someone else: chess_char_6_09_a is 塑心 in 第二期,
+// 纯烬艾雅法拉 in 第一期 and 真言 in 第三期. A room offers only its version's season's rules (room.setRules, the room
+// screen), and a match drops the rest (Match: normalizeRules … { season }). To offer a rule in another season (a Risk tag
+// in a new season): make its effect work there, then add the season here — or drop `seasons` when it works everywhere.
+export const SEASON_COVENANT_2 = 'act2autochess';
+const S2 = Object.freeze([SEASON_COVENANT_2]);
+const COVENANT = Object.freeze(['act1autochess', SEASON_COVENANT_2]);
+// the SPA-CC enemy groups that need Reid / the Delegation (第一期 has neither); the match also checks each enemy is there
+const WITH_SUBWAVE_ENEMIES = Object.freeze([SEASON_COVENANT_2, 'act3autochess']);
+
 /**
  * The rules, in the order the room screen lists them. `stacks` (a Risk tag chain): each level adds to the ones below it,
  * which stay in force (the sim reads `> 0` for level 1's part); otherwise a chain's level replaces the ones below.
- * @type {ReadonlyArray<{ key: string, type: string, category: string, options?: string[], risk?: number[], nodes?: (string|null)[], parent?: number[], stacks?: boolean }>}
+ * @type {ReadonlyArray<{ key: string, type: string, category: string, options?: string[], risk?: number[], nodes?: (string|null)[], parent?: number[], stacks?: boolean, seasons?: readonly string[] }>}
  */
 export const RULES = Object.freeze([
   // cheats
@@ -54,26 +66,26 @@ export const RULES = Object.freeze([
   { key: 'tierStart', type: 'bool', category: 'cheat' },        // every player starts with one random operator of each tier
   { key: 'boosterPack', type: 'bool', category: 'cheat' },      // every player starts with a Booster Pack (shared/ruleData.js BOOSTER)
   { key: 'itemBoosterPack', type: 'bool', category: 'cheat' },  // … and an Equipment Booster Pack (shared/ruleData.js ITEM_BOOSTER)
-  { key: 'transmitterPlus', type: 'bool', category: 'cheat' },  // (GitHub #133) Transmitter+ (shared/ruleData.js TRANSMITTER_PLUS)
-  { key: 'modZ', type: 'modules', options: MODZ.map((m) => m.id), category: 'cheat' }, // (draft) the Mod Z / W the room equips, one per operator (shared/modZ.js)
-  { key: 'isoPlus', type: 'choice', options: ['off', 'plus', 'plusplus'], category: 'cheat' }, // Damazti Isomorph+ / ++: more item → Alliance pairs (GitHub #134; shared/ruleData.js ISO_PLUS)
+  { key: 'transmitterPlus', type: 'bool', category: 'cheat', seasons: S2 },  // (GitHub #133) Transmitter+ (shared/ruleData.js TRANSMITTER_PLUS)
+  { key: 'modZ', type: 'modules', options: MODZ.map((m) => m.id), category: 'cheat', seasons: S2 }, // (draft) the Mod Z / W the room equips, one per operator (shared/modZ.js)
+  { key: 'isoPlus', type: 'choice', options: ['off', 'plus', 'plusplus'], category: 'cheat', seasons: S2 }, // Damazti Isomorph+ / ++: more item → Alliance pairs (GitHub #134; shared/ruleData.js ISO_PLUS)
   // Alliance Modules: A = the original effect
-  { key: 'lateranoMod', type: 'choice', options: ['A', 'B'], category: 'neutral' },
-  { key: 'victoriaMod', type: 'choice', options: ['A', 'C'], category: 'neutral' },
+  { key: 'lateranoMod', type: 'choice', options: ['A', 'B'], category: 'neutral', seasons: S2 },
+  { key: 'victoriaMod', type: 'choice', options: ['A', 'C'], category: 'neutral', seasons: S2 },
   // rebalanced alliances
-  { key: 'virtuosaBonds', type: 'bool', category: 'neutral' },  // 塑心 also in 迅捷 and 助力
-  { key: 'blaze', type: 'bool', category: 'neutral' },          // 煌 replaces 凯瑟琳 in her shop slot
+  { key: 'virtuosaBonds', type: 'bool', category: 'neutral', seasons: S2 },  // 塑心 also in 迅捷 and 助力
+  { key: 'blaze', type: 'bool', category: 'neutral', seasons: S2 },          // 煌 replaces 凯瑟琳 in her shop slot
   // (fork, GitHub #125) at the end, a Risk tag the room didn't take is added when the match shows it changed nothing
   // (shared/autoAward.js); not a cheat
   { key: 'autoAward', type: 'bool', category: 'neutral' },
   // less luck
   { key: 'stage', type: 'stage', category: 'seeded' },
-  { key: 'bans', type: 'bans', category: 'seeded' },
+  { key: 'bans', type: 'bans', category: 'seeded', seasons: COVENANT }, // 规程 draws its own (server/match/pool.js)
   // SPA-CC Risk tags (FINDINGS.md §5)
-  { key: 'ccInvestorBench', type: 'level', risk: [0, 1, 2], stacks: true, category: 'risk' }, // 投资人: the bench no longer counts (2: 缪尔赛思 / 耶拉 / 焰尾 grant when sold)
-  { key: 'ccSwift', type: 'level', risk: [0, 1], category: 'risk' },         // 迅捷: 20 + 0.25 × stacks % (was 0.35)
-  { key: 'ccForesight', type: 'level', risk: [0, 1], category: 'risk' },     // 远见 operators −20 ASPD, active or not
-  { key: 'ccStrategyLate', type: 'level', risk: [0, 1, 2], stacks: true, category: 'risk' }, // Strategies' named rounds one round later (2: 伊奥莱塔 ≤ 50 %, 杜遥夜 1 refresh, 阿米娅 +1 alliance)
+  { key: 'ccInvestorBench', type: 'level', risk: [0, 1, 2], stacks: true, category: 'risk', seasons: S2 }, // 投资人: the bench no longer counts (2: 缪尔赛思 / 耶拉 / 焰尾 grant when sold)
+  { key: 'ccSwift', type: 'level', risk: [0, 1], category: 'risk', seasons: COVENANT },         // 迅捷: 20 + 0.25 × stacks % (was 0.35)
+  { key: 'ccForesight', type: 'level', risk: [0, 1], category: 'risk', seasons: COVENANT },     // 远见 operators −20 ASPD, active or not
+  { key: 'ccStrategyLate', type: 'level', risk: [0, 1, 2], stacks: true, category: 'risk', seasons: S2 }, // Strategies' named rounds one round later (2: 伊奥莱塔 ≤ 50 %, 杜遥夜 1 refresh, 阿米娅 +1 alliance)
   { key: 'ccTier1Price', type: 'level', risk: [0, 1], category: 'risk' },    // from round 3, the first tier-1 operator +1
   { key: 'ccUpgrade', type: 'level', risk: [0, 1, 2], category: 'risk' },    // shop upgrade 4→5 +2 (2: and 5→6 +3)
   { key: 'ccSpRecovery', type: 'level', risk: [0, 1, 2, 3], category: 'risk' }, // time SP −0.2 / 0.5 / 0.8 per s
@@ -88,9 +100,9 @@ export const RULES = Object.freeze([
   { key: 'ccLockout', type: 'level', risk: [0, 1, 2, 3], category: 'risk' },  // final boss invulnerable 10 s every 68/28/18 %
   // tag groups (trees: see `level` above)
   { key: 'ccFamiglia', type: 'level', risk: [0, 1, 2, 3, 2, 3], nodes: [null, 'cleaner', 'unending2', 'unending3', 'seasonal2', 'seasonal3'], parent: [0, 0, 1, 2, 1, 4], category: 'risk' },
-  { key: 'ccPatriot', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'undying1', 'undying2', 'undying3'], parent: [0, 0, 1, 2], category: 'risk' },
-  { key: 'ccDelegation', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'united1', 'united2', 'united3'], parent: [0, 0, 1, 2], category: 'risk' },
-  { key: 'ccVengeance', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'blade1', 'blade2', 'blade3'], parent: [0, 0, 1, 2], category: 'risk' },
+  { key: 'ccPatriot', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'undying1', 'undying2', 'undying3'], parent: [0, 0, 1, 2], category: 'risk', seasons: S2 },
+  { key: 'ccDelegation', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'united1', 'united2', 'united3'], parent: [0, 0, 1, 2], category: 'risk', seasons: WITH_SUBWAVE_ENEMIES },
+  { key: 'ccVengeance', type: 'level', risk: [0, 1, 2, 3], nodes: [null, 'blade1', 'blade2', 'blade3'], parent: [0, 0, 1, 2], category: 'risk', seasons: WITH_SUBWAVE_ENEMIES },
 ].map((r) => Object.freeze(r)));
 
 const BY_KEY = new Map(RULES.map((r) => [r.key, r]));
@@ -145,10 +157,15 @@ export function sameRuleValue(a, b) {
   return a === b;
 }
 
-/** A complete, frozen rules object: known keys only, valid values only, the rest from `base` (default: all off). */
-export function normalizeRules(rules, base = DEFAULT_RULES) {
+/**
+ * A complete, frozen rules object: known keys only, valid values only, the rest from `base` (default: all off). With a
+ * `season` (shared/versions.js OfficialVersion.season), the rules that season does not offer are off too.
+ */
+export function normalizeRules(rules, base = DEFAULT_RULES, { season = null } = {}) {
   const out = {};
   for (const r of RULES) {
+    // (fork) a rule this season does not offer stays at its default (ruleOffered)
+    if (season && !ruleOffered(r.key, season)) { out[r.key] = ruleDefault(r); continue; }
     const v = rules && typeof rules === 'object' ? cleanValue(r, rules[r.key]) : undefined;
     const b = base && typeof base === 'object' ? cleanValue(r, base[r.key]) : undefined;
     out[r.key] = v !== undefined ? v : b !== undefined ? b : ruleDefault(r);
@@ -228,3 +245,16 @@ export const tagHas = (rules, key, node) => tagNodes(rules, key).has(node);
 
 /** The rule record of `key`, or null. */
 export const ruleOf = (key) => BY_KEY.get(key) || null;
+
+/**
+ * (fork) Whether rule `key` is offered in `season` (an OfficialVersion.season id, e.g. 'act3autochess'): every season
+ * for a rule without `seasons`; false for an unknown key. No season (null): every rule.
+ */
+export function ruleOffered(key, season) {
+  const r = BY_KEY.get(key);
+  if (!r) return false;
+  return !season || !Array.isArray(r.seasons) || r.seasons.includes(season);
+}
+
+/** (fork) The rules `season` offers, in RULES order (all of them for no season). */
+export const rulesOfSeason = (season) => RULES.filter((r) => ruleOffered(r.key, season));

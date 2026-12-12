@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { gpuArgs } from '../../tools/perfbench.mjs';
 import { MODZ } from '../../shared/modZ.js';
+import { APP_VERSION } from '../../shared/constants.js';
 
 const CHROME = process.env.CHROME_PATH || ['/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 const ENABLED = process.env.SP_E2E === '1' && !!CHROME;
@@ -54,12 +55,12 @@ test('rules dialog: tabs, inline Mod Z with hoverable glossary terms, Preference
     await page.click('.lobby-settings');
     await page.waitForSelector('[data-testid="issue-bug"]');
     const bugHref = await page.$eval('[data-testid="issue-bug"]', (e) => e.getAttribute('href'));
-    assert.match(bugHref, /^https:\/\/github\.com\/YuriRestia\/Stronghold-Protocol-EN-translation\/issues\/new\?template=BugReport\.en\.yml&version=0\.3\.4-13/);
+    assert.match(bugHref, new RegExp(`^https://github\\.com/YuriRestia/Stronghold-Protocol-EN-translation/issues/new\\?template=BugReport\\.en\\.yml&version=${APP_VERSION.replaceAll('.', '\\.')}`));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[data-testid="issue-bug"]'));
 
-    // 3. Create room, open Custom Lobby Modifications, check Mod Z inline list + glossary hover (#253, #254, #255)
-    assert.equal(await page.evaluate(() => globalThis.__SP__.net.request('room.create', { mode: 'coop', difficulty: 'NORMAL' }).then(() => 'ok', (e) => e?.code || String(e))), 'ok');
+    // 3. Create room (第二期下半: Mod Z is a 第二期 rule, shared/rules.js `seasons`), open Custom Lobby Modifications, check Mod Z inline list + glossary hover (#253, #254, #255)
+    assert.equal(await page.evaluate(() => globalThis.__SP__.net.request('room.create', { mode: 'coop', difficulty: 'NORMAL', version: 'act2autochess' }).then(() => 'ok', (e) => e?.code || String(e))), 'ok');
     await page.waitForSelector('.room-screen .rules-open', { visible: true, timeout: 15000 });
     await page.click('.room-screen .rules-open');
     await page.waitForSelector('.rules-dialog .rules-tabs');

@@ -342,7 +342,8 @@ export class Match {
     this.difficulty = opts.difficulty;
     this.modeId = opts.modeId || modeIdFor(this.mode, opts.difficulty);
     /** lobby rules (shared/constants.js RULE_KEYS), fixed for the whole match */
-    this.lobbyRules = normalizeRules(opts.lobbyRules);
+    // (fork) the rules its season does not offer are off (shared/rules.js ruleOffered; the lobby drops them too)
+    this.lobbyRules = normalizeRules(opts.lobbyRules, undefined, { season: opts.data?.config?.season ?? null });
     this.seed = (Number(opts.seed) >>> 0) || 1;
     // (fork) the server-wide match number (lobby: every match this server process created); 0 = not counted
     this.serverMatchNo = Number.isInteger(opts.serverMatchNo) && opts.serverMatchNo > 0 ? opts.serverMatchNo : 0;

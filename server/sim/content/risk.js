@@ -4,8 +4,8 @@
 // with the match.
 //   ccForesight   every 远见 operator −20 ASPD, whether 远见 is active or not (Fish, 2026-10-15)
 //   ccSpRecovery  every operator's time-based SP recovers 0.2 / 0.4 / 0.6 SP/s slower (spRecoveryFlat)
-//   ccLeaderDr    leaders — the Final Assault / Hidden Core bosses and the leader-class enemies (bosses.js BOSS_KEYS,
-//                 enemies/leaders.js LEADER_KITS) — take 50 / 90 % less Physical and Arts damage, except while under an
+//   ccLeaderDr    leaders — the Final Assault / Hidden Core bosses (bosses.js BOSS_KEYS, 规程's regulation-bosses.js) and the
+//                 leader-class enemies (enemies/leaders.js LEADER_KITS) — take 50 / 90 % less Physical and Arts damage, except while under an
 //                 elemental burst (爆发: the burstLock flag)
 //   ccBoss        the final bosses' ATK +15 / 25 / 50 % (their HP: the match sizes the shared pool, finalAssault.js)
 //   ccDeepInfiltration  DP generation × 0.5 (flags.dpPerSec)
@@ -30,14 +30,19 @@
 import * as S from './support/index.js';
 import { CC } from '../../../shared/ruleData.js';
 import { BOSS_KEYS } from './bosses.js';
+import { REGULATION_BOSS_KITS } from './regulation-bosses.js';
 import { LEADER_KITS } from './enemies/leaders.js';
 import { tagLevel, tagHas } from '../../../shared/rules.js';
 
-const LEADERS = new Set([...BOSS_KEYS, ...Object.keys(LEADER_KITS)]);
-const FINAL_BOSSES = new Set(BOSS_KEYS);
+// (fork) the final bosses of every season: 盟约's (bosses.js BOSS_KEYS) and 规程's (regulation-bosses.js), parts included
+const FINAL_BOSS_KEYS = [...BOSS_KEYS, ...Object.keys(REGULATION_BOSS_KITS)];
+const LEADERS = new Set([...FINAL_BOSS_KEYS, ...Object.keys(LEADER_KITS)]);
+const FINAL_BOSSES = new Set(FINAL_BOSS_KEYS);
 
 /** Whether an enemy unit is a leader for ccLeaderDr (its record's key). */
 export const isLeaderEnemy = (u) => !!u && u.side === 'enemy' && LEADERS.has(u.def?.key ?? u.key);
+/** (fork) Whether an enemy unit is one of the final bosses (or their parts) of any season, for ccBoss / ccPatriot's ATK. */
+export const isFinalBossEnemy = (u) => !!u && u.side === 'enemy' && FINAL_BOSSES.has(u.def?.key ?? u.key);
 
 export function install(battle) {
   const rules = battle.flags?.rules;
@@ -63,7 +68,7 @@ export function install(battle) {
   const atk = (CC.bossAtk[rules.ccBoss] || 0) + (battle.flags.ccPatriotSkipped && tagHas(rules, 'ccPatriot', 'undying2') ? CC.patriot.skipAtk : 0);
   if (atk > 0) {
     battle.on('enemySpawn', ({ enemy }) => {
-      if (enemy && FINAL_BOSSES.has(enemy.def?.key ?? enemy.key)) S.passiveBuff(battle, enemy, 'risk:bossAtk', { atkPct: atk });
+      if (isFinalBossEnemy(enemy)) S.passiveBuff(battle, enemy, 'risk:bossAtk', { atkPct: atk });
     });
   }
   if (tagLevel(rules, 'ccDeepInfiltration') > 0) battle.flags.dpPerSec *= CC.dpPerSecMul;

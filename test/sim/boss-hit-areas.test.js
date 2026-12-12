@@ -20,7 +20,8 @@ test('every shipped Boss matches the official root hit collider, including share
   const seen = new Set();
   for (const version of VERSIONS) {
     for (const enemy of Object.values(getVersionData(version.id).enemies)) {
-      if (enemy.rank !== 'BOSS') continue;
+      // (fork) a record the Fish Edition added (`fork: true`: the SPA-CC Patriot) has no official prefab to measure
+      if (enemy.rank !== 'BOSS' || enemy.fork === true) continue;
       const prefab = enemy.spine || enemy.key;
       const record = byPrefab.get(prefab);
       assert.ok(record, `missing official body measurement: ${version.id}/${prefab}`);

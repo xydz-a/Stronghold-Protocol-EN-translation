@@ -42,14 +42,15 @@ export function pieceBonds(gd, piece, rules = null) {
   const c = gd.chess(piece.id);
   const out = c && Array.isArray(c.bonds) ? c.bonds.slice() : [];
   const items = Array.isArray(piece.items) ? piece.items : [];
-  if (items.length === 0) return out; // perf: nothing to pair (grantedBondsByMorph of an empty list yields nothing)
+  const granted = Array.isArray(piece.grantedBonds) && piece.grantedBonds.length > 0;
+  if (items.length === 0 && !granted) return out; // perf: nothing to pair (grantedBondsByMorph of an empty list yields nothing)
   const mode = ruleOption(rules, 'morphPairing');
   const free = !!(c && c.module && c.module.active && modZOf(c.module.id)?.isoFree);   // Mod Z Phantom: no Damazti Isomorph needed
   for (const b of grantedBondsByMorph(items, (id) => gd.item(id), { mode, bondOk: (id) => !!gd.bond(id), free })) {
     if (!out.includes(b)) out.push(b);
   }
   // Mod Z Kal'tsit Esperanta: the alliances this piece was granted when it became an elite (PlayerState.grantModZBonds)
-  if (Array.isArray(piece.grantedBonds)) for (const b of piece.grantedBonds) if (!out.includes(b) && (!gd.bond || gd.bond(b))) out.push(b);
+  if (granted) for (const b of piece.grantedBonds) if (!out.includes(b) && (!gd.bond || gd.bond(b))) out.push(b);
   return out;
 }
 
@@ -62,7 +63,8 @@ export function pieceBonds(gd, piece, rules = null) {
  */
 const PIECE_INFO = new WeakMap();
 function pieceInfo(gd, p, rules) {
-  if (!(Array.isArray(p.items) && p.items.length)) {
+  // (fork) a piece with Mod Z grants (piece.grantedBonds) is computed afresh like one with items
+  if (!(Array.isArray(p.items) && p.items.length) && !(Array.isArray(p.grantedBonds) && p.grantedBonds.length)) {
     const rec = gd.chess(p.id);
     if (rec) { // the second guard (see above): an entry is valid while the id resolves to the record it was built from
       let m = PIECE_INFO.get(gd);
