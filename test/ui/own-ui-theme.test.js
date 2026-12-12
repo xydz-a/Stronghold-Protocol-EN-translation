@@ -392,17 +392,17 @@ const LITERAL_ALLOW = {
     313, // --seg-glow on the segmented control
     349, // .countdown__gauge idle cell
     350, // .countdown__gauge i.on
-    504, // .tabs__tab:hover
-    514, // .tabs__tab::after
-    607, // .pbanner glow
-    686, // --rd-glow
-    890, // .field__box:focus-within
-    1065, // .crash__box
-    1164, // .plugpanel__diy
-    1226, // .verpick__row.is-covenant
-    1250, // .vervote
-    1317, // .combo__opt
-    1526, // .settings-nav__item
+    505, // .tabs__tab:hover
+    515, // .tabs__tab::after
+    608, // .pbanner glow
+    687, // --rd-glow
+    891, // .field__box:focus-within
+    1066, // .crash__box
+    1165, // .plugpanel__diy
+    1227, // .verpick__row.is-covenant
+    1251, // .vervote
+    1318, // .combo__opt
+    1527, // .settings-nav__item
   ]),
 };
 
