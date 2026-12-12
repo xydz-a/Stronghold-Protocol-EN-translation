@@ -45,7 +45,7 @@ export function DeckModal({ open, round, onClose }) {
   }, [open, round]);
   if (!open) return null;
   const groups = deck ? deckGroups(deck.ops, (id) => data.lookup('chess', id)) : null;
-  return html`<${Modal} open=${true} class="deck" micro="SHARED DECK" title=${t('共享牌库')} width="min(44rem, 96vw)" onClose=${onClose}>
+  return html`<${Modal} open=${true} class="deck" micro="SHARED DECK" title=${t('共享牌库')} width="min(44rem, 96vw)" onClose=${onClose} closeX=${true}>
     <p class="deck__intro">${t('所有博士共用一副牌库：每位干员还剩几张（剩余 / 总数）。每回合更新；队友本回合的购买与出售在下次打开时显示。')}</p>
     ${groups == null ? html`<p class="deck__wait">${t('正在读取…')}</p>` : groups.map((g) => html`<section key=${g.prof} class="deck__group">
       <h3 class="deck__prof">${PROF_NAME[g.prof] ? t(PROF_NAME[g.prof]) : g.prof}</h3>

@@ -14,7 +14,7 @@
 //   prints one line per outfit with missing (or unknown) twins and the command that fills them; exit 1 with --strict
 //   when any is found, else 0. fetch-assets.mjs runs it after a build (warnings only).
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,20 @@ export const FX_SKINS_FILL = 'fill them: .venv-extract/Scripts/python.exe -I -B 
 export function skinVariant(key) {
   const m = SKIN_SEG.exec(key || '');
   return m ? [key.slice(0, m.index) + key.slice(m.index + m[0].length), m[1]] : null;
+}
+
+/** A bundle path without its content-hash suffix (bundle_paths.logical_posix): `x/a.b6d1f5.ab` → `x/a.ab`. */
+export const logicalBundle = (rel) => String(rel).replace(/\.[0-9a-fA-F]{6}(?=\.ab$)/, '');
+
+/** The file of logical bundle `rel` under `root`: the plain name, else a `<stem>.<6 hex>.ab` sibling; null when none. */
+function bundleFile(root, rel) {
+  const plain = join(root, rel);
+  if (existsSync(plain)) return plain;
+  const dir = dirname(plain), stem = rel.split('/').pop().replace(/\.ab$/, '');
+  try {
+    const hit = readdirSync(dir).filter((n) => n.startsWith(`${stem}.`) && logicalBundle(n) === `${stem}.ab`).sort().pop();
+    return hit ? join(dir, hit) : null;
+  } catch { return null; }
 }
 
 /** The operator code of a charId ('char_1047_halo2' → 'halo2'): its effect bundle's name. */
@@ -73,9 +87,12 @@ export function outfitFxGaps({ outfits, index, cache, roots = [] }) {
     const suffix = String(skinId).split('@')[1];
     if (!suffix || !rec?.charId) continue;
     const bundle = `battle/prefabs/effects/${charCode(rec.charId)}.ab`;
-    const c = cache?.[bundle] || null;
+    // (fork) a client of 2.8.01 or later names the bundle `<code>.<6 hex>.ab` (tools/local-extract/bundle_paths.py): the
+    // cache keeps that actual name, so both the cache entry and the file are found by the logical name
+    const key = cache ? (Object.hasOwn(cache, bundle) ? bundle : Object.keys(cache).find((k) => logicalBundle(k) === bundle)) : null;
+    const c = key ? cache[key] : null;
     let stale = false;
-    const file = roots.map((r) => join(r, bundle)).find((p) => existsSync(p));
+    const file = roots.map((r) => bundleFile(r, bundle)).find(Boolean);
     if (file) {
       const st = statSync(file);
       stale = !c || c.size !== st.size || c.mtime !== Math.floor(st.mtimeMs / 1000);

@@ -539,16 +539,16 @@ export function useModalFocus(open, onClose, boxRef, { cover = 'dim' } = {}) {
  * Modal dialog (declarative). Esc / backdrop click call onClose.
  * @param {{ open: boolean, title?: any, micro?: string, tone?: string, onClose?: Function, actions?: any,
  *   width?: string, closeOnBackdrop?: boolean, class?: string, veilClass?: string, cover?: 'full'|'dim', children?: any }} props
- * `closeButton` (default: a closable dialog without footer `actions`; `closeX` forces it) draws the ✕ in the top-right corner.
+ * `closeButton` (the Fish Edition's name for closeX) draws the ✕ in the top-right corner too.
  * `veilClass` styles the backdrop itself (e.g. a dialog that dims the field without blurring it). `cover` 'full' for a
  * dialog that fills the screen with an opaque veil (what it covers is not drawn, ui/cover.js), else 'dim'.
  */
 export function Modal({ open, title, micro, tone = 'mint', onClose, actions, width, closeOnBackdrop = true, closeX = false, closeButton, closeTestId, class: cls, veilClass, cover = 'dim', children }) {
   const boxRef = useRef(null);
-  // (fork, GitHub #169) a closable dialog without footer `actions` shows the ✕ by default (`closeButton`), so it never relies
-  // on Esc (which leaves browser fullscreen instead) or a click outside alone
-  const showX = closeX || (closeButton ?? (!!onClose && !actions));
   useModalFocus(open, onClose, boxRef, { cover });
+  // the ✕ shows with closeX (or the Fish Edition's `closeButton`, GitHub #169: a dialog that would otherwise rely on Esc,
+  // which leaves browser fullscreen instead, or on a click outside); upstream's rule otherwise (§37.457)
+  const showX = closeX || closeButton === true;
   if (!open) return null;
   // `.modal__x`, the close in the box's top-right corner: shown when `closeX` (the dialog closes there and has no 关闭 in its
   // footer), and in a match whose theme frame draws its own ✕ there, on that ✕ for every closable dialog (ui-theme.css, §37.457)

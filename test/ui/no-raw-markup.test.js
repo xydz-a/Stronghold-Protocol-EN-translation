@@ -41,6 +41,8 @@ class FakeNode {
   getAttribute(k) { return this.attributes[k] ?? null; }
   removeAttribute(k) { delete this.attributes[k]; if (k.startsWith('data-')) delete this.dataset[k.slice(5)]; }
   hasAttribute(k) { return k in this.attributes; }
+  // (fork) ui/cover.js marks the root while an overlay is open (`data-overlay`)
+  toggleAttribute(k, on) { const v = on ?? !this.hasAttribute(k); if (v) this.setAttribute(k, ''); else this.removeAttribute(k); return v; }
   setAttributeNS(_, k, v) { this.setAttribute(k, v); }
   removeAttributeNS(_, k) { this.removeAttribute(k); }
   addEventListener(k, f) { (this._l[k] ||= []).push(f); }

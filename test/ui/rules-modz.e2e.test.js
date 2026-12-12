@@ -39,7 +39,7 @@ test('rules dialog: tabs, inline Mod Z with hoverable glossary terms, Preference
 
     // 1. Update news banner (#256) and Preference: Vanilla only position above matchmaking (#252)
     await page.waitForSelector('.search-news__title');
-    assert.match(await page.$eval('.search-news__title', (e) => e.textContent.replace(/\u2060/g, '')), /Update 0\.3\.4-13/);
+    assert.match(await page.$eval('.search-news__title', (e) => e.textContent.replace(/\u2060/g, '')), new RegExp(`Update ${APP_VERSION.replaceAll('.', '\\.')}`));
     const prefCheck = await page.evaluate(() => {
       const area = document.querySelector('.hub-entries-area');
       const pref = area?.querySelector('[data-testid="mods-pref"]');

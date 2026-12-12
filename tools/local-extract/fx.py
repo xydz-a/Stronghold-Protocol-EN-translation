@@ -376,12 +376,15 @@ def ab_path(ab_root, rel):
 
 
 def ab_glob(ab_root, pattern):
-    """(fork) Logical rel paths (posix, bundle_paths.logical_posix) of the bundles matching `pattern` in the AB root and
-    its hot-update root, each once; ab_path opens the hot update's copy first."""
-    rels = set()
-    for r in [Path(ab_root)] + ([hot_root(ab_root)] if hot_root(ab_root) is not None else []):
-        rels |= {bundle_paths.logical_posix(p.relative_to(r).as_posix()) for p in bundle_paths.glob_bundles(r, pattern)}
-    return sorted(rels)
+    """(fork) Rel paths (posix) of the bundles matching `pattern`, one per logical bundle (bundle_paths.logical_posix):
+    the hot-update root's file when it has one (hot_root), else the AB root's; each rel is the file's actual name (a
+    hashed one stays hashed, as the container cache keys it), which ab_path opens."""
+    picked = {}
+    for r in ([hot_root(ab_root)] if hot_root(ab_root) is not None else []) + [Path(ab_root)]:
+        for p in bundle_paths.glob_bundles(r, pattern):
+            rel = p.relative_to(r).as_posix()
+            picked.setdefault(bundle_paths.logical_posix(rel), rel)
+    return sorted(picked.values())
 
 
 SKIN_SEG = re.compile(r'_([a-z0-9]+#\d+)(?=_|$)')

@@ -1,8 +1,8 @@
 {
-  "id": "0.3.4-13",
+  "id": "0.4.2",
   "langs": {
     "en": {
-      "title": "Update 0.3.4-13",
+      "title": "Update 0.4.2",
       "highlights": [
         "<@sp.leaf>Vanilla or Modded Matchmaking</>: choose \"Vanilla only\" or \"Allow mods\" right above Matchmaking; Grand Alliance now supports non-Vanilla rooms",
         "<@sp.leaf>Challenges</>: Challenge yourself to earn Stronghold Certification (useless internet points)",
@@ -21,7 +21,7 @@
       ]
     },
     "zh": {
-      "title": "0.3.4-13 更新",
+      "title": "0.4.2 更新",
       "highlights": [
         "<@sp.leaf>原版 / 改动匹配分流</>：模拟方式上方新增「偏好：仅限原版 / 允许改动」，大同盟现也支持改动房间",
         "<@sp.leaf>挑战系统</>：完成本地挑战以获取卫戍认证",
@@ -40,7 +40,7 @@
       ]
     },
     "ja": {
-      "title": "0.3.4-13 アップデート",
+      "title": "0.4.2 アップデート",
       "highlights": [
         "<@sp.leaf>通常 / 改造マッチング</>：モード選択の上で「通常のみ / 改造可」を切替可能、大同盟も非通常ルームに対応",
         "<@sp.leaf>チャレンジ</>：チャレンジを達成して堅守認証を獲得しよう",
@@ -59,7 +59,7 @@
       ]
     },
     "ko": {
-      "title": "0.3.4-13 업데이트",
+      "title": "0.4.2 업데이트",
       "highlights": [
         "<@sp.leaf>원본 / 개조 매칭 분리</>：모드 선택 위에서 원본 전용/모드 허용 선택, 대동맹도 비원본 방 지원",
         "<@sp.leaf>도전 과제</>：도전 과제를 달성해 위수 인증을 획득하세요",
@@ -78,7 +78,7 @@
       ]
     },
     "zh-TW": {
-      "title": "0.3.4-13 更新",
+      "title": "0.4.2 更新",
       "highlights": [
         "<@sp.leaf>原版 / 改動配對分流</>：模擬方式上方新增「偏好：僅限原版 / 允許改動」，大同盟現也支援改動房間",
         "<@sp.leaf>挑戰系統</>：完成本機挑戰以取得衛戍認證",

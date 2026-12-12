@@ -16,7 +16,7 @@ import { RichText } from './gameComponents.js';
 /** The built-in fallback announcement's id (matches APP_VERSION and shared/release-news.json). Closing a banner
  * remembers its id (`news.<id>`), so a new id shows again to everyone; the server sends shared/release-news.json or a
  * newer logs/news.json via `sys.news`. */
-export const UPDATE_NEWS_ID = '0.3.4-13';
+export const UPDATE_NEWS_ID = '0.4.2';
 export const UPDATE_NEWS_PREF = `news.${UPDATE_NEWS_ID}`;
 
 /** The 0.3.4-13 fallback announcement's emphasized lines (mirrors shared/release-news.json when offline or without git). */

@@ -2,6 +2,41 @@
 
 > English translation of [CHANGELOG.md](CHANGELOG.md). The Chinese original is the authoritative version.
 
+## 0.4.2 — 2026-12-04
+
+### Added
+
+- New version "Season 3 · Part 2": the Regulation after the official 2 December update. The old Regulation becomes "Season 3 · Part 1" and stays as it was; the lobby and a first launch default to Part 2.
+- Lemuen's DEA-X and Thorns the Lodestar's ALC-Y modules; Clemence's S2 cabin and Jieyun's S2 flywheel play their official effects.
+- Our own match interface follows the theme's colours, the Closure theme's board TV, theme voices follow the voice language, and the test bench can pick any official version.
+
+### Fixed
+
+- Bestial Ju blocks two tiles in the Final Assault, Clemence's cabin never carries huge units, Weightless no longer stacks, and the strategy draft of Swift Simulation lists only the strategies that mode offers.
+
+The full list is in the Chinese changelog (CHANGELOG.md).
+
+## 0.4.1 — 2026-12-01
+
+### Added
+
+- The Regulation lobby as in the official recordings: the Solo / Joint switch, the theme picker and the Protocol Database; the Covenant lobbies get the database and the theme picker too.
+- The Operator Loadout opens on the card view of the official Supplies screen, and the Regulation's custom squad screen follows the official one.
+- The Alliance Overview: tap a teammate's avatar in the team bar to see their alliances, as in the official game. The Regulation's texts are in English.
+
+The full list is in the Chinese changelog (CHANGELOG.md).
+
+## 0.4.0 — 2026-11-15
+
+### New version: Stronghold Protocol · Regulation · Sequence I
+
+- The official Regulation (opened on 8 November) is a new version and the lobby's default; Season 2 · Part 2 and the three earlier versions stay selectable.
+- Solo uses the official grades (Swift Simulation and Regulation levels 1–20); co-op keeps its four difficulties.
+- 37 new operators with their own skills, 26 alliances (new: Ursus, Iberia, Leithanien, Aggregate), every garrison trait, the equipment with its 5 syntheses, strategy commands and the new leaders.
+- Row 8 becomes a 5-slot equipment area, the hand holds operators and summons only; the custom squad is chosen after the strategy ("Choose Custom Squad").
+
+The full list is in the Chinese changelog (CHANGELOG.md).
+
 ## 0.3.4-13 — 2026-12-09
 
 ### Fish Edition
