@@ -37,6 +37,9 @@
 .dbond__off { font-size: calc(.12 * var(--t)); color: var(--text-dim); white-space: nowrap; }
 .dbonds--top .dbond.is-granted { border-style: dashed; }
 .dbond__iso { font-size: calc(.11 * var(--t)); font-weight: 700; color: var(--gold-2); }
+.dbonds--top .dbond.is-perma { border-color: rgba(197, 157, 255, .65); background: rgba(180, 140, 240, .12); }
+.dbonds--top .dbond.is-perma.is-active { border-color: #c59dff; background: rgba(180, 140, 240, .2); }
+.dbond__perma { font-size: calc(.11 * var(--t)); font-weight: 700; color: #d5b8ff; }
 .ibonds { display: flex; flex-wrap: wrap; gap: .06rem; }
 .ibond { display: inline-flex; align-items: center; gap: .05rem; padding: .03rem .08rem .03rem .04rem; font-size: calc(.14 * var(--t)); border: 1px solid var(--line-2); color: var(--text-md); }
 .ibond.is-off { color: var(--text-dim); background: rgba(255, 255, 255, .02); text-decoration: line-through; text-decoration-color: rgba(255, 84, 84, .6); }
@@ -284,6 +287,8 @@
 .bpop__member.is-banned .bpop__iso { top: .25rem; }
 /* a member through 变形同构体 (the item pairing, not the operator's own bond): a gold 同构 tag on the portrait */
 .bpop__iso { position: absolute; top: .02rem; right: .08rem; padding: 0 .04rem; font-size: calc(.11 * var(--t)); line-height: 1.45; font-weight: 700; color: #141414; background: var(--gold-2); }
+/* (Fish Edition, #81) permanently granted Alliance (Viviana V, Kal'tsit Esperanta Z): solid violet accent, distinct from gold dashed Isomorph */
+.bpop__perma { position: absolute; top: .02rem; right: .08rem; padding: 0 .04rem; font-size: calc(.11 * var(--t)); line-height: 1.45; font-weight: 700; color: #160c24; background: #c59dff; }
 /* a count that holds 调和's +1 (the server's bond entry `harmony`, DESIGN §21.26): 在场 n（含调和 +1） and the 调和 row that
    heads the member list, naming the 调和 operators on the board (px floors: readable on phones) */
 .bpop__facts small.bpop__hnote { font-size: max(calc(.12 * var(--t)), 8px); color: var(--gold-2); }

@@ -3,6 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -10,12 +11,12 @@ import {
   clipInfo, clipVerdict, stripClipStamp, unpackCommand, BACKUPS_KEPT, parseDfAvail,
 } from '../scripts/release.mjs';
 import {
-  parseFileList, neededArt, artPlan, differingLists, parseSha256, artGate, urlToPath, SHARED_LISTS,
+  parseFileList, neededArt, artPlan, differingLists, parseSha256, artGate, macJunk, urlToPath, SHARED_LISTS,
 } from '../scripts/release-art.mjs';
 import { MAX_MANIFEST_FILES, isPreloadFile } from '../shared/resources.js';
 import { prepareCommand, statusCommand, sudoCheckCommand } from '../scripts/deploy-regions.mjs';
 import {
-  nextNewsId, draftNews, editorText, parseEditorText, newsFromEdit, builtInNews, newsFile, newsDraftFile, untranslatedLines, bumpNews, NEWS_FILE_MAX,
+  nextNewsId, draftNews, editorText, parseEditorText, newsFromEdit, builtInNews, newsFile, newsDraftFile, untranslatedLines, bumpNews, NEWS_FILE_MAX, editInTerminal,
 } from '../scripts/release-news.mjs';
 import { newsProblems, NEWS_MAX_POINTS } from '../shared/news.js';
 
@@ -46,6 +47,16 @@ describe('art diff (release-art.mjs)', () => {
     assert.deepEqual(p.nowhere, ['public/assets/gone.png']);
     assert.deepEqual(p.kept, ['public/assets/spine/op/char_4247_oxi/front/x.skel']);
     assert.ok(!p.upload.includes('public/assets/local/fx/index.json'), 'a shared list goes by content, not by size');
+  });
+
+  test('what a Mac leaves in folders is found in an upload list, art is not', () => {
+    const junk = ['public/assets/local/.DS_Store', 'public/assets/local/._a.png', '._b.png', 'public/assets/__MACOSX/a.png', 'public/assets/._folder/a.png'];
+    const art = ['public/assets/local/a.png', 'public/assets/local/a._b.png', 'public/assets/local/_.png', 'public/assets/local/..a.png', 'data/local-fx.json'];
+    assert.deepEqual(macJunk([...art, ...junk]), junk);
+    // a file Finder left in the local art folder counts as art the server lacks, so it reaches the list
+    const needed = neededArt({ ops: {} }, ['public/assets/local/.DS_Store']);
+    assert.deepEqual(macJunk(artPlan({ needed, pc: new Map([['public/assets/local/.DS_Store', 6148]]), server: new Map() }).upload), ['public/assets/local/.DS_Store']);
+    assert.match(readFileSync(new URL('../scripts/release.mjs', import.meta.url), 'utf8'), /const junk = macJunk\(plan\.upload\);\s+if \(junk\.length\) stop\(/, 'and the release stops on it');
   });
 
   test('a kept file the server lacks altogether is uploaded', () => {
@@ -319,6 +330,45 @@ describe('update news draft (release-news.mjs)', () => {
     assert.deepEqual(Object.keys(news.langs), ['en', 'zh', 'ja', 'ko', 'zh-TW']);
     assert.deepEqual([news.langs.ja.highlights, news.langs.ja.points, news.langs.ja.title], [['Ann new'], ['ja P'], 'Update 1-2']);
     assert.deepEqual(newsProblems(news), []);
+  });
+
+  describe('the editor on Linux and macOS', () => {
+    /** Which editors were tried, given the ones installed, and the prompt shown. */
+    const open = async (env, installed) => {
+      const tried = [];
+      let asked = '';
+      const run = (cmd, args, opts) => {
+        assert.deepEqual([cmd, args[0], args[2], args[3], opts.stdio], ['sh', '-c', 'sh', '/tmp/a b.txt', 'inherit']);
+        const name = args[1].replace(' "$1"', '');
+        tried.push(name);
+        return { status: installed.includes(name) ? 0 : 127 };
+      };
+      await editInTerminal('/tmp/a b.txt', async (q) => { asked = q; return ''; }, { env, run });
+      return { tried, asked };
+    };
+
+    test('$VISUAL, then $EDITOR, then nano, then vi; one not installed falls through', async () => {
+      assert.deepEqual((await open({ VISUAL: 'code --wait', EDITOR: 'vim' }, ['code --wait', 'vim'])).tried, ['code --wait']);
+      assert.deepEqual((await open({ VISUAL: 'gone', EDITOR: 'vim' }, ['vim'])).tried, ['gone', 'vim']);
+      assert.deepEqual((await open({}, ['nano'])).tried, ['nano']);
+      const r = await open({ VISUAL: ' ', EDITOR: 'nano' }, ['vi']);
+      assert.deepEqual(r.tried, ['nano', 'vi'], 'each is tried once');
+      assert.match(r.asked, /Opened \/tmp\/a b\.txt in vi\./);
+    });
+
+    test('no editor at all: the file to edit by hand is named', async () => {
+      assert.match((await open({}, [])).asked, /No editor found \(set \$EDITOR\)\. Edit \/tmp\/a b\.txt in another window/);
+    });
+
+    test('a real shell runs an editor with arguments on a path with a space', { skip: spawnSync('sh', ['-c', 'exit 0']).status !== 0 && 'no sh here' }, async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'sp edit-'));
+      const file = join(dir, 'news.txt').replaceAll('\\', '/');
+      try {
+        writeFileSync(file, 'before');
+        await editInTerminal(file, async () => '', { env: { EDITOR: 'printf after >' } });
+        assert.equal(readFileSync(file, 'utf8'), 'after');
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    });
   });
 
   describe('bumpNews', () => {

@@ -52,6 +52,8 @@ export function validHostMessage(m) {
     case 'end': return (m.summary == null || object(m.summary)) && boundedJson(m, HOST_IPC_LIMITS.reply);
     // (fork) a Grand Alliance's idle seat (entry.js onIdle)
     case 'idle': return str(m.playerId, 128) && !!m.playerId && Object.keys(m).length === 3;
+    // (fork) a finished match's anonymous record (server/match/records.js), just before its 'end'
+    case 'record': return object(m.record) && boundedJson(m, HOST_IPC_LIMITS.message);
     case 'failed': return str(m.error, HOST_IPC_LIMITS.error) && boundedJson(m, HOST_IPC_LIMITS.error + 512);
     default: return false;
   }

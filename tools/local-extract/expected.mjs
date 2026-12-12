@@ -104,9 +104,10 @@ export const EXPECTED_LOCAL_GROUPS = Object.freeze([
 // 4 removes exact redundant scene renderers (#684); older extracts still contain the source duplicates.
 // 5 writes 规程's three pieces whole (regulation_scenes.py layout 'pieces'); a 4 extract is the rows cut from them.
 // 6 gives opaque albedo a lossless RGB companion while preserving shared alpha atlases.
+// 7 (fork, Fish Edition) reads vertex colours as 0–1 (the sand maps' vertex-colour blend); older extracts hold 0 / 255 only.
 // [ASSUMED] A group with no kind:Scene record is not a version problem (the group-key check still applies).
 export const EXPECTED_SCENE = Object.freeze({
-  version: 6,
+  version: 7,
 });
 
 export const EXPECTED_FX = Object.freeze({

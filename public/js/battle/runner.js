@@ -576,6 +576,8 @@ export function createBattleRunner(deps) {
       // cumulative per-operator damage (规程). Omitted when empty so an older message shape stays valid.
       const ops = leaderOpsFromBattle(e.battle);
       if (ops) msg.ops = ops;
+      // SPA-CC boss-pool Risk tags (server/sim/bossRisk.js): Arts / Physical damage and United 2's hold
+      if (Number.isFinite(p.bossArts)) { msg.bossArts = p.bossArts; msg.bossPhys = p.bossPhys; msg.hold = !!p.hold; }
     } else {
       msg.leaks = Math.min(1e6, p.leaks);
       // 联防: the leakers' enemies still standing (shared/protocol.js b.progress `left`, ≤ 4 players)
@@ -931,7 +933,7 @@ export function createBattleRunner(deps) {
       // run there. (fork) Every in-page Battle gets the meter.
       if (!e.host.remote) e.combatMetrics = trackCombat(battle);
       e.t0 = clock() - (e.elapsed / e.speed) * 1000;
-      if (lastPool) await e.host.syncPool(lastPool.hp, lastPool.acked ? lastPool.acked[e.fieldId] : undefined);
+      if (lastPool) await e.host.syncPool(lastPool.hp, lastPool.acked ? lastPool.acked[e.fieldId] : undefined, lastPool.risk);
       if (e.endReason) await endBattle(e);
       // silent catch-up to the field's clock before it is shown (a reconnect / observing a running field) — for the view
       // asked for; a superseded authority catches up in the background (advance)
@@ -968,7 +970,7 @@ export function createBattleRunner(deps) {
     lastPool = msg;
     // a pending battle not built yet takes lastPool when it is built
     for (const e of [...entries.values(), ...pending.values()]) {
-      if (e.battle && !e.failed) e.host.syncPool(msg.hp, msg.acked ? msg.acked[e.fieldId] : undefined);
+      if (e.battle && !e.failed) e.host.syncPool(msg.hp, msg.acked ? msg.acked[e.fieldId] : undefined, msg.risk);
     }
     emit('pool', msg);
   }

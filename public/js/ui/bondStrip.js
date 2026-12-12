@@ -39,6 +39,7 @@ import { formatBondEffect } from './richText.js';
 import { bondEffectRecord } from './bondEffect.js';
 import { data } from '../data.js';
 import { t, tParts, tName } from '../../../shared/i18n.js';
+import { permaGrantSource } from '../../../shared/modZ.js';
 
 const cx = (...p) => p.flat().filter(Boolean).join(' ');
 
@@ -354,14 +355,20 @@ export function BondPopup({ bondId, entry, priv, banned = [], onClose, onMember,
           const si = siOf(mb);
           const name = si ? si.name : mb.name;
           const items = mb.granted && Array.isArray(mb.items) ? mb.items : null;
-          return html`<${onMember ? 'button' : 'div'} key=${mb.id} type=${onMember ? 'button' : undefined} class=${cx('bpop__member', mb.onBoard && 'is-on', mb.owned && !mb.onBoard && 'is-owned', mb.banned && 'is-banned', mb.granted && 'is-granted', si && 'is-standin')}
-              onClick=${onMember ? () => (si ? onMember(mb.id, items, si.standInFor) : mb.pick ? onMember(mb.id, items, null, mb.pick) : onMember(mb.id, items)) : undefined}
-              data-granted=${mb.granted ? '1' : null} data-standin=${si ? si.charId : null} data-diy=${mb.diy ? mb.rec?.charId || '1' : null}
-              title=${`${name}${si ? t('（{note}）', { note: standInForText(mb.name) }) : ''}${mb.granted ? t('（变形同构体：视为本盟约成员）') : ''}${mb.banned ? t('（本局禁用）') : mb.onBoard ? t('（在场）') : mb.owned ? t('（整备区）') : ''}`}>
+          const mbCharId = si?.charId ?? mb.rec?.charId ?? data.lookup('chess', mb.id)?.charId ?? null;
+          const permaMod = mb.perma ? permaGrantSource(mbCharId, bondId) : null;
+          const permaTip = mb.perma ? t('（由{source}永久赋予本盟约成员身份）', { source: permaMod ? t(permaMod.name) : t('模组') }) : '';
+          return html`<${onMember ? 'button' : 'div'} key=${mb.id} type=${onMember ? 'button' : undefined} class=${cx('bpop__member', mb.onBoard && 'is-on', mb.owned && !mb.onBoard && 'is-owned', mb.banned && 'is-banned', mb.granted && 'is-granted', mb.perma && 'is-perma', si && 'is-standin')}
+              onClick=${onMember ? () => (si ? onMember(mb.id, items, si.standInFor)
+                : mb.perma ? onMember(mb.id, items, null, mb.pick || null, mb.grantedBonds)
+                : mb.pick ? onMember(mb.id, items, null, mb.pick)
+                : onMember(mb.id, items)) : undefined}
+              data-granted=${mb.granted ? '1' : null} data-perma=${mb.perma ? '1' : null} data-standin=${si ? si.charId : null} data-diy=${mb.diy ? mb.rec?.charId || '1' : null}
+              title=${`${name}${si ? t('（{note}）', { note: standInForText(mb.name) }) : ''}${permaTip || (mb.granted ? t('（变形同构体：视为本盟约成员）') : '')}${mb.banned ? t('（本局禁用）') : mb.onBoard ? t('（在场）') : mb.owned ? t('（整备区）') : ''}`}>
             <${SquareOperatorThumb} id=${mb.id} ownerId=${ownerId ?? priv?.playerId} dim=${mb.banned || (dimUnowned && !mb.owned)} rec=${si || mb.rec || getChess(mb.id)} title=${name} outfitOwner=${ownerId} />
             ${mb.banned ? html`<span class="bpop__ban" aria-hidden="true"><${Icon} name="close" /></span>` : null}
             <span class="bpop__mname">${name}</span>
-            ${mb.granted ? html`<span class="bpop__iso" aria-hidden="true">${t('同构')}</span>` : null}
+            ${mb.perma ? html`<span class="bpop__perma" aria-hidden="true">${t('永久')}</span>` : mb.granted ? html`<span class="bpop__iso" aria-hidden="true">${t('同构')}</span>` : null}
             ${mb.diy ? html`<span class="bpop__iso bpop__diy" data-diy="1" aria-hidden="true">${t('自选')}</span>` : null}
           <//>`;
         })}

@@ -408,6 +408,12 @@ history and the open points: DESIGN §32.14.25.
   over, or on the enemy's death or leak. An enemy in a form whose name is one of its modes' attacks in that
   mode and plays that mode's copies of its skills. A summon's skill — its record's, else the only one its unit has —
   plays like an operator's.
+- **Lock lines** (fork, 2026-11-27, `skills.js LOCK_LINES`, `skillfx.js _lockLines`): a LockTargetAbility's
+  `_lineEffect` (official client dump: LockTargetAbility `_buff`, `_lineEffect`, `m_lineRenderers`; index.json lists it
+  as the ability's `unclassified` effect) is drawn through the HitPoints of the units one src has locked — the carriers
+  of its `_buff` in b.snap `fxs` — while two or more hold it, in the src's outfit twin. 溯光星源 S3's LinkEnemy:
+  `halo2_skill_03_line_01` between her two locked enemies (`halo2_s_3_link`); before, no layer drew it. An outfit's own
+  mount points and the `by` rule: [OUTFITS.md](../OUTFITS.md) "Rendering".
 - **Lines and paths** (fork, 2026-11-11, `pathfx.js PathFx`, owned by `SkillFx`; its `PATH_BINDINGS`): the official
   line effects whose points the game supplies, which `skills.js` leaves unmapped ('path' / 'tiles'). A
   RangeLineEffectEmitter draws one line per closed outline of a tile set through the tile corners (`edgeLoops`; each
@@ -793,6 +799,11 @@ tags, no wash, no operator name (kept for screen readers); the name plate carrie
 ready state, the AI tag, 更换立绘 (icon only) and the host's swap / remove buttons, the chat mute last. One's own card is a
 mint ring around the whole card (read as 你), the host's a crown in a tab on its top edge (read as 创建者); one's own profile
 picture a dark quarter-circle with a pen in its corner, mint under the pointer. The solo room keeps the tall card.
+Nothing in the flow stands between the cards and the two bars but the spectator bar and the version notices: the lobby
+rules' button (`ui/lobbyRules.js RulesButton`) is in the bottom pill, left of the ⚙, lit with the count of the rules in
+force (a phone shows its icon), and 全部填满 (`room.fillBots`) is beside the empty seats' 添加 AI 队友, never in a Grand
+Alliance room (the user, 2026-12-11, after a rules row under the cards had made them smaller;
+test/ui/room-rules-button.e2e.test.js).
 On a short landscape phone (≤ 520 px tall, where 1rem is 40 px) the wide cards keep this layout at the screen's scale
 (the user, 2026-11-23: "adapt the room & grand alliance UI for mobile, I expect the current layout of PC is fine, just
 need correct scaling"; room.css): the gaps, the plate and the heading come down from the PC's px floors, the plate's text
@@ -866,6 +877,13 @@ the animated illustrations' own (`render/dynillust/framing.js`) — into `stills
 the live illustration does not jump), else the official box, else — no official match — the room framing by height, centred as
 there. The wide cards do not use it. No per-art number is hand-set. The review page's `&solo` shows the solo room (one operator
 a page).
+(fork, 2026-11-27) **A new outfit's art is framed like the others** (docs/OUTFITS.md "Adding outfits" step 5): Dark Proton and
+Beneath the Bark, added that day, showed unplaced until framed. Each step takes `--only <art file name>` and leaves every other
+entry as it is (`--official` used to clear the boxes of every art a partial frames file lacks), and the tool reads the art where
+`data/assets.json` puts it (`outfit/art2k/`; `--reframe` / `--reface` still looked in the retired `outfit/art/`).
+`card-art-framing.mjs --check` lists the full arts with no entry; fetch-assets prints it at its end. The check itself is
+`tools/assets/card-art-check.mjs` (Node built-ins only), so it ships in the player package with fetch-assets while the
+framing tool (sharp, puppeteer) stays author-only.
 Which pages (the user's choice of 2026-11-22, "automatic by card size"): each card measures its art window and wants half
 pages while it is drawn at most `HALF_MAX_SCALE` 1 device px per unit of the official 232 × 458 window (measured: there half
 kept 74–100 % of full's detail, above it 36–82 %), full above; the page uses full while any card wants full (the renderer's
@@ -1609,6 +1627,11 @@ to different operators and equipment. A record trimmed of its lineup needs no ve
 ids keep their meaning; names absent from the shown version's data fall back to their ids.
 The levels (`settle.js levelProgress` `season`), the lobby card and 成就统计 count one season (`recordsOfSeason`:
 第一期 = both act1autochess versions, 第二期 = both act2autochess).
+(fork, the user, 2026-12-11) A match with a lobby rule of category `cheat` on (shared/rules.js) counts in none of them
+(`ui/stats.js isCheatRecord`): it stays in the history with its replay, and only its finished Challenges still count.
+Risk tags, neutral and seeded rules count as usual. A browser remembers every lobby rule its player sets in a room of
+their own, cheats included, and applies them when they create the next one; a room they joined as a guest is never
+remembered and never gets them, not even once its owner leaves and they host it (`ui/lobbyRules.js restoreAction`).
 
 The guide shows 「玩法说明的图片来自第二期下半，「{version}」中部分规则不同」 for another version [ASSUMED: until the version
 notes page of M3]. Tests: `test/ui/versions.test.js`, `version-content.test.js`, `loadout-charid.test.js`,

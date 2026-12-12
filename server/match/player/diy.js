@@ -2,9 +2,10 @@
 // 2026-10-05) — the human's picks for the four DIY slots and what a slotted operator changes in the player's own state.
 //   * setDiy: the seat's picks when the match started (seats[].diy, server/lobby.js room.diy), re-checked against this
 //     match's data and kit registry (shared/protocol.js checkDiyPicks, server/sim/content/kits/index.js KITTED_CHARS) and
-//     fixed for the match — an out-of-match setting: a change during a match applies to the next one. Bots field no
-//     lobby 自选 piece [ASSUMED]; 规程 gives them one at 选择自编. `diy` = { [slotBaseId]: { charId, skillIndex,
-//     uniEquipId } } (frozen; uniEquipId null = none).
+//     fixed for the match — an out-of-match setting: a change during a match applies to the next one. A room's own seat
+//     setup never picks for a bot; a bot profile's own diyPicks tactic may (rlbot #197 I1, botTactics.js, Match.js);
+//     规程 gives every bot one at 选择自编.
+//     `diy` = { [slotBaseId]: { charId, skillIndex, uniEquipId } } (frozen; uniEquipId null = none).
 //   * the player's data view (diyGameData): with picks, `ps.gd` is a view of the match's GameData whose chess(id) is the
 //     composed 自选 record of a slotted slot, both forms (shared/diy.js diyRecord: the slot's identity — tier, price, sell
 //     price, the 3 → elite merge, status: E2 Lv1 skill rank 4 / E2 Lv60 rank 7 with the module at stage 1 at tier 5, 3 at
@@ -47,7 +48,7 @@
 
 import { KITTED_CHARS } from '../../sim/content/kits/index.js';
 import { checkDiyPicks } from '../../../shared/protocol.js';
-import { diyRecord, diySlot, diyTokenOwner, diyPool, diySlotIds, isPrototypePick } from '../../../shared/diy.js';
+import { diyRecord, diySlot, diyTokenOwner, diyPool, diySlotIds, isPrototypePick, modZRulePicks } from '../../../shared/diy.js';
 import { diyBringCap } from '../../../shared/diyBring.js';
 import { atPotential } from '../../../shared/potential.js';
 
@@ -159,16 +160,19 @@ export class PlayerDiy {
    * Fix the 自选 picks for the match (see the header): the seat's picks re-checked against this match's data and kits;
    * a slot whose record cannot be composed is left empty. With picks, `this.gd` becomes the player's data view.
    * @param {any} picks `{ [slotBaseId]: { charId, skillIndex?, uniEquipId? } | null }`
-   * @param {{ kitted?: Iterable<string>, allowBot?: boolean }} [opts] the operators with a kit (default: the registry's
-   *   KITTED_CHARS; tests may widen it to slot an operator whose kit is still being written). `allowBot` is the 规程
-   *   synthesis only — a lobby write still refuses a bot.
-   * @returns {boolean} false when the picks are malformed (nothing changes) or the player is a bot without allowBot
+   * @param {{ kitted?: Iterable<string>, allowBot?: boolean, bot?: boolean }} [opts] the operators with a kit (default: the
+   *   registry's KITTED_CHARS; tests may widen it to slot an operator whose kit is still being written). `allowBot` is the
+   *   规程 synthesis only — a lobby write still refuses a bot.
+   * @param {boolean} [opts.bot] (rlbot #197 I1) a bot seat's own picks (its profile's diyPicks, Match.js at setup);
+   *   without it (or allowBot) a bot's call changes nothing
+   * @returns {boolean} false when the picks are malformed (nothing changes) or the player is a bot without allowBot / bot
    */
-  setDiy(picks, { kitted = KITTED_CHARS, allowBot = false } = {}) {
-    if (this.isBot && !allowBot) return false;
+  setDiy(picks, { kitted = KITTED_CHARS, allowBot = false, bot = false } = {}) {
+    if (this.isBot && !allowBot && !bot) return false;
     const gd = this.m.gd;
     const data = gd.raw;
-    const res = checkDiyPicks(picks, { data, kitted });
+    // (Fish Edition) the lobby's Mod Z rule equips the Mod Z / W it has on: every pick of that operator fields it
+    const res = checkDiyPicks(modZRulePicks(picks, this.m.lobbyRules, data), { data, kitted });
     if (!res || !('ok' in res)) {
       this.m.log?.warn?.(`[match ${this.m.roomCode}] 自选 picks of ${this.playerId} ignored: ${res && res.detail}`);
       return false;

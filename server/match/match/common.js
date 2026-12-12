@@ -1,7 +1,7 @@
 // server/match/match/common.js — constants and small helpers shared by the Match method modules
 // (server/match/match/*.js); server/match/Match.js re-exports FLOW_TICKER_PRIORITY, DELAYS and BAND_TURN_SECONDS.
 
-import { layerGainRoom } from '../../../shared/constants.js';
+import { BOND_LAYER_CAP, layerGainRoom } from '../../../shared/constants.js';
 
 /**
  * Ticker priority of the remake's match-flow notices (隐秘核心已解锁, 联防阶段, a player out or gone): the official lines
@@ -48,11 +48,11 @@ export function applyTempLayers(gd, ps, result) {
  * hidden finish uses: unknown bonds, non-positive counts, and a bond already at BOND_LAYER_CAP add nothing and
  * dispatch nothing. `dispatch` is Match.dispatch.
  */
-export function commitBattleLayerGains(gd, ps, layerGains, dispatch) {
+export function commitBattleLayerGains(gd, ps, layerGains, dispatch, cap = BOND_LAYER_CAP) {
   for (const [bondId, n] of Object.entries(layerGains || {})) {
     if (!gd.bond(bondId) || (gd.regulationLayers && gd.bond(bondId).noStack) || !(n > 0)) continue;
     const before = ps.layers[bondId] || 0;
-    const add = layerGainRoom(before, Math.floor(n));
+    const add = layerGainRoom(before, Math.floor(n), cap);
     if (!(add > 0)) continue;
     ps.layers[bondId] = before + add;
     dispatch(ps, 'onLayers', { bondId, from: before, to: ps.layers[bondId], reason: 'battle' });

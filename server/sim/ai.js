@@ -814,6 +814,7 @@ export function updateEnemy(b, e, dt) {
     if (!bl.alive || !bl.deployed || bl.hidden || bl.s.flags.noBlock || bl.s.flags.sleep || ef.unblockable || ef.levitate || ef.fear) b._unblock(e);
     else return;
   }
+  // (a sliding enemy — pushed or pulled — is blocked where its slide ends, not on the way: _checkBlock)
   if (!e.hidden && b._checkBlock(e)) return;
   if (b.time < e.pauseUntil) return;
   // standing for an attack clip (attackStand, GitHub #58) or a 持续施法 (channel, SIM.md §移动): only the walking waits — a

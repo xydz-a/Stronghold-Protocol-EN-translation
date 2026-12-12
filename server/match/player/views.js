@@ -45,6 +45,7 @@ export class PlayerViews {
       ...(p.kind === 'item' ? this._itemProgressView(p) : {}),
       // the live numbers of the record's {showtag_value_N} texts (§37.201, showTags.js) — only 规程 records carry them
       ...(p.kind === 'chess' ? this._garrisonTagsView(p) : {}),
+      ...(p.kind === 'chess' && Array.isArray(p.grantedBonds) && p.grantedBonds.length ? { grantedBonds: p.grantedBonds.slice() } : {}),   // Mod Z Kal'tsit Esperanta
       count: p.kind === 'token' ? (p.count || 1) : 1,
       ownerUid: p.kind === 'token' ? p.ownerUid ?? null : null,
       // 皮肤: the prep board / hand / temp views carry it too, so a piece shows its appearance before it is deployed and

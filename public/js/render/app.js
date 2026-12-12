@@ -512,7 +512,7 @@ export async function createFieldView(host, options = {}) {
   // (fork, enemy sound audit) an enemy skill's impact effect starting: that skill's official impact sound
   ofx.onSpawn = (k) => ctx.audio?.fxKey?.(k);
   // (fork) a unit's official skin (index.json skins) for its sort depth (units.js skinPlaneDepth); undefined until the index is in
-  ctx.skinOfView = (v) => (wiring.idx ? wiring.skinOf(wiring.unitOf(v)) : undefined);
+  ctx.skinOfView = (v) => (wiring.idx ? wiring.skinOfView(v) : undefined);
   // Read the index only after the existing effects path loads it; role selection never calls ready()/index().
   ctx.skillAttackIndex = () => wiring.index;
   const pluginFx = new PluginFxPlayer({ P, layer: layers.vfxOver, assets, cam: () => cam, enabled: () => settings.officialFx !== 'off',
@@ -946,6 +946,13 @@ export async function createFieldView(host, options = {}) {
 
   // ---- prep -----------------------------------------------------------------------------------------------
 
+  /** An equipped item's pip for UnitView.setItems: its icon URL, or { url, cursed } for the Toxic Waste. */
+  function itemPip(id) {
+    const r = data.item(id);
+    const url = assets.itemIcon ? assets.itemIcon(r ? { trapId: r.trapId, iconId: r.iconId } : id) : null;
+    return r && r.cursed ? { url, cursed: true } : url;
+  }
+
   function pieceInfo(piece, area) {
     const kind = piece.kind;
     // board pieces face their stored dir (the server default RIGHT when absent), drawn through the prep field (mirrored
@@ -955,7 +962,7 @@ export async function createFieldView(host, options = {}) {
       const rec = data.item(piece.id);
       const tier = rec?.tier || piece.tier || 1;
       const url = assets.itemIcon ? assets.itemIcon(rec ? { trapId: rec.trapId, iconId: rec.iconId } : piece.id) : null;
-      return { kind: 'item', defId: piece.id, icon: url, color: (piece.golden || rec?.isGolden) ? 0xffc600 : TIER_COLORS[tier] || TIER_COLORS[1] };
+      return { kind: 'item', defId: piece.id, icon: url, color: (piece.golden || rec?.isGolden) ? 0xffc600 : TIER_COLORS[tier] || TIER_COLORS[1], cursed: !!rec?.cursed };
     }
     if (kind === 'token') {
       const rec = data.token(piece.id);
@@ -1121,7 +1128,7 @@ export async function createFieldView(host, options = {}) {
       if (v instanceof UnitView) v.bench = e.area === 'hand' && info.kind === 'op';
       if (v.setCount) v.setCount(e.piece.kind === 'token' ? e.piece.count : 0);
       if (v.setItemProgress) v.setItemProgress(pieceItemProgress(e.piece));
-      if (v.setItems) v.setItems(Array.isArray(e.piece.items) ? e.piece.items.map((it) => { const r = data.item(it?.id); return assets.itemIcon ? assets.itemIcon(r ? { trapId: r.trapId, iconId: r.iconId } : it?.id) : null; }) : []);
+      if (v.setItems) v.setItems(Array.isArray(e.piece.items) ? e.piece.items.map((it) => itemPip(it?.id)) : []);
       v._showFacing = e.area === 'board';
       // the stored facing (a piece held by the direction step shows the wheel's preview instead)
       if (e.area === 'board' && info.dir && !held.has(e.uid) && typeof v.setDir === 'function') v.setDir(info.dir);
@@ -1229,7 +1236,7 @@ export async function createFieldView(host, options = {}) {
       if (info.dir && typeof v.setDir === 'function') v.setDir(info.dir);
       v._showFacing = true;
       if (v.setItems && Array.isArray(info.items) && info.items.length) {
-        v.setItems(info.items.map((it) => { const r = data.item(it); return assets.itemIcon ? assets.itemIcon(r ? { trapId: r.trapId, iconId: r.iconId } : it) : null; }));
+        v.setItems(info.items.map((it) => itemPip(it)));
       }
       views.set(info.id, v);
     }
@@ -1858,7 +1865,7 @@ export async function createFieldView(host, options = {}) {
     const tier = rec?.tier || info.tier || 1;
     return { ...info,
       icon: assets.itemIcon ? assets.itemIcon(rec ? { trapId: rec.trapId, iconId: rec.iconId } : info.defId) : null,
-      color: (info.golden || rec?.isGolden) ? 0xffc600 : TIER_COLORS[tier] || TIER_COLORS[1] };
+      color: (info.golden || rec?.isGolden) ? 0xffc600 : TIER_COLORS[tier] || TIER_COLORS[1], cursed: !!rec?.cursed };
   }
 
   // (fork) a device drawn with its own enemy model (tiles.js deviceModelOf: 寻宝人's “模拟宝藏”)
@@ -1875,7 +1882,7 @@ export async function createFieldView(host, options = {}) {
     // a teammate's operator shows its equipped items like the own prep bench does (item pips; user playtest #2:
     // at the unit, not only in the detail card) — prep surfaces only, the battle HUD stays as it is
     if (v.setItems && battleMeta?.prep && Array.isArray(info.items) && info.items.length) {
-      v.setItems(info.items.map((it) => { const r = data.item(it); return assets.itemIcon ? assets.itemIcon(r ? { trapId: r.trapId, iconId: r.iconId } : it) : null; }));
+      v.setItems(info.items.map((it) => itemPip(it)));
     }
     v.setWorld(info.x, info.y, 0);
     v._seen = false;
@@ -2152,8 +2159,11 @@ export async function createFieldView(host, options = {}) {
     // destination: its `displace` fx is due only when renderT reaches that snapshot, and by then sample() has already
     // lerped (≤ teleport) or snapped the enemy most of the way — no frames in between (PR #380). The fx are still queued
     // here (processEvents took only those ≤ renderT); the view holds until `at`, then eases into the sim's position.
+    // The look-ahead runs half a ms past that snapshot: its time is rounded to the ms (battle/events.js snapshot) while
+    // the local feed stamps its events with the sim's exact time (battle/simHost.js), so on a tick whose time rounds
+    // down (n/30 s: 3.0333… → 3.033) the push's fx lay just past the snapshot and the enemy jumped most of the way.
     slideAt = interp.nextSnapT(renderT);
-    if (slideAt > renderT) interp.forEachUpcoming(renderT, slideAt, startSlide);
+    if (slideAt > renderT) interp.forEachUpcoming(renderT, slideAt + 0.0005, startSlide);
     interp.sample(renderT, sample);
     for (const [id, s] of sample) {
       let v = views.get(id);
@@ -2358,6 +2368,8 @@ export async function createFieldView(host, options = {}) {
       if (leader && !leaderHidden) leader.view.update(udt, cam, clock);
       tiles.update(dt);
       fx.update(udt);
+      const sh = fx.worldShakeOffset();
+      world.position.set(sh.x, sh.y);
       stepClipBounds(clipBoundsBudget(workRaw));   // (fork) a larger share of a slow frame (its own sampling not counted)
       sampledMs = clipBoundsSpentMs();
       impostors.flush();

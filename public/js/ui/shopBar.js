@@ -40,6 +40,7 @@ import { mountThemeCharacter } from './themeCharacter.js';
 import { themeCharacterKey } from '../../../shared/uiTheme.js';
 import { regLook, regulationCharacter, regChromeUrls, regChromeStyle, regChromeTheme, regUpgradeModel, regShopCardFaceModel, regShopEmptyCardModel, regShopBackdropModel, regTierViImageStyle, prefabCssRotation } from './regHud.js';
 import { usePrefabPack } from './prefab/view.js';
+import { DeckModal } from './deck.js';
 import { t } from '../../../shared/i18n.js';
 import { itemText } from './showTags.js';
 
@@ -591,7 +592,9 @@ function useRegFit(clusterRef, on) {
 }
 
 export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onCollapse, onBuy, onLevel, onRefresh, onFreeze, onDetail, onDetailClose, onRefuse, barRef,
-  reward = null, onReward, onRewardLater, onArm = null, offBonds = null }) {
+  reward = null, onReward, onRewardLater, onArm = null, offBonds = null, round = null, onDeck = null }) {
+  // (fork, GitHub #132) standalone fallback state when ShopBar is rendered without a screen-level DeckModal owner
+  const [deckOpen, setDeckOpen] = useState(false);
   const settings = useSettings();
   const themeCharacter = themePack(settings?.uiTheme)?.character || null;
   // the 规程 shop in 规程, and in every version with 乌萨斯齐心团 / 可露希尔 (§37.206)
@@ -687,6 +690,7 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
     </div>`;
   }
 
+  const openDeck = () => (onDeck ? onDeck() : setDeckOpen(true));
   const hk = { refresh: hotkeyLabelOf('refresh'), freeze: hotkeyLabelOf('freeze') }; // the player's keys (设置 → 快捷键)
   if (reg) {
     const shown = regulationCharacter(groups, themeCharacter);
@@ -758,9 +762,12 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
     </section><//>`;
   }
 
-  return html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} ref=${barRef} aria-label=${t('调度中心')}>
+  const bar = html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} ref=${barRef} aria-label=${t('调度中心')}>
     <div class="shopbar__tools">
       <span class="shopbar__remain">${t('剩余可放置角色：')}<b class=${cx('num', remaining === 0 && 't-orange')}>${remaining}</b></span>
+      <button type="button" class="toolbtn toolbtn--deck" data-testid="shop-deck" onClick=${openDeck} title=${t('查看共享牌库里每位干员还剩几张')}>
+        <${Icon} name="cardCompact" /><span>${t('牌库')}</span>
+      </button>
       <button type="button" class=${cx('toolbtn', 'toolbtn--ice', frozen && 'is-on')} disabled=${!!frzReason} onClick=${onFreeze}
         title=${frzReason || (frozen ? t('解冻商店 · {key}', { key: hk.freeze }) : t('冻结商店（下回合保留） · {key}', { key: hk.freeze }))}>
         <${Img} src=${uiUrl(data.get('assets'), frozen ? 'shopPanel/frozen_icon2' : 'shopPanel/frozen_icon')} class="toolbtn__img" fallback=${html`<${Icon} name="snow" />`} />
@@ -808,4 +815,7 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
       </div>
     </div>
   </section><//>`;
+  // Mount DeckModal outside <section class="shopbar"> so .gm__hud > .shopbar (pointer-events: none; transform) never traps it (#78).
+  if (onDeck) return bar;
+  return html`${bar}<${DeckModal} open=${deckOpen} round=${round} onClose=${() => setDeckOpen(false)} />`;
 }

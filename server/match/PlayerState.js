@@ -159,6 +159,8 @@ export class PlayerState {
     this.isBot = !!seat.isBot;
     // (fork) the profile icon (a known id, server/lobby.js avatarOf; m.public players[].avatar)
     this.avatar = !this.isBot && typeof seat.avatar === 'string' ? seat.avatar : null;
+    // (fork, GitHub #118) the public name this player opted in to have in the match record (records.js finishRecord)
+    this.publicName = !this.isBot && typeof seat.publicName === 'string' && seat.publicName ? seat.publicName : null;
     this.connected = this.isBot ? true : !!seat.connected;
     this.left = false;
     this.autoplay = false;
@@ -204,6 +206,8 @@ export class PlayerState {
      * @type {string[]|null}
      */
     this.diyBring = null;
+    /** (fork, #192) the charIds of the 自选 picks this player took into ANY battle (battleInput): the result's `customSeen`; a pick taken off for the boss still counts */
+    this.diyEver = new Set();
     // A modded room's content list (Match.diyKitted) is what the lobby already accepted. Without it setDiy
     // keeps the vanilla kit list and drops a plugin operator with no error (checkDiyPicks is lenient).
     // Bots have no lobby roster; 规程 synthesizes one at 选择自编. They read a human's composed records once setDiy
@@ -272,6 +276,10 @@ export class PlayerState {
       bossDamage: 0, lpLost: 0, buys: 0, sells: 0, perfectRounds: 0, fundsGained: 0, healing: 0,
       // 完美连胜 (§37.148): the rounds in a row this player settled without an LP loss, now (0 after a loss)
       perfectStreak: 0,
+      /** rlbot #197 I2: per-operator damage in a Final Assault / Hidden Core round (bossRounds.js _finishFinal),
+       * one entry per boss round reached: { round, hidden, units: fields.js unitStats shape }. [] on a game
+       * that never reached a boss round. */
+      faUnitStats: [],
     };
     this.eliminatedRound = null;
     this.creditedKills = 0;

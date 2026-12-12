@@ -391,7 +391,7 @@ test('§20.15 wiring: the game screen feeds the strip, the popup and the detail 
   // a teammate's chips read the same live and temporary layers as the popup they open (the 规程 stage can count layers, §37.341)
   assert.match(src, /const detailBonds = detailOwner === strip\.ownerId \? stripBonds : playerBonds\(\{ pub, priv, myId, ownerId: detailOwner, live: liveLayers, temporary: tempLayersSnapshot \}\)/);
   assert.match(src, /onBond=\$\{\(id\) => openBond\(id, detailOwner, 'detail'\)\}/, 'a card\'s chip opens the same owner\'s bond as its chips show');
-  assert.match(src, /onMember=\$\{\(id, items, standInFor, diy\) => \{[\s\S]*?setDetail\(\{ kind: 'chess', id, owner: bondPop\.ownerId, items: items \|\| null, standInFor: standInFor \|\| null, diy: diy \|\| null \}\);/,
+  assert.match(src, /onMember=\$\{\(id, items, standInFor, diy, grantedBonds\) => \{[\s\S]*?setDetail\(\{ kind: 'chess', id, owner: bondPop\.ownerId, items: items \|\| null, standInFor: standInFor \|\| null, diy: diy \|\| null, grantedBonds: grantedBonds \|\| null \}\);/,
     'a member card keeps the popup\'s player (and a 变形同构体 row\'s items, a 补位 row\'s standInFor, a teammate\'s 自选 row\'s pick)');
   assert.match(src, /openId=\$\{bondPop && bondPop\.ownerId === strip\.ownerId \? bondPop\.bondId : null\}/, 'the strip marks only its own owner\'s popup');
   assert.match(src, /setBondOpen\(\(b\) => \(b && \(b\.from === 'strip' \|\| b\.from === 'info'\) \? null : b\)\)/, 'a strip or 本局信息 popup closes when the strip changes hands');
