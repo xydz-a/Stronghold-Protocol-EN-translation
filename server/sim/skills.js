@@ -20,7 +20,8 @@
 //   strictly contains the unit's own range checks the DEFAULT condition on that larger range (trigger grid = the running
 //   range, grown by the unit's permanent rangeExtend unless the skill ignores 攻击距离), every tick, no attack needed —
 //   an enemy the unit can target there (or one it blocks), a heal skill an injured ally;
-//   TAKE_DAMAGE (ready + just took a hit: 重装 "不受技能范围影响，受到伤害时释放技能"), SP_FULL/ALWAYS (as soon as ready),
+//   TAKE_DAMAGE (ready + a hit about to land — the fork casts it before the damage, officially just after: onAboutToBeHit;
+//   重装 "不受技能范围影响，受到伤害时释放技能"), SP_FULL/ALWAYS (as soon as ready),
 //   CUSTOM_RANGE (enemy inside the custom trigger grid), SEARCH (an enemy inside the INITIAL range, checked every tick
 //   without waiting for an attack: "不受基础策略影响，在初始攻击范围内存在敌人时释放技能" — not any enemy on the field,
 //   which burnt the skill on enemies that had just spawned), GDGLOW_SKILL_2 ("全场存在可选目标时释放技能": a targetable
@@ -608,6 +609,21 @@ export class SkillRuntime {
   onDamaged() {
     if (this.noSkill) return;
     if (this.spType === 'hurt' && !(this.active && this.isTimed)) this.gainSp(1, 'hurt');
+    this._takeDamageCast();
+  }
+
+  /**
+   * (fork) TAKE_DAMAGE before a hit (attack/hit.js, after the `hit` step, before the damage is calculated): a ready skill
+   * opens on the hit about to land, so that hit already meets its buffs. The owner's deliberate deviation (2026-12-13):
+   * officially the skill opens once the hit has landed, so the first enemy attack on a waiting 重装 always went through
+   * unshielded. A hit that fills the SP still opens it right after (onDamaged).
+   */
+  onAboutToBeHit() {
+    if (this.noSkill) return;
+    this._takeDamageCast();
+  }
+
+  _takeDamageCast() {
     if ((this.rule === 'TAKE_DAMAGE' || this._alsoHas('TAKE_DAMAGE')) && this.ready && !this.pending && !(this.active && this.isTimed) && this.unit.canAct && !this.unit.s.flags.silence && !this._opCooling()) {
       this.activate('TAKE_DAMAGE');
     }

@@ -42,6 +42,14 @@ export function resolveDamage(battle, ctx) {
     ts = target.s; // handlers may have changed the target's buffs (fragile, invulnerable, dodge…): never use stale stats
     if (ts.flags.invulnerable || sleepBlocks(target, hs, dmg)) return 0;
   }
+  // (fork, the owner's deviation of 2026-12-13) a ready TAKE_DAMAGE skill opens before this hit is calculated, so the hit
+  // meets its buffs (skills.js onAboutToBeHit); the same hits as the after-hit check below (health.js)
+  if (target.side === 'ally' && target.skill && !dmg.noSp && battle._skills.onAboutToBeHit) {
+    battle._skills.onAboutToBeHit(target);
+    if (!target.alive || !target.deployed) return 0;
+    ts = target.s;
+    if (ts.flags.invulnerable || sleepBlocks(target, hs, dmg)) return 0;
+  }
   // PRTS 伤害分类: precomputed damage omits the source calculation event; resolved damage omits calculation.
   // Target-side pre-calculation effects remain part of computing a precomputed ATK input (e.g. Logos's mark).
   if (dmg.calculation !== 'resolved') {

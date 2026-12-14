@@ -1263,7 +1263,10 @@ flag alters movement or 失衡.
   `grid`) = an attack interval ready **and** such an ally on the grid, without requiring an enemy:
   the cast replaces that attack with a heal (塞雷娅 / 黍 S1, ≤ half HP). The check follows cooldown decrement
   and control/disarm checks, preserving the same cadence with or without enemies; a cast whose ally condition fails before that attack is withdrawn, its charge returned;
-  `TAKE_DAMAGE` — ready and just hit (重装: "不受技能范围影响，受到伤害时释放技能"; in the data every MANUAL 重装 skill but
+  `TAKE_DAMAGE` — ready and a hit about to land: the fork opens it after the hit's `hit` step and before its damage is
+  calculated, so that hit meets the skill's buffs (the owner's deviation of 2026-12-13, skills.js `onAboutToBeHit`;
+  officially it opens once the hit has landed); a hit that fills the SP opens it right after that hit, as before
+  (重装: "不受技能范围影响，受到伤害时释放技能"; in the data every MANUAL 重装 skill but
   the six of DESIGN §21.29 — 深巡 / 雷蛇 S2, 号角 S2 / S3, 灰毫 S1 / S2 — which are `DEFAULT`, a deliberate deviation (深巡
   S2 then `ACTIVE_RANGE` on its 3-2), and 余 S2 厚礼上宾, `SKILL_RANGE` on its own x-1 since DESIGN §22.10);
   `SP_FULL` (`ALWAYS`) — immediately (the client's ALWAYS checks no range, but a CastSkill whose prefab has a skill

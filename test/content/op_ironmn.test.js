@@ -459,3 +459,20 @@ test('铁钳号·原型机: enemies never select it (a ranged enemy beside it sh
     done(h);
   }
 });
+
+test('(fork) 铁钳号·原型机 chain: its splash reaches the other 铁钳号 within 1.1 of the target (enemy-camp summons) — no damage, +1 SP each; never itself (the owner, 2026-12-13)', () => {
+  const { h, devs } = field({ tier: 6, elite: true, skill: 2, row: 12, col: 3, pieces: [[10, 5], [9, 7]] });
+  const [a, b] = devs;
+  h.spawn('enemy_dummy', { pos: [10, 7] });   // a's first enemy, 1 tile from b
+  const hits = [];
+  h.b.on('hit', (c) => { if (c.source === a && (c.target === a || c.target === b)) hits.push(c.target); });
+  const bHp = b.hp;
+  a.skill.gainSp(99);
+  assert.ok(h.runUntil(() => a.skill.activations === 1, 1), 'a casts');
+  const b0 = b.skill.sp;
+  h.run(1);
+  assert.deepEqual(hits, [b], 'the splash reaches b, never a itself');
+  assert.equal(b.hp, bHp, 'b takes nothing');
+  assert.ok(b.skill.sp >= b0 + 1 - 1e-9, `b +1 SP: ${b0} → ${b.skill.sp}`);
+  done(h);
+});

@@ -305,6 +305,13 @@ export default {
                     if (e === target || !e.alive) continue;
                     battle.dealDamage(unit, e, { amount: atk * atkScale2, type: 'phys', isSkill: true, tags: ['summon', 'skill'] });
                   }
+                  // the other 铁钳号 within the splash (enemy-camp summons like the enemies it hits: "该召唤物阵营为敌方"): their
+                  // trait cancels the damage and gives them 1 SP, so devices standing together charge each other (the owner,
+                  // 2026-12-13). [ASSUMED] never itself; any player's device.
+                  for (const d of battle.allyTargetsInRadius(cx, cy, CRAB_SPLASH, owner)) {
+                    if (d === unit || d === target || !d.alive) continue;
+                    battle.dealDamage(unit, d, { amount: atk * atkScale2, type: 'phys', isSkill: true, tags: ['summon', 'skill'] });
+                  }
                 }
                 battle.fx('aoe', { x: cx, y: cy, radius: CRAB_SPLASH, id: unit.id, skill: 'ironmn:crab' });
               } });
