@@ -151,7 +151,7 @@ test('--gamedata-commit downloads every file from that commit into <cache>@<sha>
   assert.ok(fetch.requests().every((u) => u.startsWith(`${BASE}${SHA}/zh_CN/gamedata/`)), 'the lower-cased commit, never master or a pin');
   assert.deepEqual(readdirSync(dir).filter((n) => n.startsWith('cache')), [`cache@${SHA}`], 'not <cache>/ (master) nor <cache>@<pin>/');
   assert.deepEqual(filesUnder(`${cache}@${SHA}`), expected);
-  assert.match(r.stdout, new RegExp(`note: --gamedata-commit ${SHA} replaces the pins of tools/versions/act2autochess\\.mjs \\(default 17759cc8, character 08ba2aea\\)`));
+  assert.match(r.stdout, new RegExp(`note: --gamedata-commit ${SHA} replaces the pins of tools/versions/act2autochess\\.mjs \\(default 17759cc8, character 9a712102, terms 9aeb1e8b\\)`));
 
   fetch.reset();
   assert.match(run(args, { preload: fetch.preload }).stdout, /building…/);

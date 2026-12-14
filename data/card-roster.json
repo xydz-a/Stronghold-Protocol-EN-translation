@@ -190,7 +190,7 @@
 {"charId":"char_4147_mitm","name":"渡桥","appellation":"Mitm","rarity":5,"golden":true,"periods":["act3autochess@V3_1","act3autochess@V3_1_1"]},
 {"charId":"char_4148_philae","name":"菲莱","appellation":"Philae","rarity":5,"golden":true,"periods":["act1autochess@V1_1","act1autochess","act2autochess@V2_1","act2autochess"]},
 {"charId":"char_4151_tinman","name":"锡人","appellation":"Tin Man","rarity":5,"golden":true,"periods":["act1autochess@V1_1","act1autochess","act2autochess@V2_1","act2autochess","act3autochess@V3_1","act3autochess@V3_1_1"]},
-{"charId":"char_4152_morphs","name":"莫菲丝","appellation":"Morpheus","rarity":6,"golden":false,"periods":["act3autochess@V3_1_1"]},
+{"charId":"char_4152_morphs","name":"莫菲丝","appellation":"Morpheus","rarity":6,"golden":false,"periods":["act2autochess","act3autochess@V3_1_1"]},
 {"charId":"char_4162_cathy","name":"凯瑟琳","appellation":"Catherine","rarity":5,"golden":true,"periods":["act2autochess@V2_1","act2autochess","act3autochess@V3_1","act3autochess@V3_1_1"]},
 {"charId":"char_4163_rosesa","name":"瑰盐","appellation":"Rose Salt","rarity":5,"golden":true,"periods":["act1autochess@V1_1","act1autochess","act2autochess@V2_1","act3autochess@V3_1","act3autochess@V3_1_1"]},
 {"charId":"char_4165_ctrail","name":"云迹","appellation":"Contrail","rarity":4,"golden":true,"periods":["act3autochess@V3_1","act3autochess@V3_1_1"]},

@@ -48,7 +48,7 @@ test('data/card-roster.json is what the version data gives, byte for byte (else:
 });
 
 // (fork) 丰川祥子 char_4182_oblvns is in the default's and both 规程 pools (docs/DATA.md diyExcludedTeams): one row more
-test('each period\'s rows are exactly its card candidates (188 / 182 / 167 / 166 / 201 / 203), 254 in all', async () => {
+test('each period\'s rows are exactly its card candidates (189 / 182 / 167 / 166 / 201 / 203), 254 in all', async () => {
   const roster = readRoster();
   const counts = {};
   for (const src of await sources()) {
@@ -58,7 +58,8 @@ test('each period\'s rows are exactly its card candidates (188 / 182 / 167 / 166
     counts[src.id] = got.length;
   }
   // 第三期下半 (2026-12-02): 镜匠, 截云 and 莫菲丝 (自选) are new, 矩 and 乌有 left its pool (still 第三期上半's)
-  assert.deepEqual(counts, { act2autochess: 188, 'act2autochess@V2_1': 182, act1autochess: 167, 'act1autochess@V1_1': 166, 'act3autochess@V3_1': 201, 'act3autochess@V3_1_1': 203 });
+  // (fork) 第二期下半 gains 莫菲丝 with the CN 2.8.01 operator tables (YuriRestia 2026-12-12)
+  assert.deepEqual(counts, { act2autochess: 189, 'act2autochess@V2_1': 182, act1autochess: 167, 'act1autochess@V1_1': 166, 'act3autochess@V3_1': 201, 'act3autochess@V3_1_1': 203 });
   assert.equal(roster.operators.length, 254);
   assert.equal(parseCardRoster(roster).ids.size, 254, 'every committed row parses');
   assert.ok(roster.operators.every((o) => isCharId(o.charId)), 'every row passes room.card\'s wire check (shared/protocol.js isCharId)');
