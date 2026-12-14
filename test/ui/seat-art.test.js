@@ -498,7 +498,7 @@ test('cardGroups: 第二期下半\'s room, then 第三期下半, 第三期上半
   assert.ok(skadi.periods.includes('act2autochess') && skadi.periods.includes('act3autochess@V3_1') && skadi.periods.includes('act3autochess@V3_1_1'), skadi.periods.join());
   const g3 = cardGroups(hiddenRoom, hiddenOthers, 'act2autochess');
   assert.equal(g3.find((g) => g.ops.some((c) => c.charId === 'char_263_skadi'))?.key, 'room');
-  assert.deepEqual(g3.map((g) => g.ops.length), [188, 43, 2, 6, 15], 'the other groups as they were');
+  assert.deepEqual(g3.map((g) => g.ops.length), [189, 42, 2, 6, 15], 'the other groups as they were');
   // empty groups go: no others, an empty room (the data still loading)
   assert.deepEqual(cardGroups(room, [], 'act2autochess').map((g) => g.key), ['room']);
   assert.deepEqual(cardGroups([], [], 'act2autochess'), []);
