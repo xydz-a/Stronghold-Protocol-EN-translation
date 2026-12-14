@@ -359,10 +359,10 @@ test('rosterOperators: the roster\'s operators the room lacks, as picker records
     const [a, b] = [others[i - 1], others[i]];
     assert.ok(a.rarity > b.rarity || (a.rarity === b.rarity && a.zh.localeCompare(b.zh, 'zh') <= 0), `${a.charId} before ${b.charId}`);
   }
-  // (fork) 莫菲丝 is in the room's own list since the default data fields her (CN 2.8.01 tables, YuriRestia 2026-12-12);
-  // the others still start at 6★
+  // (fork) 莫菲丝, the one 6★ only 第三期下半 listed, is in the room's own list since the default data fields her (CN 2.8.01
+  // tables, YuriRestia 2026-12-12): the others start at 5★ now, the whole roster still at 6★
   assert.ok(exclude.has('char_4152_morphs'));
-  assert.equal(others[0].rarity, 6);
+  assert.equal(others[0].rarity, 5);
   assert.equal(rosterOperators(ROSTER)[0].rarity, 6);
   // a 自选-only operator of another period draws its E1 art (golden false), as in its own period's room
   const golden = new Map(ROSTER.operators.map((o) => [o.charId, o.golden]));
@@ -479,7 +479,9 @@ test('cardGroups: 第二期下半\'s room, then 第三期下半, 第三期上半
   assert.ok(groups.find((g) => g.key === 'act2autochess@V2_1').ops.some((c) => c.charId === 'char_344_beewax'));
   // newest period wins: 摆渡人 is in both 规程 halves, so she sits in 第三期下半; 矩 and 乌有 left that half
   assert.ok(groups.find((g) => g.key === 'act3autochess@V3_1_1').ops.some((c) => c.charId === 'char_4166_varkis'));
-  for (const id of ['char_4152_morphs', 'char_4169_caledo', 'char_4078_bdhkgt']) {
+  // (fork) 莫菲丝 sits in the room's group (the default data fields her)
+  assert.ok(groups[0].ops.some((c) => c.charId === 'char_4152_morphs'));
+  for (const id of ['char_4169_caledo', 'char_4078_bdhkgt']) {
     assert.ok(groups.find((g) => g.key === 'act3autochess@V3_1_1').ops.some((c) => c.charId === id), id);
   }
   assert.deepEqual(groups.find((g) => g.key === 'act3autochess@V3_1').ops.map((c) => c.charId), ['char_4221_ju', 'char_455_nothin']);
