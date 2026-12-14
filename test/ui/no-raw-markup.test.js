@@ -1,4 +1,4 @@
-// Render guard (Node fake DOM, zero browser needed): ensures RulesDialog (all 5 tabs incl. Mod Z) and UpdateNews
+// Render guard (Node fake DOM, zero browser needed): ensures RulesDialog (all 6 tabs incl. Mod Z) and UpdateNews
 // render rich text without leaking raw markup tags (<$...>, <@...</>) or stale `(draft)` labels (#253, #254, #255, #256).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -112,7 +112,7 @@ function installFakeDom() {
 const RAW_MARKUP = /<[@$]|<\/>/;
 const flushEffects = () => new Promise((r) => setTimeout(r, 15));
 
-test('RulesDialog (all 5 tabs incl. Mod Z) and UpdateNews render zero raw markup tags and zero (draft) labels', async () => {
+test('RulesDialog (all 6 tabs incl. Mod Z) and UpdateNews render zero raw markup tags and zero (draft) labels', async () => {
   const doc = installFakeDom();
   globalThis.fetch = async (url) => {
     const name = String(url).split('/').pop();
@@ -148,7 +148,7 @@ test('RulesDialog (all 5 tabs incl. Mod Z) and UpdateNews render zero raw markup
   await flushEffects();
 
   const tabBtns = mount.querySelectorAll('[role=tab]');
-  assert.equal(tabBtns.length, 5);
+  assert.equal(tabBtns.length, 6);   // (fork) + 对局 (battleSpeed)
   for (const btn of tabBtns) {
     btn.dispatch('click');
     await flushEffects();

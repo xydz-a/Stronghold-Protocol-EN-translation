@@ -60,7 +60,7 @@ const WITH_SUBWAVE_ENEMIES = Object.freeze([SEASON_COVENANT_2, 'act3autochess'])
 /**
  * The rules, in the order the room screen lists them. `stacks` (a Risk tag chain): each level adds to the ones below it,
  * which stay in force (the sim reads `> 0` for level 1's part); otherwise a chain's level replaces the ones below.
- * @type {ReadonlyArray<{ key: string, type: string, category: string, options?: string[], risk?: number[], nodes?: (string|null)[], parent?: number[], stacks?: boolean, seasons?: readonly string[] }>}
+ * @type {ReadonlyArray<{ key: string, type: string, category: string, options?: readonly string[], risk?: number[], nodes?: (string|null)[], parent?: number[], stacks?: boolean, seasons?: readonly string[] }>}
  */
 export const RULES = Object.freeze([
   // cheats
