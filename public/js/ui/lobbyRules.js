@@ -1,6 +1,7 @@
 // Custom Lobby Modifications in the room (shared/rules.js): the bottom pill's rules button counts the rules in force and its
 // tooltip lists them and how a result will be labelled ("WITH CHEATS" for a cheat, "seeded" for a chosen map or chosen
 // bans); it opens the dialog (the host edits, the others read), grouped by category:
+//   对局 (pace)            (fork) battle speed 2× (original) / 3× / 4× / 6×, battles only
 //   作弊 (cheats)          +2 Deployment Limit, +2 Funds, untimed (co-op only)
 //   盟约模组 (modules)      拉特兰 A / B, 维多利亚 A / C — A is the original effect
 //   盟约调整 (rebalanced)   塑心 also in 迅捷 and 助力; 煌 in 凯瑟琳's shop slot
@@ -13,7 +14,7 @@ import { html, Button, Modal, Icon, Tooltip, Tabs } from './components.js';
 import { BondGlyph, RichText } from './gameComponents.js';
 import { data, useData } from '../data.js';
 import { DEFAULT_RULES, RULE_EXTRA_DEPLOY, RULE_EXTRA_FUNDS, RULE_BIG_STACK_CAP, BOSS_HIT_LIMIT, modeIdFor } from '../../../shared/constants.js';
-import { rulesInForce, ruleLabels, ruleOf, RULES, ruleRisk, tagParent, normalizeRules, ruleOffered } from '../../../shared/rules.js';
+import { rulesInForce, ruleLabels, ruleOf, RULES, ruleRisk, tagParent, normalizeRules, ruleOffered, BATTLE_SPEEDS } from '../../../shared/rules.js';
 import { roomVersion, seasonOf } from '../versions.js';
 import { loadPref, savePref } from '../store.js';
 import { VIRTUOSA, BLAZE, CC, ISO_PLUS, LATERANO_B_TEXT, LATERANO_B_LIST, VICTORIA_C_TEXT, TOXIC_WASTE_NAME } from '../../../shared/ruleData.js';
@@ -54,6 +55,24 @@ function IsoPlusChoice({ rules, editable, onSet, season = null }) {
   </div>`;
 }
 
+/** (fork) Battle speed: the original 2× or faster; battles only (shared/rules.js battleSpeed). */
+function BattleSpeedChoice({ rules, editable, onSet, season = null }) {
+  if (!ruleOffered('battleSpeed', season)) return null;
+  const v = rules.battleSpeed ?? BATTLE_SPEEDS[0];
+  const name = t('战斗速度');
+  return html`<div class="rules-row">
+    <div class="rules-mod">
+      <b>${name}</b>
+      <div class="rules-seg" role="radiogroup" aria-label=${name}>
+        ${BATTLE_SPEEDS.map((o) => html`<button key=${o} type="button" role="radio" aria-checked=${v === o ? 'true' : 'false'}
+          class=${cx('rules-seg__opt', v === o && 'is-active')} data-rule="battleSpeed" data-value=${o} disabled=${!editable}
+          onClick=${() => onSet({ battleSpeed: o })}>${o === BATTLE_SPEEDS[0] ? t('{n}×（原版）', { n: o }) : `${o}×`}</button>`)}
+      </div>
+    </div>
+    <p class="rules-row__desc">${t('加快每场作战（包括联防、最终攻势和隐秘核心），便于练习站位；休整期、商店和各项选择的计时不变')}</p>
+  </div>`;
+}
+
 /** The short label of a rule in force (the strip, the result screen). */
 export function ruleLabel(key, rules) {
   const v = rules?.[key];
@@ -74,6 +93,7 @@ export function ruleLabel(key, rules) {
     case 'victoriaMod': return t('{bond}模组 {m}', { bond: bondName('victoriaShip'), m: v });
     case 'virtuosaBonds': return t('{name}加入{a}与{b}', { name: chessName(VIRTUOSA.ids[0], VIRTUOSA.ids[0]), a: bondName('swiftShip'), b: bondName('deputShip') });
     case 'autoAward': return t('自动授予无影响的风险标签');
+    case 'battleSpeed': return t('战斗速度 {n}×', { n: v });
     case 'blaze': return t('{name}代替{old}', { name: data.get('backups')?.units?.[BLAZE.charId]?.name || BLAZE.charId, old: (data.lookupBase('chess', BLAZE.slot.a)?.name || BLAZE.slot.a) });
     case 'stage': return t('指定战场：{name}', { name: data.lookup('stages', v)?.name || v });
     case 'bans': return t('指定禁用盟约：{list}', { list: (v || []).map(bondName).join(t('、')) });
@@ -710,6 +730,7 @@ const RULE_TABS = Object.freeze([
   { id: 'cheat', keys: ['extraDeploy', 'extraFunds', 'bigStacks', 'noHitLimit', 'doubleLp', 'tierStart', 'boosterPack', 'itemBoosterPack', 'untimed'] },
   { id: 'modZ', keys: ['modZ'] },
   { id: 'bonds', keys: ['lateranoMod', 'victoriaMod', 'virtuosaBonds', 'blaze'] },
+  { id: 'pace', keys: ['battleSpeed'] },
   { id: 'seeded', keys: ['stage', 'bans'] },
   { id: 'risk', keys: null },   // every `risk` rule
 ]);
@@ -728,7 +749,7 @@ export function RulesDialog({ open, onClose, room, rules, editable, onSet }) {
     const n = tb.id === 'modZ' ? (rules.modZ || []).length : keys.filter((k) => inForce.has(k)).length;
     return n > 0 ? n : null;
   };
-  const tabLabel = { cheat: t('作弊'), modZ: t('Z型模组'), bonds: t('盟约'), seeded: t('减少随机'), risk: t('风险') };
+  const tabLabel = { pace: t('对局'), cheat: t('作弊'), modZ: t('Z型模组'), bonds: t('盟约'), seeded: t('减少随机'), risk: t('风险') };
   useData('chess', 'bonds', 'backups');
   const lat = bondName('lateranoShip'), vic = bondName('victoriaShip');
   const blazeName = data.get('backups')?.units?.[BLAZE.charId]?.name || BLAZE.charId;
@@ -747,6 +768,9 @@ export function RulesDialog({ open, onClose, room, rules, editable, onSet }) {
     ${room.vanillaLock ? html`<p class="rules-note">${t('这是原版房间：房间规则已清除并锁定')}</p>` : null}
     ${editable ? null : html`<p class="rules-note">${t('由创建者设置')}</p>`}
     <${Tabs} class="rules-tabs" size="sm" value=${tab} onChange=${setTab} items=${tabs.map((tb) => ({ id: tb.id, label: tabLabel[tb.id], badge: badge(tb) }))} />
+    ${tab === 'pace' ? html`<${Section} title=${t('对局')} note=${t('不影响结算标签')}>
+      <${BattleSpeedChoice} season=${season} rules=${rules} editable=${editable} onSet=${onSet} />
+    <//>` : null}
     ${tab === 'cheat' ? html`<${Section} title=${t('作弊')} note=${t('结算画面将显示「{mark}」', { mark: 'WITH CHEATS' })}>
       <${Toggle} season=${season} k="extraDeploy" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraDeploy', rules)} desc=${t('所有博士的部署上限 +{n}', { n: RULE_EXTRA_DEPLOY })} />
       <${Toggle} season=${season} k="extraFunds" rules=${rules} editable=${editable} onSet=${onSet} label=${ruleLabel('extraFunds', rules)} desc=${t('每回合开始时额外获得 {n} 资金', { n: RULE_EXTRA_FUNDS })} />

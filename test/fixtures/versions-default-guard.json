@@ -29,6 +29,7 @@
       "victoriaMod": "A",
       "virtuosaBonds": false,
       "blaze": false,
+      "battleSpeed": "2",
       "autoAward": false,
       "stage": null,
       "bans": [],

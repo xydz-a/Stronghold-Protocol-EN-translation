@@ -35,6 +35,13 @@ export const RULE_EXTRA_DEPLOY = 2;
 export const RULE_EXTRA_FUNDS = 2;
 /** The per-bond layer cap with the cheat 「叠层上限 9999」 on (the official one is BOND_LAYER_CAP, 999; shared/constants.js layerCapOf). */
 export const RULE_BIG_STACK_CAP = 9999;
+/** (fork) The battle speeds a room may pick (rule battleSpeed): the first one is the original game's (server/match/fields.js GAME_SPEED). */
+export const BATTLE_SPEEDS = Object.freeze(['2', '3', '4', '6']);
+/** The battle speed a rules object asks for (a number above the original), or null for the original. */
+export function battleSpeedOf(rules) {
+  const v = rules?.battleSpeed;
+  return BATTLE_SPEEDS.includes(v) && v !== BATTLE_SPEEDS[0] ? Number(v) : null;
+}
 /** The most ban picks a rules object keeps (the difficulties draw at most 3 core + 4 add-on). */
 export const RULE_BANS_MAX = 12;
 
@@ -75,6 +82,9 @@ export const RULES = Object.freeze([
   // rebalanced alliances
   { key: 'virtuosaBonds', type: 'bool', category: 'neutral', seasons: S2 },  // 塑心 also in 迅捷 and 助力
   { key: 'blaze', type: 'bool', category: 'neutral', seasons: S2 },          // 煌 replaces 凯瑟琳 in her shop slot
+  // (fork) battle speed: game seconds per real second of every battle (Match gameSpeed; the original GAME_SPEED is 2 —
+  // the first option); prep, shop and choice timers are untouched. Not a cheat (the owner, 2026-12-13: practice)
+  { key: 'battleSpeed', type: 'choice', options: BATTLE_SPEEDS, category: 'neutral' },
   // (fork, GitHub #125) at the end, a Risk tag the room didn't take is added when the match shows it changed nothing
   // (shared/autoAward.js); not a cheat
   { key: 'autoAward', type: 'bool', category: 'neutral' },

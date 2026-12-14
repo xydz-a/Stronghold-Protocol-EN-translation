@@ -249,6 +249,7 @@
 import { isContentHash } from '../../shared/plugins/identity.js';
 import { ruleDataPatch, rulesChangeData } from '../../shared/ruleData.js';
 import { PHASE, modeIdFor, normalizeRules } from '../../shared/constants.js';
+import { battleSpeedOf } from '../../shared/rules.js';
 import { DEFAULT_VERSION, versionById } from '../../shared/versions.js';
 import { Battle } from '../sim/Battle.js';
 import { DataSource } from '../sim/simdata.js';
@@ -402,7 +403,8 @@ export class Match {
     this.BattleClass = typeof opts.BattleClass === 'function' ? opts.BattleClass : Battle;
     this.battleContent = opts.battleContent || 'full';
     this.timerScale = Number.isFinite(opts.timerScale) && opts.timerScale >= 0 ? opts.timerScale : 1;
-    this.gameSpeed = Number.isFinite(opts.combatSpeed) && opts.combatSpeed > 0 ? Math.min(opts.combatSpeed, 200) : GAME_SPEED;
+    // (fork) the room's battleSpeed rule (shared/rules.js) unless a test / tool forces opts.combatSpeed
+    this.gameSpeed = Number.isFinite(opts.combatSpeed) && opts.combatSpeed > 0 ? Math.min(opts.combatSpeed, 200) : (battleSpeedOf(this.lobbyRules) ?? GAME_SPEED);
     /** layouts a bot rehearses per prep with the real simulation (bot.js; 0 = heuristic placement only) */
     const wantRehearsal = opts.botRehearsal ?? parseBotRehearsal(env('SP_BOT_REHEARSAL')); // (fork) the env when no option
     this.botRehearsal = Number.isInteger(wantRehearsal) && wantRehearsal >= 0 ? Math.min(wantRehearsal, 8) : BOT_REHEARSAL_DEFAULT;
