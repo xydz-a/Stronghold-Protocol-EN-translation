@@ -359,10 +359,10 @@ test('rosterOperators: the roster\'s operators the room lacks, as picker records
     const [a, b] = [others[i - 1], others[i]];
     assert.ok(a.rarity > b.rarity || (a.rarity === b.rarity && a.zh.localeCompare(b.zh, 'zh') <= 0), `${a.charId} before ${b.charId}`);
   }
-  // 莫菲丝 is the one 6★ only 第三期下半 lists (自选, golden false); the whole roster still starts at 6★
-  assert.equal(others[0].charId, 'char_4152_morphs');
+  // (fork) 莫菲丝 is in the room's own list since the default data fields her (CN 2.8.01 tables, YuriRestia 2026-12-12);
+  // the others still start at 6★
+  assert.ok(exclude.has('char_4152_morphs'));
   assert.equal(others[0].rarity, 6);
-  assert.equal(others[0].isGolden, false);
   assert.equal(rosterOperators(ROSTER)[0].rarity, 6);
   // a 自选-only operator of another period draws its E1 art (golden false), as in its own period's room
   const golden = new Map(ROSTER.operators.map((o) => [o.charId, o.golden]));
@@ -463,7 +463,7 @@ test('cardGroups: 第二期下半\'s room, then 第三期下半, 第三期上半
   const others = rosterOperators(ROSTER, { exclude: new Set(room.map((c) => c.charId)) });
   const groups = cardGroups(room, others, 'act2autochess');
   assert.deepEqual(groups.map((g) => g.key), ['room', 'act3autochess@V3_1_1', 'act3autochess@V3_1', 'act2autochess@V2_1', 'act1autochess']);
-  assert.deepEqual(groups.map((g) => g.ops.length), [188, 43, 2, 6, 15]);
+  assert.deepEqual(groups.map((g) => g.ops.length), [189, 42, 2, 6, 15]);   // (fork) 莫菲丝 moved into the room's group
   assert.deepEqual(groups.map((g) => g.version), ['act2autochess', 'act3autochess@V3_1_1', 'act3autochess@V3_1', 'act2autochess@V2_1', 'act1autochess']);
   const ids = groups.flatMap((g) => g.ops.map((c) => c.charId));
   assert.equal(new Set(ids).size, ids.length, 'each operator once');

@@ -79,7 +79,8 @@ test('莫菲丝 is fielded from a 自选 pick: kit, stats, bonds, three skills, 
   assert.equal(u.profile.dmgType, 'arts');
   assert.equal(u.profile.attack, 'ranged');
   assert.equal(u.profile.canHitFly, true);
-  assert.equal(u.profile.hitSleep, true);
+  // (fork, YuriRestia's kit from the CN client) she attacks sleeping enemies only while S1 / S3 runs
+  assert.ok(!u.profile.hitSleep);
   assert.deepEqual(u.def.bonds, ['victoriaShip']);
   assert.equal(u.def.profession, 'CASTER');
   const form = V31.backups.units[CHAR].forms['2/60/7/3'];
@@ -139,7 +140,7 @@ test('S1 打到范围内的敌人和卡尔顿，击倒层数加上下一次', ()
   assert.equal(u.skill.charges, 1);
   const hp1 = tank.hp;
   assert.equal(u.skill.activate('test'), true);
-  approx(hp1 - tank.hp, atk * 5.15, 1, 'S1 next cast');
+  approx(hp1 - tank.hp, atk * 5 * 1.15, 1, 'S1 next cast');   // (fork) the stack multiplies the scale (morphs_s_1_stack[atk_scale])
   assert.equal(u.mem.morphs.s1, 0);
   assert.equal(u.skill.charges, 0);
   quiet(h);
@@ -192,9 +193,13 @@ test('S2 沉睡变为噩梦，优先打噩梦，醒来溅射，进入时多一�
 
 test('S3 开场召唤不超过提高后的上限，溅射，伤害转移，模组倍率与穿透，部署击倒卡尔顿', () => {
   const { h, u } = field({ skill: 2, mod: MOD });
-  assert.equal(u.profile.hitSleep, true);
+  assert.ok(!u.profile.hitSleep, 'S3 attacks sleeping enemies only during the skill');
   u.skill.gainSp(9999, 'test');
   assert.equal(u.skill.activate('test'), true);
+  assert.equal(u.profile.hitSleep, true);
+  // tpl morphs_s_3[spawn]: the four opening summons go through the 0.1 s queue
+  assert.equal(ghosts(u).length, 0);
+  h.run(0.45);
   assert.equal(ghosts(u).length, 4);
   assert.equal(u.skill.active, true);
   const list = ghosts(u);
@@ -237,9 +242,16 @@ test('S3 开场召唤不超过提高后的上限，溅射，伤害转移，模�
   const expected = mu.s.atk * 1.15 * (1 - penRes / 100);
   approx(before - victim.hp, expected, 1, 'trait ×1.15 and one pen stack');
   const beside = foe(modBattle.h, 11, 4, { res: 0, hp: 200000 });
+  // MorphsGhostDeadSelector: one random enemy within range x-1 (2 steps) of the 卡尔顿's tile. `victim` (2 steps) is
+  // hidden so `beside` (1 step) is the only one left; `far` (3 steps) is outside the range
+  const far = foe(modBattle.h, 10, 7, { res: 0, hp: 200000 });
+  modBattle.h.b.addBuff(victim, { key: 'test:untargetable', flags: { untargetable: true } });
+  modBattle.h.step();          // the tile index (enemiesInKeys) sees the new enemies from the next tick
   modBattle.h.b.kill(summoned, null);
   modBattle.h.run(0.25);
-  const crashHits = modBattle.h.hooks.damaged.filter((c) => c.target === beside && c.dmg?.tags?.includes('morphs:crash'));
+  const crashes = modBattle.h.hooks.damaged.filter((c) => c.dmg?.tags?.includes('morphs:crash'));
+  assert.ok(crashes.every((c) => c.target !== far), 'no crash outside x-1');
+  const crashHits = crashes.filter((c) => c.target === beside);
   assert.ok(crashHits.length >= 1);
   approx(crashHits[0].amount, mu.s.atk * 0.19, 1, 'module crash');
   quiet(modBattle.h);

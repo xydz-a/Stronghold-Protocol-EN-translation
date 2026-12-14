@@ -410,11 +410,11 @@ describe("(fork) staging's full CI run decides a release of staging's code", () 
     assert.match(fullTierLine({ state: 'unknown', failed: [], run: null, error: 'x' }), /could not be read: x/);
   });
 
-  test('the branch names are the ones ci.yml runs the full tier for on a push', () => {
+  // (fork, xydz-a) this fork's ci.yml has one tier: every push runs the whole suite (docs/CI.md), staging's included
+  test('the branch name, and ci.yml runs on every push', () => {
     assert.equal(STAGING, 'staging');
     const yml = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-    assert.match(yml, /branches: \[dev-0\.2, staging, 'feature\/\*\*'\]/);
-    assert.match(yml, /\n {4}name: full CI\n/);
+    assert.match(yml, /\non:\n {2}push:\n/);
   });
 });
 
