@@ -162,8 +162,12 @@ test('caledo S2 autos on HP damage and then hits every blocked ground enemy', ()
   h.step();
   const u = h.unit(1);
   assert.equal(u.skill.active, false, 'ready, but nothing has hit her');
+  const hu = u.hp;
+  const def0 = u.s.def;
   h.battle.dealDamage({ source: a, target: u, amount: 1000, type: 'phys' });
   assert.equal(u.skill.active, true, 'TAKE_DAMAGE opens the manual');
+  // (fork, the owner's deviation of 2026-12-13) it opens before the hit lands: that hit already gets 多面镜's cut
+  assert.ok(lost(hu, u) < phys(1000, def0) - 1, `the opening hit is cut: ${lost(hu, u)} vs ${phys(1000, def0)}`);
   assert.equal(u.skill.id, 'skchr_caledo_2');
   const atk = u.s.atk;
   const ep = u.skill.bb['attack@ep_damage_ratio'];
@@ -176,7 +180,8 @@ test('caledo S2 autos on HP damage and then hits every blocked ground enemy', ()
   approx(lost(ha, a), atk, 1e-3, 'first blocked');
   approx(lost(hb, b), atk, 1e-3, 'second blocked');
   assert.equal(fly.hp, hf, 'a ground-only attack leaves the flyer');
-  approx(a.elem.necrosis, atk * ep * elementIntake(a), 1e-3, 'rider on the first');
+  // a's gauge: the rider plus the conversion of the opening hit (its attacker)
+  assert.ok(a.elem.necrosis > atk * ep * elementIntake(a) + 1, 'rider + conversion on the first');
   approx(b.elem.necrosis, atk * ep * elementIntake(b), 1e-3, 'rider on the second');
   assert.equal(fly.elem.necrosis, 0);
 });
