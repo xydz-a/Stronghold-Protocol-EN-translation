@@ -197,9 +197,17 @@ describe('lobby: records on and off', () => {
   test('on: the match is asked to record; its record is written and kept out of the room summary', async () => {
     const opts = await playSolo(on);
     assert.equal(opts.record, true);
-    for (let i = 0; i < 100 && !files(dir).length; i++) await new Promise((r) => setTimeout(r, 10));
+    // the file shows up as soon as its write starts (writeFile is not atomic): wait until it reads whole (CI flake
+    // "unexpected end of file", 2026-12-13)
+    let rec = null;
+    for (let i = 0; i < 200 && !rec; i++) {
+      if (files(dir).length) {
+        try { rec = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, files(dir)[0]))).toString('utf8')); } catch { rec = null; }
+      }
+      if (!rec) await new Promise((r) => setTimeout(r, 10));
+    }
     assert.equal(files(dir).length, 1);
-    const rec = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, files(dir)[0]))).toString('utf8'));
+    assert.ok(rec, 'the record reads whole');
     assert.equal(rec.mode, 'solo');
     assert.equal(typeof rec.app, 'string');
     for (const room of on.lobby.rooms.values()) assert.equal(room.lastSummary && 'record' in room.lastSummary, false);
