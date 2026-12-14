@@ -7,6 +7,7 @@ import {
 } from '../shared/tier4.js';
 
 export default withDefaults({
+  // ===== 瑰盐 (ringhealer, hidden) S2 绝妙的长效药呀 — allies in range: 20 % of phys/arts damage → 5 s HP loss
   // PRTS 瑰盐: S1 上佳的应急药呀 scales the next group heal. S2 绝妙的长效药呀 defers damage per hit.
   chess_char_4_08_a: (bb, chess, def) => {
     const t0 = tbb(def, 0);
@@ -23,7 +24,7 @@ export default withDefaults({
         });
       } }],
       install(battle, unit) {
-        // RIN-X expands the normal heal range for either skill.
+        // module (elite) RIN-X: 攻击范围扩大 (module range grid), for either skill
         applyModuleRange(battle, unit, def);
         if (!isSel(def, 'skchr_rosesa_2')) return;
         const scale = num(bb['attack@damage_scale'], 0.8);

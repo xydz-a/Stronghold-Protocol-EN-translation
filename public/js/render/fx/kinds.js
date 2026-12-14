@@ -61,7 +61,10 @@ export const FX_KINDS = Object.freeze({
   reveal: { a: 'reticle', c: 0x9fd4ff }, anchor: { a: 'reticle', c: 0x9fd4ff },
   // buffs
   buff: { a: 'buff', c: 0xffd45a }, overload: { a: 'buff', c: 0xff7a33 }, overclock: { a: 'buff', c: 0xff9c33 }, talent: { a: 'buff', c: 0xffd45a },
-  knack: { a: 'buff', c: 0xffd45a }, bloodBattle: { a: 'buff', c: 0xff4b3e }, sword: { a: 'buff', c: 0xdfe8ff }, equip: { a: 'buff', c: 0x4ed8af },
+  knack: { a: 'buff', c: 0xffd45a }, bloodBattle: { a: 'buff', c: 0xff4b3e },
+  // (fork) 百炼嘉维尔 S3's bleed after the skill (chess_char_5_18-gvial2.js, upstream kit fix; the official layer loops
+  // gvial2's `after` bleed for final_duration, DESIGN §33.17 `made`)
+  gvialBleed: { a: 'buff', c: 0xff4b3e }, sword: { a: 'buff', c: 0xdfe8ff }, equip: { a: 'buff', c: 0x4ed8af },
   garrisonGrant: { a: 'buff', c: 0x4ed8af }, extraAttack: { a: 'buff', c: 0xffe066 }, soul: { a: 'buff', c: 0xb36bff }, jungleSoul: { a: 'buff', c: 0x7fd37a },
   candle: { a: 'buff', c: 0xffb347 }, mote: { a: 'buff', c: 0xfff0a8 }, ember: { a: 'buff', c: 0xff7a33 }, ignite: { a: 'buff', c: 0xff6a2a },
   flame: { a: 'buff', c: 0xff6a2a }, grow: { a: 'buff', c: 0x7fd37a }, weightlessBuff: { a: 'buff', c: 0xcfe0ff },
@@ -81,6 +84,9 @@ export const FX_KINDS = Object.freeze({
   // (fork, enemy sound audit job 3) sound-only moments (public/js/audio.js _fxSound): an official sound with no effect of
   // its own here — 'sound' { kind }, and Mudrock's tier 'mode' { n } — draw nothing
   sound: { a: 'none', c: 0xffffff }, mode: { a: 'none', c: 0xffffff },
+  // (fork) 锏 S3's dash start and pulls (kits/ops/chess_char_6_19-blkkgt.js): moments for the official dash effects and
+  // sounds (render/vfx/skills.js FX_BINDINGS, tools/assets/plan.mjs FX_SOUND_BANKS); the slashes keep their own 'slash'
+  blkkgtDash: { a: 'none', c: 0xffd45a }, blkkgtPull: { a: 'none', c: 0xffd45a },
   // (fork) a kit's 'ability' (id = the unit, name = the client buff template whose action triggers one of its abilities):
   // the official talent binding it fires draws it (render/vfx/talents.js triggerKinds `ability:<template>`); nothing else
   ability: { a: 'none', c: 0xffffff },
@@ -106,6 +112,8 @@ export const FX_KINDS = Object.freeze({
   // beams
   beam: { a: 'beam', c: 0xff7a5a }, link: { a: 'beam', c: 0x9ff0dc }, lightning: { a: 'bolt', c: 0xc9a2ff }, tentacle: { a: 'beam', c: 0x5fe0ff },
   sandChains: { a: 'beam', c: 0xd8c8a0 }, sandChainsCharged: { a: 'beam', c: 0xffd45a },
+  // (fork) 莫菲丝's falling 卡尔顿 (op-morphs.js crash; the official layer flies projectile_chr_morphs_ghost_dead instead)
+  ghostCrash: { a: 'blast', c: 0x9fb0ff, pt: true },
   strike: { a: 'strike', c: 0xffe6a8 }, volley: { a: 'volley', c: 0xfff2d0 }, column: { a: 'pillar', c: 0x9ff0dc }, obelisk: { a: 'pillar', c: 0xc9a2ff },
   duskDragon: { a: 'blast', c: 0x9dff6a, r: 1.5 }, shadowWeave: { a: 'vanish', c: 0x8f7bff }, reweave: { a: 'summon', c: 0x8f7bff },
   slash: { a: 'counter', c: 0xfff0d0 }, devour: { a: 'vanish', c: 0xff4b3e }, undying: { a: 'shield', c: 0xffd45a },

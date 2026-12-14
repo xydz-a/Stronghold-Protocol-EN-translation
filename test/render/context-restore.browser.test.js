@@ -4,7 +4,7 @@
 //   * the official effects drop the GL objects of the lost context (render/vfx/system.js contextLost, called from
 //     render/app.js on Pixi's contextChange): no "object does not belong to this context" afterwards — drawing with them
 //     bound stale vertex arrays over whatever texture Pixi had bound;
-//   * the impostor atlas clears its pages and every impostor is redrawn; the loss is counted for the report (diag.js).
+//   * the units' GPU Spine rebuilds its own GL objects (render/spinegpu.js); the loss is counted for the report (diag.js).
 // Screenshots → test/e2e/out/context-restore-*.png.
 //
 // Opt-in (starts Chrome): RENDER_E2E=1 node --test test/render/context-restore.browser.test.js   (PORT=<n> to pin the port)
@@ -37,14 +37,13 @@ describe('field view after a WebGL context loss', { skip, timeout: 180000 }, () 
     await srv?.close();
   });
 
-  test('the effects and the impostors are rebuilt on the restored context', async () => {
+  test('the effects and the units are rebuilt on the restored context', async () => {
     const page = await browser.newPage();
     const messages = [];
     page.on('console', (m) => messages.push(`${m.type()}: ${m.text()}`));
     page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`));
     try {
-      // a landscape phone (the report's device class): low quality sends a crowd of a dozen units through the impostor
-      // atlas, and the official effects run at their touch-device tier (auto: 精简)
+      // a landscape phone (the report's device class): the official effects run at their touch-device tier (auto: 精简)
       await page.setViewport({ width: 869, height: 400, deviceScaleFactor: 3, isMobile: true, hasTouch: true, isLandscape: true });
       await page.goto(`http://127.0.0.1:${srv.port}/dev/battle-perf.html?quality=low&fx=auto&panel=0`);
       await page.waitForFunction('window.__perf && (window.__perf.ready || window.__perf.error)', { timeout: 60000 });

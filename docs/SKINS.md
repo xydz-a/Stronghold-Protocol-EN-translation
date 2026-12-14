@@ -251,6 +251,21 @@ whole 名片干员 roster (`data/card-roster.json`, every official period's card
 of another period wears its outfit; a match start keeps only the room's (`server/lobby.js seatSettings`, then
 `PlayerState.setSkins`), and the client's whitelist is the same union (`ui/loadoutSync.js skinOperatorIds`).
 
+### (fork) New art checklist: every official full art is framed
+
+The fork's room, Grand Alliance, solo and result cards draw an outfit's or operator's official full art framed on its
+face (docs/design/client.md, "Each illustration on a wide card is framed on its operator's face"). A new official
+outfit or operator art (a client update, an upstream merge) is not done until:
+
+| Step | Command | Stops if skipped |
+|---|---|---|
+| Art on disk and in `data/assets.json` | `node tools/fetch-assets.mjs --add-only`, then `npm run assets:pool-snapshot -- --update` | — |
+| Framed on its face (wide cards) and placed as the client places it (tall cards) | `node tools/card-art-framing.mjs --frame-new [--game <CN install>]` | fetch-assets prints it; `npm run merge:generated` exits 1; `test/ui/card-art-framing.test.js` fails in CI |
+| An animated illustration, if it has one | `tools/dyn-cover-framing.mjs` (docs/design/client.md) | `test/ui/dyn-cover-framing.test.js` where `data/local-assets.json` lists it |
+
+The full steps: docs/OUTFITS.md "Adding outfits". A cosmetic plugin's own pictures (above) are not in that table: they
+keep the card's default placement.
+
 ## The switch model: the owner installs, each player switches on
 
 | Who | What they do | Where it is stored |

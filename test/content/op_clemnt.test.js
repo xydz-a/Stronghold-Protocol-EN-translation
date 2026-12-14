@@ -13,8 +13,8 @@ const data = Object.fromEntries(['chess', 'backups'].map((f) => [f, JSON.parse(r
 const approx = (a, b, label = '') => assert.ok(Math.abs(a - b) < 1e-5 * Math.max(1, Math.abs(b)), `${label}: ${a} != ${b}`);
 const enemy = (key, opts = {}) => enemyRec({ key, hp: 1e8, atk: 0, speed: 0, ...opts });
 const defs = { enemies: { dummy: enemy('dummy'), light: enemy('light', { mass: 3 }), mid: enemy('mid', { mass: 4 }), heavy: enemy('heavy', { mass: 9 }),
-  five: enemy('five', { mass: 5 }), ten: enemy('ten', { mass: 10 }),
-  fly: enemy('fly', { motion: 'FLY' }), zero: enemy('zero', { mass: 0 }), armored: enemy('armored', { def: 100 }) } };
+  fly: enemy('fly', { motion: 'FLY' }), zero: enemy('zero', { mass: 0 }), armored: enemy('armored', { def: 100 }),
+  five: enemy('five', { mass: 5 }), ten: enemy('ten', { mass: 10 }) } };
 const weightless = (h, e) => h.b.addBuff(e, { key: 'test:weightless', status: 'weightless', mods: { massFlat: -1 } });
 function field({ tier = 6, elite = true, skill = 0, potential = 6, dir = 'RIGHT', row = 10, col = 3, flags = {} } = {}) {
   const h = makeBattle({ seed: 23, autoFinish: false, timeLimit: 180, defs, flags,
@@ -127,6 +127,42 @@ test('风暴潮 carries at most eight total weight, excludes flyers/self-bound e
   approx(es[0].x, 6); done(h);
 });
 
+// (fork, 2026-12-12) Display only: the client's clemnt_s2[emit_projectile] marks (b.snap fxs) — hers while the cabin
+// flies, 'full' once the riders' mass equals the load, each rider's — and the 'dmg' hints of her damage whose template
+// creates no hit effect (the vortex's ticks). render/vfx/skills.js STATE_BUFFS reads the rows.
+test('风暴潮 signals its marks while the cabin flies and hints that the vortex ticks draw no hit', () => {
+  const { h, u } = field({ skill: 1 });
+  const rows = (id) => (h.b.snapshot().fxs || []).filter((r) => r[0] === id).map((r) => r.slice(1));
+  const a = h.spawn('mid', { pos: [10, 4] }), b = h.spawn('mid', { pos: [10, 4] });
+  start(u);
+  assert.deepEqual(rows(u.id), [['clemnt_s2[emit_projectile]', null, 'notFull']], 'her mark as the cabin leaves');
+  h.run(0.7);
+  assert.equal(u.mem.clemntCabin.mass, 0, 'two weight-4 riders fill the load of 8');
+  assert.deepEqual(rows(u.id), [['clemnt_s2[emit_projectile]', null, 'full']], 'the full mark once the load is full');
+  for (const e of [a, b]) assert.deepEqual(rows(e.id), [['clemnt_s2[emit_projectile]', u.id, 'rider']], 'each rider\'s mark');
+  h.run(0.9); assert.ok(u.mem.clemntCabin.stopped);
+  for (const x of [u, a, b]) assert.deepEqual(rows(x.id), [], 'every mark goes when the cabin stops');
+  const from = h.events.length; h.run(1.2);
+  // (her S2 attacks may land on them too once they are released: no hint, or her talent's dice hint)
+  const ticks = h.events.slice(from).filter((e) => e[0] === 'dmg' && (e[1] === a.id || e[1] === b.id) && e[5] === 0);
+  assert.deepEqual(ticks.map((e) => [e[3], e[4], e[5]]).sort(),
+    [['erosion', null, 0], ['erosion', null, 0], ['phys', null, 0], ['phys', null, 0]], 'one tick: phys + erosion on both, each hinted');
+  done(h);
+});
+
+// (fork, 2026-12-12) Display only: the client plays her S2 hit on every splash victim (MeleeAttackWithSplashDmg casts on
+// each), so their 'dmg' carries the '@attack' hint with her id; the main target's blow is the attack's own.
+test('风暴潮 splash victims carry the attack-hit hint', () => {
+  const { h, u } = field({ skill: 1 });
+  for (let n = 0; n < 4; n++) h.spawn('heavy', { pos: [10, 4] });
+  start(u); h.run(6);
+  const splash = new Set(hits(h, 'clemnt:splash').map((c) => c.target.id));
+  assert.ok(splash.size > 0, 'her S2 attacks splashed');
+  const hinted = h.events.filter((e) => e[0] === 'dmg' && Array.isArray(e[5]) && [].concat(e[5][0]).includes('@attack'));
+  assert.ok(hinted.length > 0 && hinted.every((e) => e[5][1] === u.id && splash.has(e[1])), 'only splash victims, given by her');
+  done(h);
+});
+
 test('风暴潮 caps passengers at fifteen and cleans them on early skill end', () => {
   const { h, u } = field({ skill: 1 });
   for (let n = 0; n < 20; n++) h.spawn('zero', { pos: [10, 4] });
@@ -136,8 +172,11 @@ test('风暴潮 caps passengers at fifteen and cleans them on early skill end', 
   assert.equal(u.mem.clemntCabin, null); done(h);
 });
 
+// The client's load and slots (buff_template_holder clemnt_s2[emit_projectile] / [projectile_hit] /
+// [sync_passenger_info]): passenger_cnt and passenger_mass are zeroed at the cast and only ever grow, so a released rider
+// frees neither its slot nor its load until the next cast.
 for (const reason of ['death', 'hidden', 'self-bound', 'teleport-immune', 'no-path']) {
-  test(`风暴潮 releases ${reason} passengers before admitting a replacement in the same tick`, () => {
+  test(`风暴潮 releases ${reason} passengers; the load they took stays spent (no replacement fits)`, () => {
     const { h, u } = field({ skill: 1 });
     const victim = h.spawn('light', { pos: [10, 4] });
     const survivor = h.spawn('light', { pos: [10, 4] });
@@ -157,18 +196,19 @@ for (const reason of ['death', 'hidden', 'self-bound', 'teleport-immune', 'no-pa
     }
     const replacement = h.spawn('light', { pos: [c.y, c.x] });
     h.step();
-    assert.deepEqual(c.passengers.map((e) => e.id), [survivor.id, replacement.id]);
-    assert.equal(c.mass, 2);
+    assert.deepEqual(c.passengers.map((e) => e.id), [survivor.id], 'the victim is released');
+    assert.equal(c.mass, 2, 'its 3 stays spent: 2 left, the replacement (3) does not fit');
     assert.ok(!victim.findBuff(carry));
-    assert.ok(replacement.findBuff(carry));
-    approx(replacement.x, c.x); approx(survivor.x, c.x);
-    h.step(); assert.equal(c.mass, 2, 'released weight is returned only once');
+    assert.ok(!replacement.findBuff(carry));
+    approx(survivor.x, c.x);
+    h.step(); assert.equal(c.mass, 2);
     done(h);
   });
 }
 
-for (const [kind, count] of [['zero', 15], ['mid', 1]]) {
-  test(`风暴潮 frees the ${kind === 'zero' ? 'fifteenth slot' : 'four-weight budget'} after a passenger dies`, () => {
+// a five leaves 3 of the 8: a second five fits only if the first gave its load back
+for (const [kind, count] of [['zero', 15], ['five', 1]]) {
+  test(`风暴潮 keeps the ${kind === 'zero' ? 'fifteenth slot' : 'five-weight load'} spent after a passenger dies`, () => {
     const { h, u } = field({ skill: 1 });
     const riders = Array.from({ length: count }, () => h.spawn(kind, { pos: [10, 4] }));
     start(u); h.run(0.7);
@@ -177,15 +217,16 @@ for (const [kind, count] of [['zero', 15], ['mid', 1]]) {
     h.b.kill(riders[0], null);
     const replacement = h.spawn(kind, { pos: [c.y, c.x] });
     h.step();
-    assert.equal(c.passengers.length, count);
+    assert.equal(c.passengers.length, count - 1);
     assert.ok(!c.passengers.includes(riders[0]));
-    assert.ok(c.passengers.includes(replacement));
-    assert.equal(c.mass, kind === 'zero' ? 8 : 4);
+    assert.ok(!c.passengers.includes(replacement), 'no slot or load came back');
+    assert.equal(c.mass, kind === 'zero' ? 8 : 3);
+    assert.equal(c.boarded, count);
     done(h);
   });
 }
 
-test('风暴潮 gives a released rider’s boarding load back, never its current weight', () => {
+test('风暴潮: a released rider gives nothing back, whatever its weight is now', () => {
   const { h, u } = field({ skill: 1 });
   const victim = h.spawn('light', { pos: [10, 4] });
   start(u); h.run(0.7);
@@ -195,11 +236,11 @@ test('风暴潮 gives a released rider’s boarding load back, never its current
   assert.equal(victim.weight, 2);
   h.step();
   assert.equal(c.passengers.length, 0);
-  assert.equal(c.mass, 8, 'the 3 it took at boarding, not its current 2');
+  assert.equal(c.mass, 5, 'the 3 it took stays spent');
   done(h);
 });
 
-test('风暴潮: a 失重 that ends mid-ride never raises the load above eight', () => {
+test('风暴潮: a 失重 rider boards at its current weight; ending the 失重 or the rider changes nothing', () => {
   const { h, u } = field({ skill: 1 });
   const rider = h.spawn('light', { pos: [10, 4] }); weightless(h, rider);
   start(u); h.run(0.7);
@@ -207,7 +248,22 @@ test('风暴潮: a 失重 that ends mid-ride never raises the load above eight',
   assert.equal(c.mass, 6, 'boarded at weight 2');
   h.b.removeBuff(rider, 'test:weightless'); assert.equal(rider.weight, 3);
   h.b.kill(rider, null); h.step();
-  assert.equal(c.mass, 8, 'gives back the 2 it took');
+  assert.equal(c.mass, 6);
+  done(h);
+});
+
+test('风暴潮: the next cast starts with the whole load and every slot again', () => {
+  const { h, u } = field({ skill: 1 });
+  const first = h.spawn('mid', { pos: [10, 4] });
+  start(u); h.run(0.7);
+  assert.equal(u.mem.clemntCabin.mass, 4);
+  h.b.kill(first, null);
+  assert.ok(h.runUntil(() => !u.skill.active, 40), 'S2 ends');
+  const second = h.spawn('mid', { pos: [10, 4] });
+  start(u); h.run(0.7);
+  const c = u.mem.clemntCabin;
+  assert.deepEqual([c.mass, c.boarded], [4, 1]);
+  assert.ok(c.passengers.includes(second));
   done(h);
 });
 

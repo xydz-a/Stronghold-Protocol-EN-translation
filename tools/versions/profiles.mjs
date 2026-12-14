@@ -21,6 +21,8 @@
 //             DIY_EXCLUDED_TEAMS (omitted = only those)
 //   recruitTierExempt  base chess ids whose first-bond communicator can recruit their own normal form above shop level;
 //             an opt-in flag, never ordinary shop stock
+//   excludeModules  (fork) module ids (uniequip_…) a newer `character` pin brings that this version does not offer:
+//             removed from every operator's module list at load (omitted = none)
 //   config    hiddenCore thresholds; `bans` { core, addon } for every difficulty, or { [difficulty]: { core, addon } }
 //             (omitted = 盟约's per-difficulty counts); `rules` the rule switches a non-default build writes into config.version =
 //             { id, family, rules } ({} = the default's rules); equipHand: true separates the 5-slot equipment row

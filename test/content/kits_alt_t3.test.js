@@ -48,7 +48,8 @@ test('skills map: each alternate spec is built from its OWN record whichever ski
     const d0 = ds.getChess(id);
     const kit = KITS[r.chessId](d0.skill.bb, d0.raw, d0);
     const alts = r.skills.filter((s) => !s.isDefault).map((s) => s.skillId);
-    // every alternate is in `skills`; a default skill may be there too (another version makes it an alternate: round 83 K4)
+    // every alternate is in `skills`; a default skill may be there too (another version makes it an alternate: round 83 K4,
+    // round 107 kit audit — kits author their skills by id)
     const defaults = r.skills.filter((s) => s.isDefault).map((s) => s.skillId);
     const keys = Object.keys(kit.skills ?? {});
     for (const sid of alts) assert.ok(keys.includes(sid), `${id} skills keys: ${sid}`);

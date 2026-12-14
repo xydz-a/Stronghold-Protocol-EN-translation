@@ -73,14 +73,11 @@
 //
 // Cost control (low-end devices): a unit whose body is outside the viewport (`ctx.viewport()`, with a margin) is not
 // animated or drawn at all (its clock catches up, ≤ 0.5 s, when it comes back); `opts.lod: 'idle'` (the enemy preview
-// pen: idle loops only) animates through the impostor atlas every 3rd frame; under the view's adaptive load level
-// (`ctx.loadLevel()` 1–3, app.js) small / far units (< ~56 px per tile) animate every 2nd frame, and from level 2 on
-// every unit does — (fork) every enemy: a unit not on the enemy side only at level 3, and a crowd's impostors are the
-// enemies' first (`ctx.impostorInterval(isEnemy)`, render/crowd.js crowdIntervals / loadFloor; 设置「简化单位动画」
-// `ctx.spriteAnim()` 'quality' / 'unlimited' take the load level out of it). An impostor's slot is sized from every clip the unit can play (`impostorBox`, GitHub #542: a slot sized
-// from the first pose drawn cut 野鬃's idle flag and 浊心斯卡蒂's S3 flight, and what crossed its edge was left in the
-// neighbouring slots); its skeleton's clips are measured once, a few frames after the model loads (spine.js clipBounds) —
-// until then the unit is drawn directly —, and a clip too large for the box is drawn directly while it plays.
+// pen) plays idle loops only. (fork, 2026-12-12) Every other unit animates every frame: the field view skins and draws
+// the skeletons on the GPU (`ctx.spineGpu`, render/spinegpu.js; pixi-spine's CPU meshes without WebGL2), and the impostor
+// atlas that drew crowds as cached images refreshed every k-th frame is gone (crew-docs/combat-render-gpu/report.md).
+// A skeleton's clips are still measured once, a few frames after the model loads (spine.js clipBounds): the crossfade
+// guard's bounds.
 //
 // Picking is by tile (render/pick.js, user playtest #4 item 1): views carry no hit shapes; `bounds()` is the drawn body's
 // screen rect for tooltips and overlays (view.pieceScreenRect). A dragged (lifted) item icon is drawn centred on its
@@ -89,7 +86,6 @@
 import { progressLabel } from '../itemProgress.js';
 import { needNow } from '../loadLater.js';
 import { MoteRing } from './motes.js';
-import { loadFloor } from './crowd.js';
 import { UF, ANIM } from '../../../shared/constants.js';
 import { SpineActor } from './spine.js';
 import { skillAttackMode } from './skillAttack.js';
@@ -132,13 +128,20 @@ export function enemyModelScaleY(rec) {
   return Number.isFinite(k) && k > 0.2 && k < 5 ? k : 1;
 }
 /**
+ * Expiration-specific death clips played when a unit leaves via `reason === 'expired'`
+ * [src: CN btl_pfb_tokens_0 token_10040_siege2_vlion; siege2_s_3[die] Die_2].
+ */
+export const EXPIRE_DIE_CLIPS = Object.freeze({ token_10040_siege2_vlion: 'Die_2' });
+
+/**
  * Seconds of the death clip of a manifest Spine entry (`anims.die`, else a 'Die' clip, as SpineActor.dieClip; its
  * `animations` duration), 0 when it has none — 131 of the 135 operator Back models (GitHub issue #25).
  */
-export function dieClipDur(entry) {
+export function dieClipDur(entry, clip = null) {
   const durs = entry && entry.animations && typeof entry.animations === 'object' ? entry.animations : null;
   if (!durs) return 0;
-  const name = (entry.anims && typeof entry.anims.die === 'string' && entry.anims.die) || 'Die';
+  const fallback = (entry.anims && typeof entry.anims.die === 'string' && entry.anims.die) || 'Die';
+  const name = typeof clip === 'string' && Object.hasOwn(durs, clip) ? clip : fallback;
   const d = Object.hasOwn(durs, name) ? Number(durs[name]) : NaN;
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
@@ -344,6 +347,9 @@ export const EP_GAUGE = Object.freeze({
 
 /** The share of a model's height a bar is placed above (the head is not the very top of the silhouette). */
 export const HEAD_TOP_K = 0.92;
+/** (fork) The lowest an enemy's bar sits, tiles: 0.55 over the fork's earlier body, × the size ratio (style.js
+ *  CLIENT_MODEL_SIZE; 0.55 with the switch off). */
+export const HEAD_TILES_MIN = 0.55 * UNIT.sizeRatio;
 /** Enemies whose model is taller than this many tiles keep their bar at the cap — a bar must stay on screen. */
 export const HEAD_TILES_CAP = 2.2;
 export const HEAD_TILES_CAP_BOSS = 3.2;
@@ -367,11 +373,11 @@ export function headTilesForUnit(o) {
     // how far the box reaches *above the origin*: 猎狗pro −3.7, 大鲍勃 −2.6 (feet-anchored, ≈ height), 逐腐兽 −404.7 of
     // 722.6 and 锏 −798 of 1183 (origin mid-body). Using the raw height there put the bar about a tile too high.
     const top = Number.isFinite(b.y) ? b.y + b.height : b.height;
-    return clamp(Math.min(Math.max(top, 20), 900) * UNIT.modelScale * k * HEAD_TOP_K, 0.55, cap);
+    return clamp(Math.min(Math.max(top, 20), 900) * UNIT.modelScale * k * HEAD_TOP_K, HEAD_TILES_MIN, cap);
   }
   if (o.isBoss) return HEAD_TILES_CAP;
-  if (o.spineShown) return clamp(UNIT.headroom * k, 0.55, HEAD_TILES_CAP);
-  return UNIT.headroom;
+  if (o.spineShown) return clamp(UNIT.enemyHeadroom * k, HEAD_TILES_MIN, HEAD_TILES_CAP);
+  return UNIT.enemyHeadroom;
 }
 /**
  * The HP-bar readouts under the bars (b.snap `ammo`, `wolves`, `neg`; render/interp.js header):
@@ -521,12 +527,26 @@ export const oblvnsStartForm = (info, skillIndex) =>
 const VVANA = 'char_4098_vvana';
 /** (fork) 予愿安洁莉娜: her S3's blocked attack is its Combat clip (spine.js MELEE_TWIN, UnitView agent). */
 const AGLNA2 = 'char_1015_aglna2';
+
+/**
+ * (fork, 2026-12-13) A 回环射手's disc in hand (跃跃 Caper, 娜仁图亚 Narantuya, 水灯心 Brigid and their outfits): the client's loopshooter trait
+ * BoomberangTrait wears the model's skin key `_skinKey` "Bullet" while the thrower holds its projectile and the key
+ * "Default" from its first projectile of an attack until every one has come back — DoSetData and OnAttackCastStart wear
+ * "Bullet", OnCreateProjectile "Default" when it is the attack's first, _OnProjectileComeBack "Bullet" once all are back
+ * [src: CN GameAssembly.dll BoomberangTrait.DoSetData RVA 0x1012AC0, OnAttackCastStart RVA 0x1012DC0, OnCreateProjectile
+ * RVA 0x1012F30, _OnProjectileComeBack RVA 0x10132E0; CN charpack/char_4100_caper.ab, char_4138_narant.ab,
+ * char_4177_brigid.ab Trait `_skinKey`]. Their prefabs' SpineAnimator `_spineSkins` map "Bullet" to the skeleton's skin
+ * "Bullet" (the disc's attachment) and "Default" to none [src: CN chararts / skinpack of the three, DefaultSkin and every
+ * outfit]. SpineActor.wearSkins wears them.
+ */
+const DISC_HOME = Object.freeze(['Bullet']);
+const DISC_OUT = Object.freeze([]);
 const VVANA_S1 = Object.freeze({ begin: null, loop: 'Attack', end: null, idle: null, via: 'attack', keepAttack: true });
 const VVANA_STANCE = Object.freeze({ change: null, roles: Object.freeze({ idle: 'Skill_1_Idle' }) });
 const VVANA_STRIKE = Object.freeze({ begin: null, loop: 'Skill_1_Attack', end: null });
 /** Real ms after 蓄力 ended within which an attack is still its cast (the snapshot of the spent charges may come first). */
 const VVANA_STRIKE_GRACE_MS = 400;
-/** The clips those roles play beside the manifest's (the impostor box: _clipNames). */
+/** The clips those roles play beside the manifest's (the measured clips: _clipNames). */
 const VVANA_CLIPS = Object.freeze(['Skill_1_Idle', 'Skill_1_Attack', ...['A', 'B'].flatMap((x) =>
   [`Skill_3_Begin_${x}`, `Skill_3_Idle_${x}`, `Skill_3_Attack_${x}`]), 'Skill_Down_3_Attack_A']);
 const isVvana = (info) => info?.side !== 'enemy' && (info?.spine === VVANA || info?.diy?.charId === VVANA);
@@ -576,6 +596,22 @@ export const FORMS = Object.freeze({
     doll: Object.freeze({ change: 'Start_B', end: 'Die_B', leave: 'Start_2', roles: dollRoles('Idle_B', 'Die_B_2') }),
   }),
   char_4182_oblvns: OBLVNS_S2,
+  // (fork) 泥岩 S3 秽壤的血脉 (chess_char_4_18-mudrok.js: the 'stone' fx's form `sleep`, the 'rockfall' fx's `awake`; both
+  // `skillEnd`: the skill's end takes her back). Her SleepAura's ActiveAbilityWrapper animation `_default` Skill_2_Begin →
+  // Skill_2_Sleep (looped, her whole dormancy) → Skill_2_Awake at its ON_ATTACK_FINISH [src: CN [uc]skills.ab
+  // skchr_mudrok_3/SleepAura beginAnim / loopAnim / endAnim]; then mode S3's AnimatorHooker `_replaceAnimPairs` Idle →
+  // Skill_2_Idle, Attack → Skill_2_Attack [src: CN charpack/char_311_mudrok.ab Modes/S3]; back to Default at the skill's
+  // end, which every skin's SpineAnimator `_mixSettings` bridges with Skill_2_End (from Skill_2_Idle or Skill_2_Attack to
+  // Idle) [src: CN chararts/char_311_mudrok.ab DefaultSkin, skinpack/char_311_mudrok.ab summer#6 / wild#10 /
+  // ambienceSynesthesia#2]. The outfits' skeletons have the same clips.
+  char_311_mudrok: Object.freeze({
+    sleep: Object.freeze({ change: 'Skill_2_Begin', skillEnd: true, roles: Object.freeze({
+      idle: 'Skill_2_Sleep', deploy: 'Skill_2_Sleep', stun: loop('Skill_2_Sleep'), attack: null, attackDown: null,
+      skill: Object.freeze({ begin: null, loop: 'Skill_2_Sleep', end: null, idle: 'Skill_2_Sleep', via: 'attack' }) }) }),
+    awake: Object.freeze({ change: 'Skill_2_Awake', leave: 'Skill_2_End', skillEnd: true, roles: Object.freeze({
+      idle: 'Skill_2_Idle', attack: loop('Skill_2_Attack'), attackDown: null,
+      skill: Object.freeze({ begin: null, loop: 'Skill_2_Attack', end: null, idle: 'Skill_2_Idle', via: 'attack' }) }) }),
+  }),
   // (fork) 烛煌 T2 绝处重燃 (sim chess_char_5_03-blaze2.js: the 'downed' fx's form 'downed', the 'revive' fx's null): her
   // charpack's Reborn mode — knocked down on Revive_Begin, kneeling on Revive_Idle (no attack, no skill: the kit disarms
   // her), standing up on Revive_End (the user's clip RjrtWhMKwAU 0:29–0:34). Her outfits share the clip names.
@@ -653,8 +689,8 @@ export const FORMS = Object.freeze({
 });
 
 /**
- * The clips a unit can play, clip name → true for a one-off clip (GitHub #542: its impostor box is sized from them,
- * `impostorBox`): every role of its manifest entry (`anims`, with every skill's set — `skills` — and the Run cycle) and of
+ * The clips a unit can play, clip name → true for a one-off clip (measured once per skeleton: the crossfade guard's
+ * bounds, spine.js clipBounds): every role of its manifest entry (`anims`, with every skill's set — `skills` — and the Run cycle) and of
  * its model forms (`forms` = FORMS[id]: their clip sets and their change, closing and leaving clips). One-off = the deploy
  * clip, a skill's, stun's, move's or run's begin and end clips and a form's change, closing and leaving clips; everything
  * else loops or is held (idle, attack — its begin and end come with every attack —, a skill's loop and idle, the move and
@@ -685,80 +721,6 @@ export function playedClips(anims, forms = null) {
   return out;
 }
 
-/**
- * Impostor box limits (GitHub #542, `impostorBox`): a clip enters a unit's box while the box stays within `steady` × the
- * area of its idle clip (a looping or held clip), `transient` × for a one-off clip; `pad` × the box's longer side +
- * `padMin` skeleton units is added on every side for the poses between two samples (spine.js CLIP_SAMPLE_HZ).
- * [ASSUMED] the values: on the current roster they keep every looping / held clip of 668 of the 681 skeletons in the box
- * (the 13 others hold a screen-wide skill, attack or death effect: 帕拉斯, 诗怀雅's attack …; at 4 × the attack or skill
- * loops of 39 would be drawn directly whenever they play) and leave out 355 of the 681 deploy clips (mostly the drop from
- * above, up to 1700 units tall); the boxes add up to 1.26 × the area of boxes sized from the idle's first frame (the
- * median skeleton's 1.13 ×).
- */
-export const IMP_BOX = Object.freeze({ steady: 5, transient: 2, pad: 0.03, padMin: 8 });
-
-/**
- * (fork) A measured box (`impostorBox`) grown to the manifest's per-clip extents (tools/assets/skel.mjs clipExtents,
- * sampled at build time) of the clips it keeps (`names` minus `over`), with that box's padding. Each sampling misses
- * poses the other one catches: on the current roster (483 operator and outfit models, every played clip at 30 Hz) 28
- * models have a pose past the measured box, 28 past the extents box, 15 past both. Never smaller; a clip `over` stays
- * a direct draw. A new object, or `box` itself when nothing grows.
- * @param {{ x0: number, y0: number, w: number, h: number, over: Set<string> }} box
- * @param {Record<string, number[]> | null | undefined} extents
- * @param {Map<string, boolean>} names
- */
-export function widenByExtents(box, extents, names) {
-  if (!extents || typeof extents !== 'object') return box;
-  let u = null;
-  for (const name of names.keys()) {
-    const q = extents[name];
-    if (box.over.has(name) || !Array.isArray(q) || q.length !== 4 || !q.every(Number.isFinite)) continue;
-    u = u ? [Math.min(u[0], q[0]), Math.min(u[1], q[1]), Math.max(u[2], q[2]), Math.max(u[3], q[3])] : q.slice();
-  }
-  if (!u) return box;
-  const pad = 24 + 0.04 * Math.max(u[2] - u[0], u[3] - u[1]); // the extents box's padding (_impBox fallback)
-  const x0 = Math.min(box.x0, u[0] - pad), y0 = Math.min(box.y0, u[1] - pad);
-  const x1 = Math.max(box.x0 + box.w, u[2] + pad), y1 = Math.max(box.y0 + box.h, u[3] + pad);
-  if (x0 === box.x0 && y0 === box.y0 && x1 === box.x0 + box.w && y1 === box.y0 + box.h) return box;
-  return { ...box, x0, y0, w: x1 - x0, h: y1 - y0 };
-}
-
-/**
- * A unit's impostor box (GitHub #542) in skeleton space, from rects [x0, y0, x1, y1] (y down; null = nothing drawn): its
- * idle clip always (the core); then each other clip the unit plays (`clips`: [name, rect, once], `playedClips`) in the
- * order of the area it adds, taken while the box stays within IMP_BOX.steady × the core's area (IMP_BOX.transient × for a
- * one-off clip). A clip that does not fit and is not inside the box anyway is `over`: its unit is drawn directly while it
- * plays (units.js _updateImpostor), so a rare huge clip (a deploy drop from above, a screen-wide sweep) does not grow every
- * refresh of the unit's slot. Padded by IMP_BOX.pad. The setup pose needs no room: no model shows it (spine.js
- * SpineActor.update poses one frozen before its first update at its clip's first frame). A clip whose rect is `false`
- * (its sampling threw, spine.js clipBounds) is `over` as well — drawn directly, never taken as drawing nothing. Without an
- * idle clip that draws anything, the looping clips make the core. null when nothing is drawn.
- * @returns {{ x0: number, y0: number, w: number, h: number, over: Set<string> } | null}
- */
-export function impostorBox(idle, clips = []) {
-  const ok = (r) => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[0] <= r[2] && r[1] <= r[3];
-  const join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-  const area = (r) => Math.max(1, r[2] - r[0]) * Math.max(1, r[3] - r[1]);
-  let core = ok(idle) ? idle.slice() : null;
-  if (!core) for (const [, r, once] of clips) if (!once && ok(r)) core = core ? join(core, r) : r.slice();
-  if (!core) return null;
-  const limit = area(core);
-  const order = clips.filter(([, r]) => ok(r)).map(([name, r, once]) => ({ name, r, once, grow: area(join(core, r)) }))
-    .sort((a, b) => a.grow - b.grow || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  let box = core;
-  const left = [];
-  for (const c of order) {
-    const u = join(box, c.r);
-    if (area(u) <= (c.once ? IMP_BOX.transient : IMP_BOX.steady) * limit) box = u;
-    else left.push(c);
-  }
-  const over = new Set(clips.filter(([, r]) => r === false).map(([name]) => name));
-  for (const c of left) if (c.r[0] < box[0] || c.r[1] < box[1] || c.r[2] > box[2] || c.r[3] > box[3]) over.add(c.name);
-  const pad = IMP_BOX.pad * Math.max(box[2] - box[0], box[3] - box[1]) + IMP_BOX.padMin;
-  return { x0: box[0] - pad, y0: box[1] - pad, w: box[2] - box[0] + 2 * pad, h: box[3] - box[1] + 2 * pad, over };
-}
-/** No clip is drawn past the box (a pen figure; the legacy box of a runtime that cannot be sampled). Never added to. */
-const NO_CLIPS = new Set();
 
 /**
  * Keep `obj` in the right layer: the surface container of block row round(y) when it lies on a raised top at
@@ -919,9 +881,6 @@ export class UnitView {
     // enemies: the official prefab's size factor (1 for operators, summons and enemies at the standard size)
     const def = this.isEnemy && ctx.lookupDef ? ctx.lookupDef(info) : null;
     this.modelK = this.isEnemy ? enemyModelScale(def) : 1;
-    // the invulnerability ribbons' size (InvulnRibbons): a multi-tile boss (a 巨型 enemy, its data `hitArea`) wears them
-    // RIBBON.giant times as big, so they go round it
-    this.ribbonK = this.isEnemy && def && def.hitArea ? RIBBON.giant : 1;
     // a fast enemy walks on its model's own Run cycle when it has one (PR #275 by @xcdoge: 猎狗pro, moveSpeed 1.9, Run_Loop
     // 0.53 s next to Move_Loop 0.80 s; also 深池侦察犬 1.7). [ASSUMED] the threshold: faster than the standard 1
     this.moveFast = this.isEnemy && Number(def?.stats?.moveSpeed) > 1;
@@ -938,6 +897,9 @@ export class UnitView {
     // 予愿安洁莉娜 likewise: her S3's Combat ability (Skill_3_Combat) on the enemy she blocks, her mode's attack otherwise
     this.agent = sub === 'agent' || (!this.isEnemy && (info?.spine === AGLNA2 || info?.diy?.charId === AGLNA2));
     this.shot = this.fortress || this.lord || this.agent ? 'ranged' : null;
+    // a 回环射手 holds its disc while it is home (DISC_HOME): the discs out from its attacks, until each is caught
+    this.loopshooter = sub === 'loopshooter';
+    this.discsOut = 0;
     // the official's own model quirks (enemies.json, read from its battle prefabs — tools/local-extract/enemy_model_offsets.py,
     // PR #211): a vertical stretch (its Graphic scale's sy / sx, the two 帝国炮火先兆者 at 1.263) and a mirrored X scale
     // (the Graphic's sx is negative, so the official draws the authored model flipped: 木制瑞印)
@@ -1004,6 +966,8 @@ export class UnitView {
     this.barrier = 0;             // the 屏障 HP it holds (sync; b.snap `sh`): drawn over its HP bar
     this.motes = null;            // 魔王's orbiting 「微尘」: { n, wide } | null (sync; b.snap `motes`, render/motes.js)
     this.moteRing = null;
+    this.tiles = null;            // (fork) [[row, col, n]…] the stacks its ability keeps on tiles (sync; b.snap `tiles`: 圣聆初雪's 积雪)
+    this.officialMotes = false;   // (fork) the official layer draws the motes (render/vfx/motefx.js): no sprite ring then
     this.layers = 0;              // hit-negating 护盾 layers (sync; b.snap `layers`: the official layer effect, vfx/talentfx.js)
     this.charges = null;          // [stored, maximum] of a charge skill (sync; b.snap `charges`: vfx/skillfx.js)
     this.fxs = null;              // (fork) [[buff, src, look]] official buffs it shows the lasting effects of (b.snap `fxs`: vfx/skillfx.js)
@@ -1067,8 +1031,9 @@ export class UnitView {
     }
     this.body = new P.Container();
     this.root.addChild(this.body);
-    this.ribbons = null;                 // the invulnerability ribbons (InvulnRibbons), made the first time it is invulnerable
-    this.officialInvuln = false;         // the official 无敌 loop plays on it (render/vfx/talentfx.js): no ribbons then
+    this.officialBody = false;           // (fork) a talent's / ability's official loop plays on it (talentfx.js sync)
+    this.bodyOff = false;                // (fork) its model gives way to that loop: a model the client never shows (spine.js flatHidden)
+    this.deadBodyOff = false;            // (fork) it died with its model given way: it stays hidden and leaves at once (die)
     this.fallback = new P.Sprite(P.Texture.EMPTY);
     this.fallback.anchor.set(0.5, 1);
     this.body.addChild(this.fallback);
@@ -1268,7 +1233,13 @@ export class UnitView {
       this._retryAt = 0;
       let actor = null;
       try {
-        actor = new SpineActor(data, entry);
+        // (fork) a spare actor the field view built ahead of this spawn (render/warm.js), else a new one; skinned and
+        // drawn on the GPU (render/spinegpu.js) where the field view has it
+        actor = this.ctx.warmer?.take(data) || null;
+        if (!actor) {
+          actor = new SpineActor(data, entry);
+          if (this.ctx.spineGpu) this.ctx.spineGpu.adopt(actor);
+        }
         actor.setSkillIndex(this.skillIndex ?? undefined);
         // Query at attack time: late index loads, skill slots and facing changes need no new model or request.
         actor.skillAttackMode = () => {
@@ -1305,18 +1276,19 @@ export class UnitView {
       this.spineReady = true;
       this.swapT = swap ? 1 : 0;
       this.actor.spine.alpha = swap ? 1 : 0;
-      // measure the clips it can play now (sampled over the next frames, render/app.js stepClipBounds): its impostor box
-      // is ready before a crowd needs it (_impBox)
-      try { this.actor.clipBounds([...this._clipNames().keys()]); } catch { /* _impBox asks again */ }
+      // measure the clips it can play now (sampled over the next frames, render/app.js stepClipBounds): the crossfade
+      // guard's bounds (spine.js _mixGuard)
+      try { this.actor.clipBounds([...this._clipNames().keys()]); } catch { /* unmeasured: no guard for those clips */ }
       // a mode the unit is already in (a model built or rebuilt after the change): its clip set, no change clip — a dead
       // one lies in the form it died in (a 替身 knocked out: the sim resets the form at once, but the Front model it lies
       // down with facing UP, §22.1, is built a frame later; a model rebuilt while it is down)
       const f = this._formSpec() || (this.alive ? null : this._dieForm);
       if (f) this.actor.setForm(f.roles);
       this._castRoles(true);
+      this._wearDisc();
       // replay current state (a dead model resumes its Die clip where it would be — a knocked-down one holds its end)
       if (!this.alive) {
-        const d = this.actor.die();
+        const d = this.actor.die(this._dieClip ?? null);
         const at = Math.min(d, this.dieT * (this.ctx.animRate?.() || 1));
         if (at > 0) this.actor.update(at);
       } else {
@@ -1548,6 +1520,7 @@ export class UnitView {
     this.ammo = s.ammo || null; this.wolves = s.wolves || null; this.neg = s.neg > 0 ? Math.min(1, s.neg) : 0;
     this.fever = s.fever || null;   // [fill 0..1, active] — the Ave Mujica Fever gauge (b.snap `fever`, 丰川祥子)
     this.motes = s.motes && s.motes.n > 0 ? s.motes : null;
+    this.tiles = s.tiles || null;   // (fork) [[row, col, n]…] its ability's tile stacks (b.snap `tiles`, render/vfx/tilefx.js)
     this.coins = s.coins || null;
     this.st = s.st || null;
     this.barrier = s.sh > 0 ? s.sh : 0;
@@ -1565,7 +1538,6 @@ export class UnitView {
       if (form !== this.form) {
         this.setForm(form);
         this.actor?.syncFormPose();
-        if (this.imp) this.imp.dirty = true;
       }
     }
     if (this.isEnemy && !this.slide?.keepFacing && Math.abs(s.vx) > 0.08) this.visFacing = s.vx < 0 ? -1 : 1;
@@ -1808,7 +1780,6 @@ export class UnitView {
     this.visFacing = this.facing;
     // a real re-orientation settles the model facing on the new direction (no attack turn survives it)
     this.face?.reset(d);
-    if (this.imp) this.imp.dirty = true;
     this._syncModel();
   }
 
@@ -1824,7 +1795,9 @@ export class UnitView {
    * `outside_radius` (2 tiles) comes as `wide`. `n` drops when a mote touches an operator (it comes back 6 s later).
    * The 4★'s ring is decoration only: her collision is a whole-circle check, so the drawn positions do not decide
    * anything. The hidden 5★'s ring is not drawn yet (its kit publishes no `motes`). No state, no model or no motes:
-   * nothing is drawn (and the ring is torn down).
+   * nothing is drawn (and the ring is torn down). (fork, 2026-12-12) The client's motes are her talent's orbiting
+   * projectiles, drawn as their own flying effects: while the official layer shows those (render/vfx/motefx.js marks
+   * `officialMotes`) this ring is not drawn; it stays the look with 官方特效 off or the effects not installed.
    */
   _syncMotes(dt) {
     const st = this.motes;
@@ -1848,14 +1821,9 @@ export class UnitView {
     this.moteRing.update(dt);
   }
 
-  /** Destroy the current Spine actor (and its impostor) and release its asset entry (model swap / destroy). */
+  /** Destroy the current Spine actor and release its asset entry (model swap / destroy). */
   _dropActor() {
     if (this.moteRing) { this.moteRing.destroy(); this.moteRing = null; }
-    if (this.imp) {
-      try { if (this.imp.slot) this.ctx.impostors?.free(this.imp.slot); this.imp.sprite.destroy(); if (this.imp.rt) this.imp.rt.destroy(true); } catch { /* ignore */ }
-      this.imp = null;
-    }
-    this._box = null;
     this._plane = null;   // (fork) the next model's skin has its own plane depth (_planeDepth)
     this._tint = undefined;   // the next model gets the current tint on its first frame (a knocked-down one its grey)
     const old = this.actor;
@@ -1919,7 +1887,32 @@ export class UnitView {
       this._holdAttack(null, once, this.atkInterval);
       this._faceTurn(target, area);
     }
-    if (this.imp) this.imp.dirty = true;
+    // a 回环射手's throw: the disc leaves her hand with the shot (DISC_HOME)
+    if (kind === 'boomerang') this.boomerangThrown();
+  }
+
+  /**
+   * (fork, 2026-12-13) A 回环射手 threw a disc: her 'boomerang' attack, or a follow-up shot of it that comes back
+   * (render/vfx/wiring.js: 跃跃 S2's second disc `projectile_chr_caper_s2_1`). She wears DISC_OUT until each is caught.
+   */
+  boomerangThrown() {
+    this.discsOut++;
+    this._wearDisc();
+  }
+
+  /**
+   * (fork, 2026-12-13) A 回环射手's disc back in her hand: the drawn boomerang reached her (render/fx/projectiles.js
+   * `_catch`, render/vfx/wiring.js the flight's way back). Once none is out she wears DISC_HOME again. A throw whose way
+   * back is not drawn (a plugin's shot) comes home with her next attack's wind-up, as the client's OnAttackCastStart.
+   */
+  boomerangCaught() {
+    if (this.discsOut > 0) this.discsOut--;
+    if (!this.discsOut) this._wearDisc();
+  }
+
+  /** (fork) A 回环射手's model wears DISC_HOME while no disc is out, DISC_OUT otherwise; other units: nothing. */
+  _wearDisc() {
+    if (this.loopshooter && this.actor && typeof this.actor.wearSkins === 'function') this.actor.wearSkins(this.discsOut > 0 ? DISC_OUT : DISC_HOME);
   }
 
   /**
@@ -1935,7 +1928,15 @@ export class UnitView {
    * @param {{ atkInterval?: number } | null | undefined} info the spawn's UnitInfo
    */
   respawn(info) {
-    if (info) this.info = info;
+    if (info) {
+      // (fork) the sim's UnitInfo carries no outfit: keep the one the view was built with (its drawn model and the
+      // effects' outfit twins and mount points, render/vfx/wiring.js skinOfView / skinKey). Without this a spawn that
+      // came after the view was built left the body in the outfit and every later effect in the default look, at the
+      // default skin's points (泥岩 in 黑曜石: her S3 hammer blast 1.3 tiles left, at her feet)
+      const model = this.info?.model;
+      this.info = info;
+      if (this.info.model == null && model != null && info.side !== 'enemy') this.info.model = model;
+    }
     this.rateSeen = false;
     this.atkSeen = false;
     this.atkKnown = Number.isFinite(Number(this.info && this.info.atkInterval)) && Number(this.info.atkInterval) > 0;
@@ -1951,7 +1952,6 @@ export class UnitView {
     this.atkSeen = true;
     this.atkKnown = true;      // the sim is authoritative from here on (the gaps measured later only smooth into it)
     if (this.actor) this.actor.interval = this.atkInterval;
-    if (this.imp) this.imp.dirty = true;
   }
 
   /**
@@ -2114,7 +2114,6 @@ export class UnitView {
       // refused (the new skeleton's strike frame comes earlier than the lead left): the strike starts it (onAttack)
       a.windUp(pa.interval, pa.lead - pa.gone, pa.once);
     }
-    if (this.imp) this.imp.dirty = true;
   }
 
   /**
@@ -2139,8 +2138,9 @@ export class UnitView {
         this._holdAttack(lead, once, iv);
         this._faceTurn(target, area);
       }
+      // the client's BoomberangTrait.OnAttackCastStart: the attack's cast starts with the disc in hand (DISC_HOME)
+      if (kind === 'boomerang' && this.discsOut) { this.discsOut = 0; this._wearDisc(); }
     }
-    if (ok && this.imp) this.imp.dirty = true;
     return ok;
   }
 
@@ -2157,7 +2157,6 @@ export class UnitView {
     const ok = this.actor.castAttack(windUp, elapsed);
     if (!ok) this.actor.castStrike?.(null);
     else this._faceAttack(target);
-    if (ok && this.imp) this.imp.dirty = true;
     return ok;
   }
 
@@ -2166,7 +2165,7 @@ export class UnitView {
    * client's interrupted cast. Nothing while no swing is wound up.
    */
   cancelWindUp() {
-    if (this.actor?.cancelWindUp?.() && this.imp) this.imp.dirty = true;
+    this.actor?.cancelWindUp?.();
   }
 
   onHit() { this.flash = 1; }
@@ -2179,6 +2178,9 @@ export class UnitView {
     if (on) this.statuses.add('skill'); else this.statuses.delete('skill');
     if (on) this._castRoles();
     if (this.actor) this.actor.setSkill(on);
+    // (fork) a form the skill holds (FORMS `skillEnd`: 泥岩 S3's sleep / awake) ends with it, after the actor left the
+    // skill, so its leaving clip (Skill_2_End) is the one that plays
+    if (!on && this._formSpec()?.skillEnd) this.setForm(null);
     // a cast whose animation only the Front model has: turn that model round now, the Back one after the clip (or its
     // End) played out — _skillFacesFront / _faceHold
     if (this._skillFacesFront()) {
@@ -2234,7 +2236,6 @@ export class UnitView {
     const c = this._turnClip(index, clip);
     this.actor.castStrike?.(c);
     this.actor.attack(this.atkInterval, !!c);
-    if (this.imp) this.imp.dirty = true;
   }
 
   /**
@@ -2247,7 +2248,6 @@ export class UnitView {
     this.actor.castStrike?.(c);
     const ok = this.actor.windUp(this.atkInterval, lead, !!c);
     if (!ok) this.actor.castStrike?.(null);
-    if (ok && this.imp) this.imp.dirty = true;
     return ok;
   }
 
@@ -2283,7 +2283,6 @@ export class UnitView {
     this.stanceOn = on;
     if (!on) this.stanceOffAt = nowMs();
     if (this.actor && isVvana(this.info)) this.actor.setForm(on ? VVANA_STANCE.roles : null, on ? VVANA_STANCE.change : null);
-    if (this.imp) this.imp.dirty = true;
   }
 
   /** (fork) The clip 薇薇安娜's attack swings in 蓄力 (or just out of it: its cast spent the charges) — VVANA_STRIKE —, else null. */
@@ -2359,27 +2358,40 @@ export class UnitView {
    * (`_dieForm`: a 傀儡师's 替身, which the sim resets right after the 'die' event) gives that model — and any built while
    * it lies down — its death clip, until it stands up again.
    */
-  die(instant = false) {
+  die(instant = false, reason = null) {
     if (!this.alive) return;
     this._pendingDeployElapsed = null;
     this._pendingAttack = null;   // a fallen model has no swing to go on with
     this.alive = false;
     this._modelDirty = true;
     this._dieForm = this._formSpec();
-    let d = this.actor ? this.actor.die() : 0;
-    if (this.actor && !d) d = this._fallDur();
+    const clip = reason === 'expired'
+      ? (EXPIRE_DIE_CLIPS[this.info?.defId] || EXPIRE_DIE_CLIPS[this.info?.spine] || null)
+      : null;
+    this._dieClip = clip;
+    let d = this.actor ? this.actor.die(clip) : 0;
+    if (this.actor && !d) d = this._fallDur(clip);
     const rate = this.ctx.animRate?.() || 1;
     this.dieT = 0;
     this.dying = clamp(d / rate, 0.35, DIE_CLIP_MAX) + DIE_FADE_TAIL;
+    // (fork) a model the game never shows whose official body was playing (`bodyOff`: the 卡尔顿) leaves at once, no
+    // fall and no fade: its prefab's Character `_useSpecificDeadAnim` 1 plays its animator's Die key — `Default`, 0 s —
+    // and sets the recycle delay to that clip's length, and skips the death colour tween (`_showDeadTweenColor` only
+    // without it); its `_deadEffect` morphs_ghost_start_01 (the wiring's death effect) is all that shows [src: CN
+    // GameAssembly.dll Character.States.DeadState.OnEnter RVA 0xAE12D0 (PlayAnimation "Die", the clip time → Character
+    // +0x480), _PlayAnimation RVA 0xAE1610; CN btl_pfb_tokens_6 token_10073_morphs_ghost: DefaultSkin `_animations`
+    // Die → Default, Default 0 s in the .skel]
+    this.deadBodyOff = this.bodyOff;
+    if (this.deadBodyOff) this.dying = 1e-3;
     this.dieDur = this.dying;
     if (instant) { this.dieT = 30; if (this.actor) this.actor.update(30); }
   }
 
   /** Seconds of the fall of the model the unit wants now (its manifest entry's Die clip), 0 without one. */
-  _fallDur() {
+  _fallDur(clip = this._dieClip ?? null) {
     const a = this.ctx.assets;
     const id = this._modelId();
-    return a && typeof a.spineEntry === 'function' && id ? dieClipDur(a.spineEntry(id, { back: this._wantsBack() })) : 0;
+    return a && typeof a.spineEntry === 'function' && id ? dieClipDur(a.spineEntry(id, { back: this._wantsBack() }), clip) : 0;
   }
 
   /** Standing again (a redeploy, a revive): an operator facing UP gets its Back model back (this frame's update). */
@@ -2389,11 +2401,16 @@ export class UnitView {
     // a model built while it lay in a form's death pose (_dieForm) stands up on the unit's own clips
     if (this._dieForm && this.actor && !this._formSpec()) this.actor.setForm(null);
     this._dieForm = null;
+    this._dieClip = null;
     this.dying = 0; this.remove = false; this.alpha = 1;
+    this.deadBodyOff = false;
     this.down = null;
     this.liftedOnce = false; // a redeployment rises like a first deployment (TAKEOFF `born`)
     this.hp = this.maxHp; this.ghostHp = this.hp;
     if (this.actor) this.actor.revive();
+    // a redeployed 回环射手 holds her disc again (the trait's DoSetData; her discs out were lost with her)
+    this.discsOut = 0;
+    this._wearDisc();
   }
 
   /**
@@ -2573,35 +2590,21 @@ export class UnitView {
       if (flashK > 0) tint = mixTint(tint, 0xff8a80, flashK * 0.8);
       let animDt = dt * (this.ctx.animRate?.() || 1);
       if (this._offDt > 0) { animDt += Math.min(0.5, this._offDt); this._offDt = 0; }
-      // (fork) the crowd's interval for this unit's side and the load level's floor: enemies first, the player's and
-      // the helpers' units stay drawn directly as long as possible; 设置「简化单位动画」 (render/crowd.js)
-      const animMode = this.ctx.spriteAnim ? this.ctx.spriteAnim() : 'auto';
-      let interval = this.ctx.impostorInterval ? this.ctx.impostorInterval(this.isEnemy) : 0;
-      if (this.lodIdle && animMode !== 'unlimited') interval = Math.max(interval, 3);
-      const lvl = this.ctx.loadLevel ? this.ctx.loadLevel() : 0;
-      if (lvl > 0) {
-        this._far = this._far ? s < 60 : s < 52;
-        interval = Math.max(interval, loadFloor(lvl, { enemy: this.isEnemy, far: this._far, mode: animMode }));
-      }
       let clipFlip = false;
       if (this.actor.clipped) {
         const clip = this.ctx.clipAllowed ? this.ctx.clipAllowed() : true;
         const was = this.actor.clipOn;
         this.actor.setClipping(clip);
         clipFlip = was !== this.actor.clipOn;
-        if (this.actor.clipOn && this.ctx.impostors) interval = Math.max(1, interval);
       }
       // a pose that cannot change (a knocked-out operator lying in its held Die pose, a frozen model) is neither re-posed
       // nor redrawn — it would draw the same pixels again; the actor's clock still runs
       const held = !clipFlip && this.actor.poseHeld();
-      // (an impostor needs its box: while its model's clips are still being measured the unit is drawn directly)
-      if (interval > 0 && this.ctx.renderer && this._impBox()) {
-        if (clipFlip && this.imp) this.imp.dirty = true;   // masks on / off: the slot is redrawn either way
-        this._updateImpostor(sc, flip, tint, animDt, interval, held);
-      } else {
-        if (this.imp) this._leaveImpostor();
-        this._drawDirect(sc, flip, tint, animDt, held);
-      }
+      // (fork) a model whose own clips hide every slot (the 卡尔顿: spine.js restoreFlatHiddenAlpha, `flatHidden`) draws
+      // nothing in the game; while the official layer plays its body (its passive buff's loop, talentfx.js
+      // `officialBody`) it is posed but not drawn — without that layer it keeps the restored setup alpha
+      this.bodyOff = !!(this.actor.flatHidden && (this.officialBody || (!this.alive && this.deadBodyOff)));
+      this._drawDirect(sc, flip, tint, animDt, held);
     }
     // the diamond is only needed while no model shows (a cross-fade keeps whatever diamond was already up)
     if (!spineShown) this._ensurePicture();
@@ -2660,12 +2663,11 @@ export class UnitView {
     this.screen.top = by - headTiles * s;
     // the boss HUD `hudDx` tiles beside the model, where the official prefab puts it (BOSS_HUD_DX)
     const hx = this.hudDx ? cam.project(this.x + this.hudDx, this.y, this.z + this.hover + this.lift, HUD_P).x : bx;
-    // invulnerable (无敌, UF.INVULN): two gold ribbons spinning around the model (InvulnRibbons, made on first need) —
-    // unless the official 无敌 loop already plays on it (`officialInvuln`, set by render/vfx/talentfx.js sync; GitHub #57)
-    if ((this.flags & UF.INVULN) && !this.officialInvuln) {
-      if (!this.ribbons) this.ribbons = new InvulnRibbons(this.P, this.root, this.body);
-      this.ribbons.update(t, s * this.ribbonK, -headTiles * s * RIBBON.centre);
-    } else if (this.ribbons) this.ribbons.hide();
+    // (fork, 2026-12-12) 无敌 (UF.INVULN) draws nothing of its own: the official client has no effect for the INVINCIBLE
+    // flag (dump.cs: Entity.isInvincible, AbnormalFlag INVINCIBLE = 5, no effect type), only buffs that name one —
+    // `common_invincible_01` as an overrideEffectKey (enemy_amiy[invincible] …), a 重生's 无敌 loop, an ability's own
+    // (enemy_acdumm_invincible) —, which the official layer plays from their data (render/vfx/talentfx.js). The gold
+    // ribbons drawn on every invulnerable unit (Fish 2026-10-16, #22) showed on 克莱门莎 S2's riders, among others.
     this._updateHud(dt, s, hx, by - headTiles * s, alpha, t, by);
   }
 
@@ -3187,56 +3189,11 @@ export class UnitView {
     r.root.visible = true;
   }
 
-  // ---- impostor mode (crowded fields, clipped skeletons): the skeleton is rendered into a slot of the shared
-  // impostor atlas (render/impostor.js) every `interval` frames (staggered per unit; every frame for clipped
-  // skeletons, whose stencil masks must stay out of the main pass) and shown as one sprite. Without a free atlas
-  // slot the unit keeps a private RenderTexture (same visuals, one extra framebuffer switch).
-  // The slot is sized from the unit's box (GitHub #542, `impostorBox`): every clip it can play, as measured once per
-  // skeleton (spine.js clipBounds) — no pose it plays is cut, and the atlas clips every slot to itself. A clip too large
-  // for the box (`over`) is drawn directly while it plays; the slot stays the unit's (_impBypass).
-
-  /** The impostor box ({ x0, y0, w, h, over } in skeleton units), null while the model's clips are still measured. */
-  _impBox() {
-    // (dev, public/dev/sandbox) settings.legacyImpostorBox: the box from the pose drawn now, for comparison
-    const legacy = !!this.ctx?.legacyImpostorBox?.();
-    const prev = this._box;
-    if (prev && !!prev.legacy === legacy && !prev.src) return prev;   // measured (or legacy): settled
-    if (legacy) return (this._box = Object.assign(this._legacyBox(), { legacy: true }));
-    const a = this.actor;
-    const names = this._clipNames();
-    const rects = typeof a.clipBounds === 'function' ? a.clipBounds([...names.keys()]) : false;
-    if (rects === null) return null;
-    let box = null;
-    const unmeasured = new Set();   // clips whose sampling threw (false): drawn directly while they play
-    if (rects) {
-      const idle = this._idleClip();
-      const rect = (name) => (rects.has(name) ? rects.get(name) : null);
-      const rest = [];
-      for (const [name, once] of names) {
-        if (rect(name) === false) unmeasured.add(name);
-        if (name !== idle) rest.push([name, rect(name), once]);
-      }
-      box = impostorBox(idle && rect(idle) !== false ? rect(idle) : null, rest);
-      if (box && idle && unmeasured.has(idle)) box.over.add(idle);
-    }
-    if (box) return (this._box = widenByExtents(box, a.entry && a.entry.extents, names));
-    // (fork) nothing measurable here (a runtime that cannot be posed, no clip that draws): the manifest's per-clip
-    // extents (SpineActor.extents, sampled at build time) over the clips played so far, rebuilt as they grow — before
-    // #542 a box from the first rendered pose cut Ashlock's cannon when firing off at its edge
-    const e = typeof a.extents === 'function' ? a.extents() : null;
-    if (e) {
-      if (prev && prev.src === e) return prev;
-      const pad = 24 + 0.04 * Math.max(e[2] - e[0], e[3] - e[1]); // mixes between clips, poses between samples
-      const x0 = Math.min(e[0] - pad, -140), x1 = Math.max(e[2] + pad, 140);
-      const y0 = Math.min(e[1] - pad, -260), y1 = Math.max(e[3] + pad, 30);
-      return (this._box = { x0, y0, w: x1 - x0, h: y1 - y0, over: unmeasured.size ? unmeasured : NO_CLIPS, src: e });
-    }
-    return (this._box = this._legacyBox(unmeasured));
-  }
+  // ---- the clips a model plays (measured once per skeleton, spine.js clipBounds: the crossfade guard's bounds)
 
   /**
-   * The idle clip of the model's own roles (the impostor box's core), as SpineActor picks it: the role's, else 'Idle',
-   * else the skeleton's first clip; null for a skeleton without clips.
+   * The idle clip of the model's own roles, as SpineActor picks it: the role's, else 'Idle', else the skeleton's first
+   * clip; null for a skeleton without clips.
    */
   _idleClip() {
     const a = this.actor, idle = a.entry && a.entry.anims ? a.entry.anims.idle : null;
@@ -3279,206 +3236,16 @@ export class UnitView {
   }
 
   /**
-   * The box sized from the pose drawn now, for a runtime whose clips cannot be measured (the pre-#542 rule); `over` =
-   * clips that could not be measured (drawn directly while they play).
+   * Draw the skeleton this frame (render/spinegpu.js on WebGL2, else pixi-spine's meshes): posed by `animDt` unless
+   * `held` (a pose that cannot change keeps its bones; only its clock runs).
    */
-  _legacyBox(over = NO_CLIPS) {
-    let b = null;
-    try { b = this.actor.spine.getLocalBounds(); } catch { b = null; }
-    let x0 = -220, y0 = -420, x1 = 220, y1 = 40;
-    if (b && Number.isFinite(b.width) && b.width > 10 && b.height > 10) {
-      const padX = Math.max(60, b.width * 0.3), padY = Math.max(50, b.height * 0.22);
-      x0 = Math.min(b.x - padX, -140); x1 = Math.max(b.x + b.width + padX, 140);
-      y0 = Math.min(b.y - padY, -260); y1 = Math.max(b.y + b.height + padY * 0.4, 30);
-    }
-    return { x0, y0, w: x1 - x0, h: y1 - y0, over: over && over.size ? over : NO_CLIPS };
-  }
-
-  /** Is a clip outside the box (`over`) on screen — the track's clip or one it is still mixing out of? */
-  _impOver() {
-    // (fork) a crossfade drawing past the box (SpineActor.mixRect: a blend of two poses passes outside both clips)
-    const m = this.actor.mixRect, b = this._box;
-    if (m && b && (m[0] < b.x0 || m[1] < b.y0 || m[2] > b.x0 + b.w || m[3] > b.y0 + b.h)) return true;
-    const over = this._box && this._box.over;
-    if (!over || !over.size) return false;
-    const tracks = this.actor.spine && this.actor.spine.state ? this.actor.spine.state.tracks : null;
-    for (let e = tracks && tracks[0], d = 0; e && d < 4; e = e.mixingFrom, d++) if (e.animation && over.has(e.animation.name)) return true;
-    return false;
-  }
-
-  /**
-   * Draw the skeleton directly while a clip too large for the box plays (`on`), back to the impostor after it: the
-   * skeleton leaves the atlas' parking lot for the body and the impostor sprite hides; the slot stays allocated, and is
-   * redrawn on the way back.
-   */
-  _impBypass(on) {
-    const imp = this.imp, sp = this.actor.spine, atlas = this.ctx.impostors || null;
-    if (!imp || !!imp.bypass === on) return;
-    imp.bypass = on;
-    if (on) {
-      if (atlas) atlas.unpark(sp);
-      sp.visible = true;
-      sp.position.set(0, 0);
-      this.body.addChild(sp);
-      imp.sprite.visible = false;
-    } else {
-      if (sp.parent === this.body) this.body.removeChild(sp);
-      if (atlas) atlas.park(sp);
-      imp.sprite.visible = true;
-      imp.dirty = true;
-      imp.acc = 0;
-    }
-  }
-
-  /** Draw the skeleton itself this frame (no impostor, or bypassing it): posed by `animDt` unless `held` / `posed`. */
-  _drawDirect(sc, flip, tint, animDt, held, posed = false) {
+  _drawDirect(sc, flip, tint, animDt, held) {
     const sp = this.actor.spine;
-    sp.alpha = this.swapT;
+    sp.alpha = this.bodyOff ? 0 : this.swapT;
     sp.scale.set(sc * flip, sc * this.modelKY);
-    if (!posed) {
-      if (held) this.actor.clock += animDt;
-      else this.actor.update(animDt);
-    }
+    if (held) this.actor.clock += animDt;
+    else this.actor.update(animDt);
     if (this._tint !== tint) { this._tint = tint; sp.tint = tint; }
-  }
-
-  _updateImpostor(sc, flip, tint, animDt, interval, held = false) {
-    const P = this.P;
-    const atlas = this.ctx.impostors || null;
-    if (!this.imp) {
-      const sprite = new P.Sprite(P.Texture.EMPTY);
-      if (this.actor.spine.parent) this.actor.spine.parent.removeChild(this.actor.spine);
-      if (atlas) atlas.park(this.actor.spine);
-      this.body.addChild(sprite);
-      this.imp = { sprite, slot: null, rt: null, sc: 0, acc: 0, phase: (Math.random() * 64) | 0, dirty: true, last: 0, bypass: false };
-    }
-    const imp = this.imp;
-    // a clip too large for the box plays: drawn directly until it is over (then redrawn into the slot)
-    if (this._impOver()) {
-      this._impBypass(true);
-      this._drawDirect(sc, flip, tint, animDt, held);
-      return;
-    }
-    if (imp.bypass) this._impBypass(false);
-    imp.acc += animDt;
-    const frame = this.ctx.frameNo ? this.ctx.frameNo() : 0;
-    // the view's slot in this frame's update order (app.js impostorSlot) spreads the refreshes evenly over the interval;
-    // a context without slots keeps the random phase. A unit whose slot keeps moving with the frame (the units before it
-    // culled on and off in step) is still refreshed after 2 intervals at the latest.
-    const turn = this.ctx.impostorSlot ? this.ctx.impostorSlot() : imp.phase;
-    const rescale = Math.abs(sc - imp.sc) > imp.sc * 0.12;
-    // a held pose (SpineActor.poseHeld) keeps the image its slot already shows; only its clock moves on
-    const still = held && !imp.dirty && !rescale;
-    if (still) { this.actor.clock += imp.acc; imp.acc = 0; }
-    const due = !still && (imp.dirty || interval <= 1 || (frame + turn) % interval === 0 || frame - imp.last >= 2 * interval || rescale);
-    if (due) {
-      this.actor.update(imp.acc);
-      imp.acc = 0;
-      imp.dirty = false;
-      imp.last = frame;
-      // the update reached a clip too large for the box (a queued clip began): this frame already draws it directly
-      if (this._impOver()) {
-        this._impBypass(true);
-        this._drawDirect(sc, flip, tint, 0, held, true);
-        return;
-      }
-      this._renderImpostor(sc, atlas);
-    }
-    const k = imp.sc > 0 ? sc / imp.sc : 1;
-    imp.sprite.scale.set(k * flip, k);
-    this._snapImpostor(imp, flip, k);
-    imp.sprite.alpha = this.swapT;
-    imp.sprite.tint = tint;
-  }
-
-  /**
-   * (fork) The impostor sprite on whole screen pixels. Its slot already holds the skeleton drawn at this scale; a sprite
-   * at a fractional screen position samples it a second time between texels (linear filtering), which softens every
-   * edge by up to half a pixel next to the units drawn directly. A model with a clip that is not an eyelid
-   * (spine.js needsClipping: char_1026_gvial2's F_F and 20 other operator models) is always an impostor, so on an
-   * ordinary field it alone looked blurry. The sprite moves by under one screen pixel so each texel lands on one
-   * pixel. Left at its place when the copy is not 1:1: another scale between refreshes (`k`), a texture resolution
-   * unlike the screen's, or a scaled or rotated parent.
-   */
-  _snapImpostor(imp, flip, k) {
-    const sp = imp.sprite, tex = sp.texture;
-    sp.position.set(0, 0);
-    const res = Number(this.ctx.renderer && this.ctx.renderer.resolution) || 0;
-    const tres = Number(tex && tex.baseTexture && tex.baseTexture.resolution) || res;
-    const f = tex && tex.frame;
-    if (!(res > 0) || !f || Math.abs(k - 1) > 1e-6 || Math.abs(tres - res) > 1e-6) return;
-    const root = this.root, body = this.body;
-    const pw = root.parent && root.parent.worldTransform;
-    if (pw && (pw.a !== 1 || pw.b !== 0 || pw.c !== 0 || pw.d !== 1)) return;
-    if (root.scale.x !== 1 || root.scale.y !== 1 || body.scale.x !== 1 || body.scale.y !== 1) return;
-    if (root.rotation || body.rotation) return;
-    const gx = (pw ? pw.tx : 0) + root.position.x + body.position.x;
-    const gy = (pw ? pw.ty : 0) + root.position.y + body.position.y;
-    const ax = sp.anchor.x * f.width, ay = sp.anchor.y * f.height;
-    // texel edge t (page pixels) lands at screen pixel res·(g + p ∓ (anchor + frame)) ± t: whole when that offset is
-    const dx = res * (flip < 0 ? gx + ax + f.x : gx - ax - f.x);
-    const dy = res * (gy - ay - f.y);
-    sp.position.set((Math.round(dx) - dx) / res, (Math.round(dy) - dy) / res);
-  }
-
-  _renderImpostor(sc, atlas) {
-    const P = this.P, R = this.ctx.renderer, imp = this.imp;
-    const yK = this.modelKY; // the vertical stretch is baked into the impostor (the flip is the sprite's)
-    const box = this._impBox();
-    const w = Math.max(8, Math.ceil(box.w * sc)), h = Math.max(8, Math.ceil(box.h * sc * yK));
-    const sp = this.actor.spine;
-    sp.alpha = 1;
-    if (this._tint !== 0xffffff) { this._tint = 0xffffff; sp.tint = 0xffffff; }
-    const ox = -box.x0 * sc, oy = -box.y0 * sc * yK;
-    if (atlas) {
-      let slot = imp.slot;
-      const clip = !!(this.actor.clipped && this.actor.clipOn);
-      if (!slot || w > slot.w || h > slot.h || w < slot.w * 0.6 || h < slot.h * 0.6 || slot.clip !== clip) {
-        if (slot) atlas.free(slot);
-        slot = imp.slot = atlas.alloc(w, h, { clip });
-        if (slot && imp.rt) { imp.rt.destroy(true); imp.rt = null; }
-      }
-      if (slot) {
-        atlas.draw(slot, sp, { a: sc, d: sc * yK, tx: ox, ty: oy });
-        if (imp.sprite.texture !== slot.tex) imp.sprite.texture = slot.tex;
-        imp.sprite.anchor.set(ox / slot.w, oy / slot.h);
-        imp.sc = sc;
-        return;
-      }
-    }
-    // private render target (no atlas / atlas full)
-    let rt = imp.rt;
-    if (!rt || w > rt.width || h > rt.height || w < rt.width * 0.6 || h < rt.height * 0.6) {
-      if (rt) rt.destroy(true);
-      rt = imp.rt = P.RenderTexture.create({ width: Math.ceil(w / 8) * 8, height: Math.ceil(h / 8) * 8, resolution: R.resolution });
-      imp.sprite.texture = rt;
-    }
-    const parent = sp.parent;
-    sp.position.set(0, 0);
-    sp.scale.set(1, 1);
-    sp.visible = true;
-    const m = this._m || (this._m = new P.Matrix());
-    m.set(sc, 0, 0, sc * yK, ox, oy);
-    try { R.render(sp, { renderTexture: rt, clear: true, transform: m }); } catch { /* lost context etc. */ }
-    if (parent === atlas?.parked) sp.visible = false;
-    imp.sprite.anchor.set(ox / rt.width, oy / rt.height);
-    imp.sc = sc;
-  }
-
-  _leaveImpostor() {
-    const imp = this.imp;
-    this.imp = null;
-    if (!imp) return;
-    const atlas = this.ctx.impostors || null;
-    if (imp.slot && atlas) atlas.free(imp.slot);
-    imp.sprite.destroy();
-    if (imp.rt) imp.rt.destroy(true);
-    if (this.actor && this.actor.spine) {
-      if (atlas) atlas.unpark(this.actor.spine);
-      this.actor.spine.visible = true;
-      this.actor.spine.position.set(0, 0);
-      this.body.addChild(this.actor.spine);
-    }
   }
 
   /** The ring and number of status icon `icon` (b.snap `st` rows whose status draws that icon); hidden without either. */
@@ -3830,71 +3597,6 @@ export class ItemView {
 }
 
 // =============================================================================================================
-
-/**
- * The invulnerability ribbons (Fish 2026-10-16, after the original game's look): two gold rings around the unit, as if in
- * 3D — each a short cylinder (thickness `thick` tiles, radius `radius` tiles — `giant` times both on a multi-tile boss —,
- * centred `centre` of the model's height up)
- * spinning about its own axis once per second, its near side moving left. Along a ribbon the colour fades from gold
- * to transparent and back, transparent at 180° (its "back side"); the two are half a turn apart. Axes: screen up, tilted
- * `tilt`° to the left (the first) or right (the second) about the screen's Z, then `toward`° toward the camera. Drawn
- * additively: the half turned away from the camera behind the model, the near half in front.
- */
-const RIBBON = Object.freeze({ radius: 0.5, thick: 0.25, centre: 0.45, perSec: 1, tilt: 20, toward: 10, segs: 48, alpha: 0.85, color: 0xffd34d, giant: 3 });
-
-/** A ribbon's frame (screen x right, y up, z toward the camera): its axis `a` and the ring's basis u, v. */
-function ribbonFrame(side) {
-  const d = Math.PI / 180;
-  const a = [-side * Math.sin(RIBBON.tilt * d) * Math.cos(RIBBON.toward * d), Math.cos(RIBBON.tilt * d) * Math.cos(RIBBON.toward * d), Math.sin(RIBBON.toward * d)];
-  const ul = Math.hypot(a[1], a[0]) || 1;
-  const u = [a[1] / ul, -a[0] / ul, 0];                       // a × z: in the screen plane
-  const v = [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]]; // a × u
-  // spin so that the ring's nearest point (max z) moves toward −x
-  const tn = Math.atan2(v[2], u[2]);
-  const vx = -Math.sin(tn) * u[0] + Math.cos(tn) * v[0];
-  return { a, u, v, dir: vx > 0 ? -1 : 1 };
-}
-
-class InvulnRibbons {
-  constructor(P, root, body) {
-    this.back = new P.Graphics();
-    this.front = new P.Graphics();
-    for (const g of [this.back, this.front]) g.blendMode = P.BLEND_MODES.ADD;
-    const at = Math.max(0, root.getChildIndex(body));
-    root.addChildAt(this.back, at);
-    root.addChildAt(this.front, at + 2);                       // after the body (now one further down)
-    this.frames = [ribbonFrame(1), ribbonFrame(-1)];
-  }
-  hide() { this.back.clear(); this.front.clear(); }
-  /** @param {number} t seconds @param {number} s the tile size (px) @param {number} cy the ring centre's y in the root */
-  update(t, s, cy) {
-    this.back.clear();
-    this.front.clear();
-    const R = RIBBON.radius * s, h = (RIBBON.thick * s) / 2, n = RIBBON.segs;
-    this.frames.forEach((f, k) => {
-      const spin = f.dir * 2 * Math.PI * RIBBON.perSec * t;
-      const phase = k * Math.PI;                               // the two ribbons in opposite phase
-      const pt = (th, off) => {
-        const c = Math.cos(th), sn = Math.sin(th);
-        const x = R * (c * f.u[0] + sn * f.v[0]) + off * f.a[0];
-        const y = R * (c * f.u[1] + sn * f.v[1]) + off * f.a[1];
-        return [x, cy - y];
-      };
-      for (let i = 0; i < n; i++) {
-        const t0 = (i / n) * 2 * Math.PI, t1 = ((i + 1) / n) * 2 * Math.PI, tm = (t0 + t1) / 2;
-        const m = tm - spin + phase;                              // the ribbon's own angle at this place
-        const al = RIBBON.alpha * (1 + Math.cos(m)) / 2;
-        if (al < 0.02) continue;
-        const z = R * (Math.cos(tm) * f.u[2] + Math.sin(tm) * f.v[2]);
-        const g = z < 0 ? this.back : this.front;
-        const p0 = pt(t0, h), p1 = pt(t1, h), p2 = pt(t1, -h), p3 = pt(t0, -h);
-        g.beginFill(RIBBON.color, al);
-        g.drawPolygon([p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]]);
-        g.endFill();
-      }
-    });
-  }
-}
 
 /** The Toxic Waste's flame: tongues, the seconds one takes to cross (5 ± 1), the height it crosses (× the plate). */
 const CURSED_TONGUES = 21, CURSED_PERIOD = 5, CURSED_SPAN = 1.5;

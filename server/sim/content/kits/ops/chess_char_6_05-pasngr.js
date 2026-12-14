@@ -65,35 +65,41 @@ function pasngr(bb, chess, def) {
       onStart({ unit, skill }) { skill.spec.attack.chain = chainOf(unit, { count: Math.max(1, Math.floor(num(bb['attack@max_target'], 5))) }); },
     },
   };
+  /** S3's candidates: the enemies she can select in the skill range (her own range for a record with none). */
+  const stormCands = (battle, unit) => enemiesIn(battle, unit,
+    skillGrid ? absoluteRangeKeys(skillGrid, unit.tileR, unit.tileC, unit.dir, unit.s.rangeExtend) : unit.rangeKeys);
   // 辉煌裂片 stays reachable when S1 is the chess default (规程). Same object as `skill`.
   const storm = {
     kind: 'charges',
-    // (fork) The official row is ALWAYS (AutoChessBattleTrigger._TryTriggerSkill: no range check), but the cast itself needs
-    // a target: CastSkill.DoCast fails, nothing spent, while the skill's SelectorTrigger (enemies, ground and air,
+    // never cast with nobody in range: the client's skill prefab (battle/prefabs/[uc]skills, skchr_pasngr_3) sets
+    // `_useTriggerInManualMode` 1 with a trigger of `_minTargetNum` 1 on a ground-or-air selector (`_targetMotion` 3), so
+    // 第三期's official charId row ALWAYS (engine SP_FULL) waits for a target as SKILL_RANGE does
+    castIf: ({ battle, unit }) => stormCands(battle, unit).length > 0,
+    // The official row is ALWAYS (AutoChessBattleTrigger._TryTriggerSkill: no range check), but the cast itself needs a
+    // target: CastSkill.DoCast fails, nothing spent, while the skill's SelectorTrigger (enemies, ground and air,
     // `_minTargetNum` 1, on the skill's own x-3: `_rangeIdUsageType` 7, `_extendable` 0) finds none and `_allowNoTarget`
     // is 0 (battle/prefabs/[uc]skills.ab skchr_pasngr_3). So she waits with full SP for a selectable enemy on the x-3.
     ...(skillGrid ? { trigger: { rule: 'CUSTOM_RANGE', grid: skillGrid } } : {}),
     onStart({ battle, unit }) {
-        const keys = skillGrid ? absoluteRangeKeys(skillGrid, unit.tileR, unit.tileC, unit.dir, unit.s.rangeExtend) : unit.rangeKeys;
-        const cands = enemiesIn(battle, unit, keys);
-        if (!cands.length) return;
-        const tgt = cands.reduce((a, b) => (b.hp > a.hp ? b : a));
-        // 判定中心所在格: the tile of the target's centre (the rounding of body.js posKey); fixed for the storm's 4 s
-        const cx = Math.round(tgt.x), cy = Math.round(tgt.y);
-        const zoneKeys = absoluteRangeKeys(STORM_GRID, cy, cx, 1, 0);
-        const dur = num(bb.duration, 4), iv = Math.max(0.1, num(bb.interval, 0.5)), scale = num(bb.atk_scale, 1);
-        const n = Math.max(1, Math.round(dur / iv));
-        battle.fx('storm', { x: cx, y: cy, id: unit.id, duration: dur, r: STORM_FX_RADIUS });
-        let k = 0;
-        const seq = unit.deploySeq;
-        const h = battle.every(iv, () => {
-          if (!live(unit) || unit.deploySeq !== seq) { h.cancel(); return; } // the storm ends when she leaves the field
-          if (++k >= n) h.cancel();
-          const zone = enemiesIn(battle, unit, zoneKeys);   // every enemy she can select whose body is on the 13 tiles
-          const e = battle.rng.pick(zone);
-          if (e) strike(battle, unit, e, scale);
-        }, { owner: unit });
-      },
+      const cands = stormCands(battle, unit);
+      if (!cands.length) return;
+      const tgt = cands.reduce((a, b) => (b.hp > a.hp ? b : a));
+      // 判定中心所在格: the tile of the target's centre (the rounding of body.js posKey); fixed for the storm's 4 s
+      const cx = Math.round(tgt.x), cy = Math.round(tgt.y);
+      const zoneKeys = absoluteRangeKeys(STORM_GRID, cy, cx, 1, 0);
+      const dur = num(bb.duration, 4), iv = Math.max(0.1, num(bb.interval, 0.5)), scale = num(bb.atk_scale, 1);
+      const n = Math.max(1, Math.round(dur / iv));
+      battle.fx('storm', { x: cx, y: cy, id: unit.id, duration: dur, r: STORM_FX_RADIUS });
+      let k = 0;
+      const seq = unit.deploySeq;
+      const h = battle.every(iv, () => {
+        if (!live(unit) || unit.deploySeq !== seq) { h.cancel(); return; } // the storm ends when she leaves the field
+        if (++k >= n) h.cancel();
+        const zone = enemiesIn(battle, unit, zoneKeys);   // every enemy she can select whose body is on the 13 tiles
+        const e = battle.rng.pick(zone);
+        if (e) strike(battle, unit, e, scale);
+      }, { owner: unit });
+    },
   };
   skills.skchr_pasngr_3 = storm;
   return {

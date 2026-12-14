@@ -585,13 +585,27 @@ function rosmonGear(bb, raw, def) {
   };
 }
 
-/** “小自在” (夕 talent 点睛): arts melee blocker with a talent lifetime. */
+/**
+ * “小自在” (夕 talent 点睛): arts melee blocker with a talent lifetime. 夕's own kit (kits/ops/chess_char_5_12-dusk.js) keeps
+ * the deadline in tk.mem.duskUntil — S3's 「召唤/刷新」 pushes it back — and retreats her then; the token's fixed timer yields
+ * to a later duskUntil (upstream round 107 kit audit: a refreshed 小自在 still left 25 s after it first came).
+ */
 function duskDragon(bb, raw, def) {
   const life = num(talentBb(def, 'duration').duration, 0);
   return {
     skill: null,
     install(battle, unit) {
-      onDeploy(battle, unit, () => scheduleLifetime(battle, unit, unit.mem.lifeOverride ?? life));
+      onDeploy(battle, unit, () => {
+        const s = num(unit.mem.lifeOverride ?? life, 0);
+        if (!(s > 0)) return;
+        startCountdown(battle, unit, s);
+        const seq = unit.deploySeq;
+        unit.mem.expiresAt = battle.time + s;
+        battle.after(s, () => {
+          if (!unit.alive || unit.deploySeq !== seq || num(unit.mem.duskUntil, 0) > battle.time + 1e-6) return;
+          battle.retreat(unit, { reason: 'expired', permanent: true });
+        }, { owner: unit });
+      });
     },
   };
 }
@@ -1069,24 +1083,6 @@ export function champagneHold(battle, bomb) {
 }
 
 /**
- * 香槟炸弹 leaves with 琳琅诗怀雅. A knock-out, a retreat (including a 联防 `forcedExit`) and a permanent retreat all
- * emit `death` (deploy.js `_remove`); the bomb then retreats with `expired`, the same owner-exit the 诅咒娃娃 and
- * 乌尔比安's marker use. champagneHold is not touched: D2 still means no HP loss and no heal.
- * [ASSUMED] official data has no owner-exit field for token_10031_swire2_gdtrap (empty desc / descRaw on the shop
- * token and on the 规程 backups record). A bomb placed in the same tick after she has already left misses that `death`
- * — emit snapshots its listeners — so it withdraws on its own deploy.
- */
-export function champagneLeavesWithOwner(battle, bomb) {
-  const owner = bomb.ownerUnit;
-  if (!owner) return;
-  const leave = () => {
-    if (bomb.alive) battle.retreat(bomb, { reason: 'expired', permanent: true });
-  };
-  battle.on('death', (ctx) => { if (ctx.unit === owner) leave(); }, { owner: bomb });
-  if (!owner.alive) onDeploy(battle, bomb, leave);
-}
-
-/**
  * The enemies a 香槟炸弹 may set off on: ground and selectable (canTargetEnemy) — a 隐匿 enemy that is neither revealed nor
  * blocked is none (PRTS 作战机制 §隐匿 "隐匿效果使得获得该效果的单位无法被任何敌方的能力索敌选中"; its pages carry no 无视隐匿 /
  * 无视可选性 note; the other contact traps — 多萝西's 共振装置, 望's 棋子 — select so too). A community report the owner relayed
@@ -1123,6 +1119,24 @@ function champagne(bb) {
     trait: { noAttack: true },
     install(battle, unit) { untargetable(battle, unit); champagneHold(battle, unit); champagneLeavesWithOwner(battle, unit); },
   };
+}
+
+/**
+ * 香槟炸弹 leaves with 琳琅诗怀雅 (upstream PR #872's idea, issue #871): the CN client's buff template swire2_token[withdraw]
+ * runs Withdraw (`_withdrawSource` true, `_force` true) at ON_BUFF_FINISH — the bomb's buff on her ends when she leaves and
+ * withdraws its source, the bomb. A knock-out, a retreat (a 联防 `forcedExit` too) and a permanent retreat all emit
+ * `death` (deploy.js `_remove`); the bomb then retreats with `expired`, the owner-exit of the 诅咒娃娃 and 乌尔比安's marker.
+ * champagneHold is not touched. A bomb placed in the same tick after she has already left misses that `death` (emit
+ * snapshots its listeners), so it withdraws on its own deploy.
+ */
+export function champagneLeavesWithOwner(battle, bomb) {
+  const owner = bomb.ownerUnit;
+  if (!owner) return;
+  const leave = () => {
+    if (bomb.alive) battle.retreat(bomb, { reason: 'expired', permanent: true });
+  };
+  battle.on('death', (ctx) => { if (ctx.unit === owner) leave(); }, { owner: bomb });
+  if (!owner.alive) onDeploy(battle, bomb, leave);
 }
 
 /**
@@ -1211,10 +1225,19 @@ function catShield(bb, raw, def) {
         return a;
       };
       onDeploy(battle, unit, connect);
+      const inRange = (a) => !!a && (unit.rangeKeys || []).includes(a.tileR * COLS + a.tileC);
       battle.every(every, () => {
         if (!unit.alive || !unit.deployed) return;
         const a = unit.mem.target;
         if (!valid(a)) { connect(); return; }
+        // 「使攻击范围内一名友方干员获得…屏障」: the link (catsld_t_1, which carries the shield) breaks when its operator leaves the
+        // device's range alive (a move): that shield goes, and the operator now in range is taken (upstream round 107 kit audit)
+        if (!inRange(a)) {
+          const b = a.findBuff(CAT_SHIELD_KEY);
+          if (b && b.source === unit) battle.removeBuff(a, b);
+          connect();
+          return;
+        }
         const o = ownerOf(unit);
         const skillOn = !!(o && o.alive && o.skill && o.skill.active && o.skill.isTimed);
         const rate = skillOn ? num(o.skill.bb?.overwrite_ratio, refill) : refill;

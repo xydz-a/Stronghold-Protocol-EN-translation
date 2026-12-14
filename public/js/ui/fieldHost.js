@@ -27,7 +27,8 @@ const METHODS = ['setStage', 'setCamera', 'setPrep', 'enterBattle', 'pushSnapsho
 // direction-step hooks (ui/facingWheel.js): optional — the wheel falls back to the engine's dev hooks when absent;
 // setPen (enemy preview pen list), prepField ({ kind, side, mirror } of the Final Assault prep), stripesUnder (the view
 // stripes range previews under the units itself), replayDeploys (the round start's Start-clip replay, PR #416) —
-// render/app.js; the DOM fallback lacks them (→ null)
+// render/app.js; the DOM fallback lacks them (→ null). (fork) warm: models readied ahead of a field (render/warm.js —
+// the relay hint b.next, screens/game.js)
 /**
  * A theme group file for the board trap (render/vfx/boardTrap.js): an imported pack's JSON from its stored bytes (the
  * page's connect-src is 'self', so its blob: URL is not fetched), anything else fetched.
@@ -39,7 +40,7 @@ function themeFetch(url, init) {
   return fetch(url, init);
 }
 
-const OPTIONAL = ['trapCheer', 'finishBattle', 'pieceScreenRect', 'pieceAtClientPoint', 'setSettings', 'setMe', 'setSkins', 'off', 'tileScreen', 'holdPiece', 'setPieceDir', 'setPen', 'prepField', 'stripesUnder', 'replayDeploys'];
+const OPTIONAL = ['trapCheer', 'finishBattle', 'pieceScreenRect', 'pieceAtClientPoint', 'setSettings', 'setMe', 'setSkins', 'off', 'tileScreen', 'holdPiece', 'setPieceDir', 'setPen', 'warm', 'prepField', 'stripesUnder', 'replayDeploys'];
 
 /**
  * Camera padding (px) that keeps the field clear of the DOM HUD (top bar + bond strip, team panel, shop bar /
@@ -340,6 +341,7 @@ export function useFieldView(hostRef) {
       // Preserve the upstream skin/identity initialization before the first board arrives.
       view.setMe?.(store.get().me?.playerId || null);
       view.setSkins?.(store.get().match?.public?.players);
+      view.setSettings?.(settingsStore.get());
       globalThis.__SP_VIEW__ = view; // dev / E2E introspection (view.raw.stats?.())
       setState({ view, kind: view.kind });
       // A page reopened directly into a match has no pre-game time to warm its renderer. The shared imports/Pixi

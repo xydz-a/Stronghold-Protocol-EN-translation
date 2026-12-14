@@ -130,8 +130,8 @@ function syncCuts(e) {
 
 /**
  * 停顿 while any source's own stacks are at its S2 cap (demetr_t1[def_dec_core] creates sluggish[inf] when cur_stack
- * equals s2_limited_stack_cnt). One buff, not a product of several [ASSUMED: the DB buff sluggish[inf] is same-key and
- * does not stack]. It lasts as long as the longest such 【手段】.
+ * equals s2_limited_stack_cnt). The engine keeps one MEANS_SLUG_KEY buff for it, as before this change; it lasts as long
+ * as the longest such 【手段】.
  */
 function syncSluggish(battle, e) {
   let dur = 0, src = null;
@@ -155,10 +155,10 @@ function onMeansExpire({ battle, unit }) {
 
 /** Write this source's 【手段】 (refresh resets its own timer; a cap drop passes the time it had left). */
 function writeMeans(battle, e, unit, data, dur) {
+  // (fork) fx: its mark — demetr_t1[def_dec]'s demetr_t1[def_dec_core] (demetr_buff_01) while it lasts (b.snap fxs)
   battle.addBuff(e, {
     key: meansKey(e, unit), duration: dur, refresh: 'replace', source: unit,
     mods: { defMul: 1 }, data: { ...data, src: unit }, tags: ['talent'], onExpire: onMeansExpire,
-    // (fork) fx: its mark — demetr_t1[def_dec]'s demetr_t1[def_dec_core] (demetr_buff_01) while it lasts (b.snap fxs)
     fx: 'demetr_t1[def_dec]', fxSrc: unit?.id ?? null,
   });
 }

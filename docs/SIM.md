@@ -733,14 +733,21 @@ non-integer count still ends on the tick that crosses 0 — ⌈30 × interval⌉
 `EasyToStartAbility` `_waitForAttackEvent` — the pre-delay waits for the clip's attack event). When the cooldown is 0
 and a target is found (`ai.js updateAlly`, after `skill.onAboutToAttack()`: a "next attack" skill arms at the cast), the
 attack **casts**: the cooldown restarts at once (`interval`), `lastCastAt` is stamped, the targets are locked
-(`u.cast`) and `['atkCast', id, windUp, targetId]` is sent; the hit (`performAttack`: damage / heal, SP, the attack
-count, hooks, `'atk'`) lands **one wind-up later** (`allyCastTick`). Wind-up = `allyCastWindup`: the strike frame of the
+(`u.cast`) and `['atkCast', id, windUp, targetId]` is sent (an enemy's swing appends its strike kind, `'none'` /
+`'enemy'` / a deferred shot's own, as its `'atk'` will name it; the client rings the unit's swing sound on it, client.md
+"Skill-mode sound"); the hit (`performAttack`: damage / heal, SP, the attack
+count, hooks, `'atk'`) lands **one wind-up later** and `STRIKE_TO_HIT_TICKS` (1) after that strike frame (`allyCastTick`;
+the client's spell runs the step after the clip's attack event, DESIGN §37.128; an enemy's strike likewise, `enemyAttack`
+`strikeDue`). Wind-up = `allyCastWindup`: the strike frame of the
 unit's attack clip × the official clip scale `clamp(interval / clipDur, 0.1, maxScale)` (`AbstractAnimatedAbility.
 UpdatePlaybackSpeed`, disassembled: `MIN_ANIM_SCALE` 0.1; `maxScale` = the attack ability's own `_maxAnimScale`, read
 from the client into `attackAnim.maxScale` — 1.0 on most operators, 1.1 / 1.2 / 2 on a few, −1 = no cap on 62 —;
 `ALLY_ANIM_SCALE_MAX` 2.5 only for a unit the client data lacks [ASSUMED]; the client's extra cap under an animation
 slow-down, 2.5 / `animSlowDown`, is not modelled), at most the interval, rounded up to whole ticks; the clip is the data's `attackAnim`
-(DATA.md; the default model's clip — outfits never change it). No `attackAnim` (summons the manifest lacks, the older
+(DATA.md; the default model's clip — outfits never change it) — while the skill runs, the skill's own `attackAnim` when
+its mode has one (`allyCastClip`; DATA.md `skills[].attackAnim`, 183 skills): its first attack event is the strike, and a
+multi-hit attack (`hits` > 1) lands each further hit at the clip's further event, scaled like the strike, when the clip
+has one for each (a caster stunned, frozen, asleep or gone by then lands no more; DESIGN §37.128). No `attackAnim` (summons the manifest lacks, the older
 versions' data, test stand-ins) = wind-up 0: the old rule, the hit as the cooldown ends. During the wind-up the cast is
 cut — no hit, `['atkCancel', id]`, the cooldown freed to 0 [ASSUMED: ResetCooldownStrategy not read] — by a stun /
 freeze / sleep (`canAct`), 缴械, death or retreat, or the attack switched off (`noAttack`). At the hit the locked
@@ -1179,7 +1186,7 @@ logged error names the open frames (`chain: hit(enemy_x→chess_y) > damaged(che
 | `allySelectable(ally, by)`, `alliesFor(by, ownerId?)` | may an ability of ally `by` select `ally` — never a 孤立 unit (炎佑, 从不混淆的方向) but `by` itself (PRTS 选择器: "若掩码中孤立为1，且选择器的阵营与目标为友好关系，则不可选中"); `allies()` without the 孤立 ones — content picks ally targets (buffs, auras, 全场 talents, heal picks) through these, `alliesInGrid` too |
 | `unitsInGrid(unit, grid, {side, extend})`, `alliesInGrid(unit)`, `enemiesInRadius(x, y, r, centre?)`, `foesInRadius(x, y, r, centre?)`, `foesInColliderRadius(x, y, r)`, `alliesInRadius(x, y, r, ownerId?)` | grid offsets are relative to facing RIGHT, rotated by `unit.dir`; enemies by their body (§2 hit areas: a regular enemy in a grid by its 0.1 collider, a huge enemy on every tile it occupies / within `r` of its rectangle; `foesInColliderRadius` = a radius effect PRTS marks 碰撞判定, a regular enemy within `r` + 0.1; `centre` = splash around a target, a 中点判定 by position; `foesInRadius` = the enemies an operator's area effect can select — no untargetable enemy, none whose 隐匿 is on (`targeting.js enemyStealthed`: not blocked, not revealed, not within 3 s of its last block), PRTS 作战机制 §AOE伤害判定 — while enemy-side auras / heals and collisions keep `enemiesInRadius`) |
 | `enemiesInKeys(keys, attacker, profile)`, `enemiesOnTiles(keys, attacker, profile)`, `blockedTargets(unit, profile)` | targetable enemies in the range of the tiles — a regular one by its 0.1 collider, each listed once (a `rangeTiles` attacker: by tile) —, or standing on them (`enemiesOnTiles`, the tile rule: the tile of the position; a huge one on its rectangle's tiles); the enemies a unit blocks — always selectable by it, a ranged operator on a melee tile included (§1.2 Blocking) |
-| `setAllyTarget(unit, on)`, `allyTargetsInKeys(keys, attacker)`, `isAllyTarget(unit)` | an **ally target**: an ally unit our attacks select like an enemy — 白铁's 铁钳号·原型机, a summon of the enemy camp ("可被我方干员攻击但不受伤害", PRTS; kits/ops/op-ironmn.js). The attack loop (ai.js `acquireTargets`) appends the registered ones standing on the attacker's range after every enemy (their 嘲讽等级 −2 puts them last: one target ⇒ an enemy first; all in range / more targets ⇒ them too) and ranged attacks fly to them; heals, skills that pick their own victims and enemies never select them (the kit gives it `untargetable` against enemies and cancels the damage it takes in its `hit` hook). A skill that acts on them counts the registered ones like enemies for its automatic start (skills.js `_allyTargetIn` / `allyTargetsOk`, every enemy condition of the trigger rules — the owner's rule of 2026-10-08): one that acts through the unit's own attacks, or whose kit flags `allyTargets: true` because its selectors take them too (`allyTargetsInKeys` / `allyTargetsInRadius`: 蕾缪安 S3's locks, 艾丽妮 S3, 陈 S2, 引星棘刺 S2); [ASSUMED] a skill that picks its victims among enemies only (or whose kit says `allyTargets: false`) is not opened by them and waits for an enemy. None registered ⇒ the loop is unchanged |
+| `setAllyTarget(unit, on)`, `allyTargetsInKeys(keys, attacker)`, `isAllyTarget(unit)` | an **ally target**: an ally unit our attacks select like an enemy — 白铁's 铁钳号·原型机, a summon of the enemy camp ("可被我方干员攻击但不受伤害", PRTS; kits/ops/op-ironmn.js). The attack loop (ai.js `acquireTargets`) appends the registered ones standing on the attacker's range after every enemy (their 嘲讽等级 −2 puts them last: one target ⇒ an enemy first; all in range / more targets ⇒ them too) and ranged attacks fly to them; heals, skills that pick their own victims and enemies never select them (the kit gives it `untargetable` against enemies and cancels the damage it takes in its `hit` hook). A skill that acts on them counts the registered ones like enemies for its automatic start (skills.js `_allyTargetIn` / `allyTargetsOk`, every enemy condition of the trigger rules — the owner's rule of 2026-10-08): one that acts through the unit's own attacks, or whose kit flags `allyTargets: true` because its selectors take them too (`allyTargetsInKeys` / `allyTargetsInRadius`: 蕾缪安 S3's locks, 艾丽妮 S2 / S3, 陈 S2 / S3, 引星棘刺 S2 — 艾丽妮 S2 and 陈 S3 by their client selectors, which take ENEMY-side WALK DEFAULT-category units that are not TARGET_FREE, as the 铁钳号 token is); [ASSUMED, user OK 2026-12-12] a skill that picks its victims among enemies only (or whose kit says `allyTargets: false`) is not opened by them and waits for an enemy. None registered ⇒ the loop is unchanged |
 | `allies(ownerId?)`, `aliveEnemies()`, `unitAt(r, c)`, `unitById(id)`, `tileInfo(r, c)`, `lowestHpAllyInRange(unit)` | |
 | `addLayers(playerId, bondId, n, reason, {source})`, `addTempLayers(playerId, bondId, n)`, `removeTempLayers(playerId, bondId, n)`, `tempLayers(playerId, bondId)`, `effectiveBondLayers(playerId, bondId)`, `tempLayersSnapshot()`, `addCoins(playerId, n)` | `addLayers` is a no-op when `flags.layerGainsEnabled` is false (联防 always; boss and hidden follow `config.finalAssault.layerGainsEnabled`, true only for 规程). It returns the actual permanent gain under `BOND_LAYER_CAP` (999), after the pre-write `layerGain` modifiers. Temporary layers use a separate battle-local ledger capped at 10000 per player/bond; add/remove return actual positive amounts and never invoke `layerGain`. `tempLayerGain` is a post-write positive receipt; `tempLayerChange` is a post-write signed receipt `{ playerId, bondId, n, total }` on both gain/removal. `tempLayers` reads the temporary count; `effectiveBondLayers` and content support `bondLayers` read permanent + temporary. `tempLayersSnapshot()` returns a detached snapshot for hosts/Workers. Normal/boss/hidden battles report the temporary balance in optional `perPlayer.tempLayerGains`. Unite restores `PlayerBattleInput.tempLayers` before content installation, freezes that ledger (no add/remove), and omits fresh temporary receipts. The match retains the own balance through combat end and SETTLE, converts only at the next `enterPrep`/`onPrepStart`, then clears it. Finished Battles reject further changes; only unite restores a carried ledger. |
 | `getPlayer(playerId)` | `{ playerId, seat, side, colOffset, mirror, dir (default unit direction: RIGHT, mirrored side LEFT), facing (its sign), bonds (live copy, layers updated by addLayers), bandId, playerEffects, lpForBoss, dp, units }` |
@@ -1272,7 +1279,9 @@ flag alters movement or 失衡.
   `SP_FULL` (`ALWAYS`) — immediately (the client's ALWAYS checks no range, but a CastSkill whose prefab has a skill
   trigger and `_allowNoTarget` 0 fails its cast, nothing spent, while that trigger finds no target: those kits wait with
   full SP through their own `trigger` — 异客 S3, 锏 S3 and 艾丽妮 S3 `CUSTOM_RANGE` on the skill range, 锏 S2
-  `ACTIVE_RANGE` on its 1-4 (ground only), 艾丽妮 S2 its ground guard; DESIGN §37.105);
+  `ACTIVE_RANGE` on its 1-4 (ground only); DESIGN §37.105). Any rule: a SkillSpec `castIf(ctx)` — the prefab's
+  SkillTrigger of a MANUAL skill flagged `_useTriggerInManualMode` — refuses every activation while false, SP and
+  charges kept (陈 S3 / 艾丽妮 S2: a selectable ground enemy in the skill range, or 白铁's 铁钳号; 赤刃明霄陈 S2 / 艾丽妮 S3: any);
   `CUSTOM_RANGE` — an enemy inside `trigger.customRangeGrid` (rotated by the unit direction like every grid); `SEARCH` — an
   enemy inside the INITIAL range, checked every tick (no attack needed: "不受基础策略影响，在初始攻击范围内存在敌人时释放技能");
   `GDGLOW_SKILL_2` — "全场存在可选目标时释放技能": a targetable enemy anywhere (a heal skill: an ally that needs healing),
@@ -1522,6 +1531,7 @@ Element conventions of the kits (user playtest #5 #3; official term dictionary: 
             onHit(ctx),                           // once per attack (main target; target may be null for a splash landing)
             onEachHit(ctx) },                     // per victim: main, every splash / chain victim — ctx += { dealt, kind:'main'|'splash'|'chain', isSplash, isChain, main, attackId }
                                                   // (overrides the profession profile while active; profiles may define onEachHit(b, u, victim, hctx) too)
+  castIf(ctx) /* the skill's own cast condition: false ⇒ activate() refused, SP / charges kept (§7.1) */,
   onStart(ctx), onEnd(ctx) /* mods & range still applied */, onHit(ctx), onAttack(ctx) /* ctx.noAmmo */, onTick(ctx),
 }
 ctx = { battle, unit, skill, bb, target?, dealt?, heal?, targets?, dt?, reason?, x?, y? }
@@ -1722,7 +1732,8 @@ PRTS 选择器, is not in the data): "地面敌人" / "不可对空" ⇒ `!e.isF
 沙之碑, 迷迭香的战术装备's stun, 纸偶). A melee skill whose attacks PRTS marks "可对空" sets `targeting.canHitFly` (玛恩纳
 S3 未照耀的荣光 — its CUSTOM_RANGE trigger also counts flyers). A stun / freeze / sleep from any of them drops a hovering 掠海漂移体 for good. Ranged attacks fly as projectiles
 (`constants.js PROJECTILE_SPEEDS`: arrow 14, bolt 11, bomb/lob 8, orb 10, drone 16, enemy 10 tiles/s; boomerang 15 out,
-3.75 back = `BOOMERANG_RETURN_SPEED`, PRTS 跃跃; droneBomb 5 = 暴鸰's bomb, the official projectile_bombd); melee/`none` hits are
+3.75 back = `BOOMERANG_RETURN_SPEED`, PRTS 跃跃; droneBomb 5 = 暴鸰's bomb, the official projectile_bombd); a projectile
+fired during a step makes its first move the next step (`projectiles.js` `fresh`, DESIGN §37.128); melee/`none` hits are
 instant, and so are `'beam'` hits (a 锁定攻击范围 AoE without a projectile — `rangeAoe` profiles: "在攻击前摇结束时选取范围内的全体目标，同时造成伤害", PRTS 作战机制). Kit-settable profile flags beyond the
 table: `hitSleep` (targets and damages sleeping enemies — "可以攻击沉睡的敌人"), `onEachHit(b, u, victim, hctx)`, `dmgMul`,
 `afterHit`, `afterAttack`, `canAttack`, `hitsFn(b, u, info)`, `hitDmgMul` (the 伤害倍率 of each of the `hits` instances on the
@@ -1810,6 +1821,10 @@ Unknown subprofessions fall back to the profession default (test `professions.te
   `wolfView` (伺夜's 狼群: `mem.shadows` of `mem.wolfCapacity`), `negView` (`unit.negFill()`, set by 斩业星熊's T1 业火: the 我执 pool as a
   share of its cap) and `moteView` (`unit.moteRing()`, set by 魔王's T1 过往尘埃: the 「微尘」 still circling her and whether S2's
   旋转半径扩大 is up — `render/motes.js` draws that many sprites of her model's own `C_Eff_Moire_B` region, §client);
+  (fork, 2026-12-13) `tiles: [[id, [[row, col, n], …]]]` (only when non-empty; display only, golden canon excluded) =
+  `tileStackView` (`unit.tileStacks()`, a Map tile key → stacks, set by 圣聆初雪's T1 无垠的雪景: the 积雪 layers of each
+  snowed tile, at most `TILE_STACK_MAX` rows) — `render/vfx/tilefx.js` plays each tile's official ground effect (DESIGN §9
+  "Official battle effects", Tile effects);
   UnitInfo `ammoSkill` marks an ally whose skill is an ammo magazine (DESIGN §8.2).
   `layers: [[id, n]]` and `charges: [[id, stored, max]]` (each only when non-empty; display only, 0.3.0 round 46) =
   `snapshot.js` `layerView` (the sum of a unit's buffs' `shieldHits`: 泥岩's 护盾 layers) and `chargeView` (an ally skill
@@ -1855,7 +1870,13 @@ Unknown subprofessions fall back to the profession default (test `professions.te
   the renderer flies it back to the thrower at `BOOMERANG_RETURN_SPEED`; an enemy's `profile.shot` may name another
   kind, e.g. `mortar` for 帝国炮火先兆者, for which the renderer flies no projectile (官方特效: its cast row only) — its fx
   `bombardShell` is the shell, its `bombard` the landing), `['dmg', tgt,
-  amount, type]` (`phys|arts|true|burn|neural|necrosis|apoptosis`), `['heal', tgt, amount]`, `['skill', id, 1|0]`
+  amount, type, mark?, hint?]` (`phys|arts|true|burn|neural|necrosis|apoptosis`; `mark` 'r' = the official red number,
+  else null when a hint follows; (fork) `hint`, display only, from a kit's `dmg.hitFx` — `attack/health.js pushHitFx`: 0 =
+  the official client creates no hit effect for this instance (no procedural spark while the official effects show),
+  `[template, srcId]` = that client buff template's CreateEffect plays on the target, `['@attack', srcId]` = a splash
+  victim of srcId's blow, whose hit rows play there, a list of keys in place of one = each: 克莱门莎's vortex /
+  bombardment / erosion rider, her talent's dice and her S2 splash, kits/ops/op-clemnt.js), `['heal', tgt, amount]`,
+  `['skill', id, 1|0]`
   (a cast whose skill spec has a `cue` carries its object as a 4th element: (fork) 丰川祥子's `{ sting?, loop?, form? }`,
   the client's skill sting, S3's held loop and S2's timbre ('piano' | 'organ': her official mode clips) — display only),
   `['engage', id]` (an ally's first attack that hits an enemy — the client's 行动开始 voice, DESIGN §21.30), `['die', id,

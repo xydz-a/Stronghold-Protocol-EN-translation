@@ -386,6 +386,7 @@ test('S3 清算: a lethal hit while it runs ⇒ 不死 / untargetable / no block
   }
 });
 
+// Upstream round 83 follow-up F2 (§37.294): one 【手段】 per 贝洛内, only the strongest DEF cut acts.
 test('two 贝洛内 on one enemy: one 【手段】 each (stacks, timer); only the higher DEF cut acts; one 贝洛内 stays on MEANS_KEY', () => {
   // A: E2 7 % per stack. B: FGT-Y stage 3, 8 % per stack. Shared stacks would become 5 × 8 % on B's first hit.
   const { h, u: a } = field({
