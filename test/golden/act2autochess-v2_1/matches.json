@@ -222,33 +222,33 @@
           "stats": {
             "activatedLayers": 226,
             "bossDamage": 390000,
-            "dmgDealt": 2246615,
+            "dmgDealt": 2272623,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":26,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":9813,"taken":1094,"attacks":14},
-                  {"id":2,"uid":39,"defId":"chess_char_5_12_a","kind":"op","dmg":15863,"kills":0,"heal":0,"taken":1791,"attacks":16},
-                  {"id":3,"uid":38,"defId":"chess_char_6_16_a","kind":"op","dmg":46883,"kills":0,"heal":0,"taken":2090,"attacks":71},
-                  {"id":4,"uid":31,"defId":"chess_char_3_13_b","kind":"op","dmg":144888,"kills":1,"heal":0,"taken":2132,"attacks":83},
-                  {"id":5,"uid":32,"defId":"chess_char_6_05_a","kind":"op","dmg":144546,"kills":4,"heal":0,"taken":1369,"attacks":54},
-                  {"id":6,"uid":37,"defId":"chess_char_3_06_b","kind":"op","dmg":57400,"kills":2,"heal":0,"taken":644,"attacks":0},
-                  {"id":7,"uid":23,"defId":"chess_char_5_18_a","kind":"op","dmg":64123,"kills":2,"heal":0,"taken":632,"attacks":44},
-                  {"id":8,"uid":22,"defId":"chess_char_1_12_b","kind":"op","dmg":53279,"kills":1,"heal":815,"taken":3609,"attacks":51}
+                  {"id":1,"uid":26,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":8981,"taken":389,"attacks":17},
+                  {"id":2,"uid":31,"defId":"chess_char_3_13_b","kind":"op","dmg":197037,"kills":3,"heal":0,"taken":1675,"attacks":84},
+                  {"id":3,"uid":38,"defId":"chess_char_6_16_a","kind":"op","dmg":30552,"kills":0,"heal":0,"taken":1346,"attacks":48},
+                  {"id":4,"uid":39,"defId":"chess_char_5_12_a","kind":"op","dmg":26645,"kills":1,"heal":0,"taken":702,"attacks":23},
+                  {"id":5,"uid":22,"defId":"chess_char_1_12_b","kind":"op","dmg":84027,"kills":2,"heal":782,"taken":3630,"attacks":68},
+                  {"id":6,"uid":23,"defId":"chess_char_5_18_a","kind":"op","dmg":80339,"kills":1,"heal":0,"taken":2976,"attacks":55},
+                  {"id":7,"uid":37,"defId":"chess_char_3_06_b","kind":"op","dmg":22324,"kills":0,"heal":0,"taken":340,"attacks":21},
+                  {"id":8,"uid":32,"defId":"chess_char_6_05_a","kind":"op","dmg":113229,"kills":4,"heal":0,"taken":4621,"attacks":26}
                 ]
               }
             ],
             "gold": 146,
             "itemsEquipped": 8,
-            "kills": 384,
+            "kills": 385,
             "leaks": 0,
             "lpLost": 0,
             "merges": 5,
             "perfectRounds": 13,
             "refreshes": 49
           },
-          "lineup": ["2_06_b@11,7","5_12_a@11,8","6_16_a@10,5","3_13_b@10,7[4_03_e_a]","6_05_a@10,8[6_09_e_a]","3_06_b@9,5[4_10_e_a]","5_18_a@9,8[3_05_e_b+3_05_e_a]","1_12_b@9,9"],
+          "lineup": ["2_06_b@11,8","3_13_b@10,6[4_03_e_a]","6_16_a@10,7","5_12_a@10,8","1_12_b@9,3","5_18_a@9,5[3_05_e_b+3_05_e_a]","3_06_b@9,7[4_10_e_a]","6_05_a@9,9[6_09_e_a]"],
           "bonds": ["arcaneShip 1/42","deputShip 0/10","kazimierzShip 0/4","miraShip 0/2","preciShip 0/15","sargonShip 2/148","skillfulShip 1/36","soloShip 1/0","suntShip 1/0","swiftShip 0/8","visiShip 0/2"]
         }
       }
@@ -263,8 +263,8 @@
       "combat": "client",
       "boost": null,
       "setup": {"stageId":"act1autochess_m02","bossId":"boss_5","hiddenBossId":"boss_10","factions":["ELEMENT","DOT","REFLECTION"]},
-      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":26,"bossPoolLeft":0,"virtualMs":106900},
-      "rng": {"setup":25,"shop":436,"waves":0,"draft":10,"bots":11417,"meta":46},
+      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":13,"bossPoolLeft":0,"virtualMs":106900},
+      "rng": {"setup":25,"shop":369,"waves":0,"draft":10,"bots":11473,"meta":27},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"ai_0":[1,27,4,1,0,1,2,"91702009",0,"",5,5,0,3]},
@@ -283,35 +283,35 @@
         },
         {
           "round": 6,
-          "ai_0": [1,27,11,5,0,3,8,"b03e70c9",16,"arcaneShip 0/2, kjeragShip 0/2, miraShip 0/2, preciShip 0/2, soloShip 1/0, steadShip 2/14, visiShip 1/2, yanShip 0/2",21,21,0,35]
+          "ai_0": [1,27,11,5,0,3,8,"ff097e4a",23,"arcaneShip 0/2, kjeragShip 0/7, miraShip 0/2, preciShip 1/7, soloShip 1/0, steadShip 2/14, visiShip 1/2, yanShip 0/2",21,21,0,35]
         },
         {
           "round": 7,
-          "ai_0": [1,27,16,5,1,4,8,"5248f2ea",26,"arcaneShip 0/2, kjeragShip 0/7, miraShip 0/2, preciShip 0/7, soloShip 1/0, steadShip 2/18, visiShip 1/4, yanShip 1/4",28,28,0,47]
+          "ai_0": [1,27,16,6,0,4,8,"272f6e0b",25,"arcaneShip 0/2, kjeragShip 0/7, miraShip 0/2, preciShip 0/7, soloShip 1/0, steadShip 2/18, visiShip 1/4, yanShip 1/3",28,28,0,48]
         },
         {
           "round": 8,
-          "ai_0": [1,27,18,5,0,4,8,"0861392a",41,"arcaneShip 0/2, indomShip 1/3, kjeragShip 1/10, miraShip 0/2, preciShip 0/7, soloShip 1/0, steadShip 2/22, visiShip 1/6, yanShip 0/4",20,20,0,62]
+          "ai_0": [1,27,18,5,0,4,8,"9f7ec1b4",49,"arcaneShip 0/2, indomShip 0/3, kjeragShip 1/10, miraShip 0/2, preciShip 1/11, soloShip 1/0, steadShip 2/22, visiShip 1/6, yanShip 0/3",20,20,0,62]
         },
         {
           "round": 9,
-          "ai_0": [1,27,20,5,0,5,8,"a420b2be",63,"arcaneShip 0/2, indomShip 1/11, kjeragShip 1/10, miraShip 0/2, preciShip 0/7, soloShip 1/0, steadShip 2/26, victoriaShip 0/8, visiShip 1/16, yanShip 0/4",16,16,0,78]
+          "ai_0": [1,27,20,5,0,5,8,"437d7734",67,"arcaneShip 0/2, indomShip 0/11, kjeragShip 1/10, miraShip 0/2, preciShip 1/15, soloShip 1/0, steadShip 2/26, victoriaShip 0/8, visiShip 1/16, yanShip 0/3",16,16,0,78]
         },
         {
           "round": 10,
-          "ai_0": [1,27,18,5,0,5,8,"22b46bef",63,"arcaneShip 0/2, indomShip 0/20, kjeragShip 1/19, miraShip 0/2, preciShip 0/7, steadShip 2/26, suntShip 1/0, victoriaShip 0/8, visiShip 1/18, yanShip 0/14",31,31,0,92]
+          "ai_0": [1,27,18,5,0,5,8,"593b5119",86,"arcaneShip 0/2, indomShip 0/20, kjeragShip 1/19, miraShip 0/2, preciShip 1/19, soloShip 1/0, steadShip 2/30, suntShip 1/0, victoriaShip 0/8, visiShip 1/18, yanShip 0/13",31,31,0,92]
         },
         {
           "round": 11,
-          "ai_0": [1,27,20,5,0,5,8,"fffc9aa2",123,"arcaneShip 0/2, indomShip 1/23, kjeragShip 1/22, miraShip 1/8, preciShip 0/7, soloShip 1/0, steadShip 2/30, suntShip 1/0, victoriaShip 0/8, visiShip 1/20, yanShip 1/20",23,23,0,109]
+          "ai_0": [1,27,18,7,0,5,8,"bb4f89d0",87,"arcaneShip 0/2, indomShip 0/23, kjeragShip 1/22, miraShip 1/12, preciShip 0/19, soloShip 1/0, steadShip 2/34, suntShip 1/0, victoriaShip 0/8, visiShip 0/18, yanShip 1/19",23,23,0,106]
         },
         {
           "round": 12,
-          "ai_0": [1,26,18,5,0,5,8,"a5468390",121,"arcaneShip 0/2, indomShip 1/23, kjeragShip 1/22, miraShip 1/12, preciShip 0/7, steadShip 0/30, suntShip 1/0, victoriaShip 1/19, visiShip 1/20, yanShip 1/25",44,45,1,124]
+          "ai_0": [1,23,20,5,0,5,8,"132b6b70",140,"arcaneShip 0/2, indomShip 0/23, kjeragShip 1/27, miraShip 1/18, preciShip 1/32, soloShip 1/0, steadShip 1/38, suntShip 2/0, victoriaShip 0/8, visiShip 0/18, yanShip 1/25",41,45,4,121]
         },
         {
           "round": 13,
-          "ai_0": [1,26,18,2,0,5,8,"8bbfce36",145,"arcaneShip 0/2, indomShip 1/27, kazimierzShip 0/8, kjeragShip 1/30, miraShip 1/18, preciShip 0/7, soloShip 1/0, steadShip 1/38, suntShip 2/0, swiftShip 1/8, victoriaShip 0/19, visiShip 1/24, yanShip 0/31",35,35,0,141]
+          "ai_0": [1,13,18,3,0,5,8,"7a18bcfe",164,"arcaneShip 0/2, indomShip 0/23, kjeragShip 1/37, miraShip 1/26, preciShip 1/50, steadShip 0/38, suntShip 2/0, swiftShip 1/8, victoriaShip 0/8, visiShip 1/18, yanShip 1/25",18,35,17,137]
         }
       ],
       "players": {
@@ -320,42 +320,42 @@
           "victory": true,
           "roundsPassed": 14,
           "eliminatedRound": null,
-          "lp": 26,
+          "lp": 13,
           "bandId": "band_cannot",
           "title": {"id":"comment_1","name":"卫戍之星","picId":"comment_icon_1","text":"对敌方领袖造成伤害最高（仅胜利时）"},
           "trophies": 0,
           "reward": 400,
           "stats": {
-            "activatedLayers": 150,
+            "activatedLayers": 212,
             "bossDamage": 390000,
-            "dmgDealt": 2756334,
+            "dmgDealt": 2432933,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":35,"defId":"chess_char_3_14_b","kind":"op","dmg":66365,"kills":0,"heal":1154,"taken":1555,"attacks":69},
-                  {"id":2,"uid":3,"defId":"chess_char_1_02_a","kind":"op","dmg":1718,"kills":0,"heal":191,"taken":197,"attacks":41},
-                  {"id":3,"uid":27,"defId":"chess_char_2_03_b","kind":"op","dmg":86840,"kills":1,"heal":785,"taken":1045,"attacks":43},
-                  {"id":4,"uid":52,"defId":"chess_char_6_19_a","kind":"op","dmg":142162,"kills":5,"heal":1074,"taken":1566,"attacks":53},
-                  {"id":5,"uid":53,"defId":"chess_char_3_11_a","kind":"op","dmg":108142,"kills":1,"heal":1078,"taken":1349,"attacks":61},
-                  {"id":6,"uid":44,"defId":"chess_char_5_14_b","kind":"op","dmg":97379,"kills":1,"heal":687,"taken":699,"attacks":43},
-                  {"id":7,"uid":37,"defId":"chess_char_6_03_b","kind":"op","dmg":68041,"kills":2,"heal":9139,"taken":661,"attacks":26},
-                  {"id":8,"uid":46,"defId":"chess_char_4_07_b","kind":"op","dmg":69429,"kills":4,"heal":0,"taken":6986,"attacks":49}
+                  {"id":1,"uid":53,"defId":"chess_char_4_15_b","kind":"op","dmg":0,"kills":0,"heal":4424,"taken":766,"attacks":17},
+                  {"id":2,"uid":35,"defId":"chess_char_3_14_b","kind":"op","dmg":38023,"kills":0,"heal":1692,"taken":2008,"attacks":45},
+                  {"id":3,"uid":40,"defId":"chess_char_4_14_b","kind":"op","dmg":61320,"kills":1,"heal":0,"taken":1720,"attacks":21},
+                  {"id":4,"uid":29,"defId":"chess_char_1_03_b","kind":"op","dmg":41411,"kills":1,"heal":0,"taken":970,"attacks":24},
+                  {"id":5,"uid":47,"defId":"chess_char_3_11_b","kind":"op","dmg":268825,"kills":4,"heal":712,"taken":920,"attacks":39},
+                  {"id":6,"uid":30,"defId":"chess_char_6_03_b","kind":"op","dmg":43060,"kills":0,"heal":3760,"taken":451,"attacks":14},
+                  {"id":7,"uid":45,"defId":"chess_char_5_14_a","kind":"op","dmg":22705,"kills":0,"heal":115,"taken":1070,"attacks":32},
+                  {"id":8,"uid":50,"defId":"chess_char_6_07_b","kind":"op","dmg":82570,"kills":3,"heal":0,"taken":4681,"attacks":54}
                 ]
               }
             ],
-            "gold": 152,
-            "itemsEquipped": 2,
-            "kills": 283,
-            "leaks": 1,
-            "lpLost": 1,
-            "merges": 7,
-            "perfectRounds": 12,
-            "refreshes": 47
+            "gold": 150,
+            "itemsEquipped": 5,
+            "kills": 258,
+            "leaks": 21,
+            "lpLost": 14,
+            "merges": 8,
+            "perfectRounds": 11,
+            "refreshes": 37
           },
-          "lineup": ["3_14_b@11,5","1_02_a@11,6","2_03_b@11,7","6_19_a@11,8","3_11_a@10,5","5_14_b@9,5","6_03_b@9,6","4_07_b@9,9"],
-          "bonds": ["arcaneShip 0/2","indomShip 1/27","kazimierzShip 0/8","kjeragShip 2/35","miraShip 1/18","preciShip 0/12","steadShip 1/38","suntShip 2/0","swiftShip 1/8","victoriaShip 0/19","visiShip 1/24","yanShip 0/31"]
+          "lineup": ["4_15_b@12,5","3_14_b@12,7","4_14_b@11,5","1_03_b@10,4","3_11_b@10,5[3_01_e_a]","6_03_b@10,6","5_14_a@9,6","6_07_b@9,9"],
+          "bonds": ["arcaneShip 0/2","indomShip 0/23","kjeragShip 1/37","miraShip 1/46","preciShip 1/58","steadShip 0/38","suntShip 2/0","swiftShip 1/16","victoriaShip 0/8","visiShip 1/18","yanShip 1/37"]
         }
       }
     },
@@ -369,8 +369,8 @@
       "combat": "client",
       "boost": null,
       "setup": {"stageId":"act1autochess_m03","bossId":"boss_5","hiddenBossId":"boss_8","factions":["TIMES","DOT","INVISIBLE"]},
-      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":25,"bossPoolLeft":0,"virtualMs":107800},
-      "rng": {"setup":25,"shop":434,"waves":0,"draft":42,"bots":9430,"meta":8},
+      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":27,"bossPoolLeft":0,"virtualMs":107800},
+      "rng": {"setup":25,"shop":434,"waves":0,"draft":42,"bots":9434,"meta":8},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"ai_0":[1,27,4,0,0,1,2,"4e23bb56",2,"arcaneShip 0/2, preciShip 1/2",5,5,0,4]},
@@ -414,7 +414,7 @@
         },
         {
           "round": 13,
-          "ai_0": [1,25,14,0,6,5,8,"8a6b4d2a",142,"arcaneShip 0/8, deputShip 0/8, kazimierzShip 0/2, kjeragShip 0/20, miraShip 0/4, preciShip 0/39, sargonShip 2/68, skillfulShip 1/46, soloShip 1/0, steadShip 1/28, suntShip 2/0, swiftShip 0/6, visiShip 0/2",113,35,2,150]
+          "ai_0": [1,27,14,0,6,5,8,"bd68cadf",150,"arcaneShip 0/8, deputShip 0/8, kazimierzShip 0/2, kjeragShip 0/20, miraShip 0/4, preciShip 0/39, sargonShip 2/76, skillfulShip 1/46, soloShip 1/0, steadShip 1/28, suntShip 2/0, swiftShip 0/6, visiShip 0/2",115,35,0,150]
         }
       ],
       "players": {
@@ -423,45 +423,46 @@
           "victory": true,
           "roundsPassed": 14,
           "eliminatedRound": null,
-          "lp": 25,
+          "lp": 27,
           "bandId": "band_ermengard",
           "title": {"id":"comment_1","name":"卫戍之星","picId":"comment_icon_1","text":"对敌方领袖造成伤害最高（仅胜利时）"},
           "trophies": 0,
           "reward": 425,
           "stats": {
-            "activatedLayers": 146,
+            "activatedLayers": 154,
             "bossDamage": 780000,
-            "dmgDealt": 2561535,
+            "dmgDealt": 2566388,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":32,"defId":"chess_char_3_13_b","kind":"op","dmg":394352,"kills":4,"heal":0,"taken":3697,"attacks":223},
-                  {"id":2,"uid":23,"defId":"chess_char_4_05_a","kind":"op","dmg":75736,"kills":0,"heal":66,"taken":827,"attacks":59},
-                  {"id":3,"uid":62,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":15092,"taken":3240,"attacks":36},
-                  {"id":4,"uid":52,"defId":"chess_char_6_16_b","kind":"op","dmg":127780,"kills":2,"heal":0,"taken":2593,"attacks":151},
-                  {"id":5,"uid":66,"defId":"chess_char_6_07_b","kind":"op","dmg":132275,"kills":2,"heal":0,"taken":603,"attacks":62},
-                  {"id":6,"uid":43,"defId":"chess_char_3_06_b","kind":"op","dmg":65673,"kills":0,"heal":0,"taken":1711,"attacks":17},
-                  {"id":7,"uid":21,"defId":"chess_char_1_12_b","kind":"op","dmg":137860,"kills":4,"heal":240,"taken":1685,"attacks":97},
-                  {"id":8,"uid":17,"defId":"chess_char_2_08_a","kind":"op","dmg":29641,"kills":1,"heal":0,"taken":3191,"attacks":97},
-                  {"id":16,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":144,"attacks":0},
-                  {"id":23,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":27,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":114,"attacks":0}
+                  {"id":1,"uid":17,"defId":"chess_char_2_08_a","kind":"op","dmg":4107,"kills":1,"heal":0,"taken":783,"attacks":15},
+                  {"id":2,"uid":62,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":15515,"taken":1225,"attacks":31},
+                  {"id":3,"uid":23,"defId":"chess_char_4_05_a","kind":"op","dmg":108765,"kills":1,"heal":87,"taken":2357,"attacks":80},
+                  {"id":4,"uid":32,"defId":"chess_char_3_13_b","kind":"op","dmg":379428,"kills":2,"heal":0,"taken":2647,"attacks":220},
+                  {"id":5,"uid":52,"defId":"chess_char_6_16_b","kind":"op","dmg":148845,"kills":5,"heal":0,"taken":1988,"attacks":204},
+                  {"id":6,"uid":43,"defId":"chess_char_3_06_b","kind":"op","dmg":53685,"kills":0,"heal":0,"taken":1752,"attacks":7},
+                  {"id":7,"uid":21,"defId":"chess_char_1_12_b","kind":"op","dmg":88194,"kills":1,"heal":0,"taken":1540,"attacks":61},
+                  {"id":8,"uid":66,"defId":"chess_char_6_07_b","kind":"op","dmg":185093,"kills":4,"heal":0,"taken":3309,"attacks":99},
+                  {"id":13,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":21,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":498,"attacks":0},
+                  {"id":25,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":27,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":594,"attacks":0}
                 ]
               }
             ],
             "gold": 175,
             "itemsEquipped": 12,
-            "kills": 405,
-            "leaks": 2,
-            "lpLost": 2,
+            "kills": 408,
+            "leaks": 0,
+            "lpLost": 0,
             "merges": 10,
-            "perfectRounds": 12,
+            "perfectRounds": 13,
             "refreshes": 49
           },
-          "lineup": ["3_13_b@11,6[6_09_e_a+3_01_e_a]","4_05_a@10,4","2_06_b@10,5","6_16_b@10,6","6_07_b@9,4","3_06_b@9,5[3_05_e_a]","1_12_b@9,6","2_08_a@9,7"],
-          "bonds": ["arcaneShip 0/8","deputShip 0/8","kazimierzShip 0/2","kjeragShip 0/20","miraShip 0/4","preciShip 0/39","sargonShip 2/68","skillfulShip 1/78","steadShip 0/28","suntShip 2/0","swiftShip 0/6","visiShip 0/2"]
+          "lineup": ["2_08_a@12,8","2_06_b@11,7","4_05_a@11,8","3_13_b@10,7[6_09_e_a+3_01_e_a]","6_16_b@10,8","3_06_b@9,7[3_05_e_a]","1_12_b@9,8","6_07_b@9,9"],
+          "bonds": ["arcaneShip 0/8","deputShip 0/8","kazimierzShip 0/2","kjeragShip 0/20","miraShip 0/4","preciShip 0/39","sargonShip 2/76","skillfulShip 1/78","steadShip 0/28","suntShip 2/0","swiftShip 0/6","visiShip 0/2"]
         }
       }
     },
@@ -476,7 +477,7 @@
       "boost": null,
       "setup": {"stageId":"act1autochess_m03","bossId":"boss_5","hiddenBossId":"boss_10","factions":["ELEMENT","DOT","REFLECTION"]},
       "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":27,"bossPoolLeft":0,"virtualMs":107800},
-      "rng": {"setup":25,"shop":467,"waves":0,"draft":42,"bots":9600,"meta":24},
+      "rng": {"setup":25,"shop":439,"waves":0,"draft":42,"bots":9410,"meta":21},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"ai_0":[1,27,4,1,0,1,2,"46e60ee7",0,"",5,5,0,3]},
@@ -523,7 +524,7 @@
         },
         {
           "round": 13,
-          "ai_0": [1,27,17,5,4,5,8,"02ebc70e",118,"arcaneShip 0/2, kazimierzShip 0/2, kjeragShip 0/2, miraShip 0/36, preciShip 0/2, steadShip 0/34, suntShip 2/0, swiftShip 0/2, visiShip 0/12, yanShip 2/118",29,29,0,157]
+          "ai_0": [1,27,17,5,4,5,8,"d278f5e4",171,"arcaneShip 0/2, kazimierzShip 0/2, kjeragShip 0/2, miraShip 0/36, preciShip 0/2, soloShip 1/0, steadShip 1/38, suntShip 2/0, swiftShip 0/2, victoriaShip 0/10, visiShip 1/12, yanShip 2/121",29,29,0,158]
         }
       ],
       "players": {
@@ -538,57 +539,60 @@
           "trophies": 0,
           "reward": 425,
           "stats": {
-            "activatedLayers": 226,
+            "activatedLayers": 187,
             "bossDamage": 780000,
-            "dmgDealt": 3099849,
+            "dmgDealt": 3066671,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":51,"defId":"chess_char_3_04_b","kind":"op","dmg":122103,"kills":1,"heal":0,"taken":1330,"attacks":33},
-                  {"id":2,"uid":47,"defId":"chess_char_4_15_b","kind":"op","dmg":0,"kills":0,"heal":8331,"taken":2750,"attacks":26},
-                  {"id":3,"uid":35,"defId":"chess_char_3_03_b","kind":"op","dmg":81103,"kills":0,"heal":0,"taken":2519,"attacks":44},
-                  {"id":4,"uid":53,"defId":"chess_char_5_12_a","kind":"op","dmg":58616,"kills":1,"heal":0,"taken":2439,"attacks":30},
-                  {"id":5,"uid":56,"defId":"chess_char_4_17_b","kind":"op","dmg":29151,"kills":0,"heal":0,"taken":319,"attacks":29},
-                  {"id":6,"uid":39,"defId":"chess_char_6_03_b","kind":"op","dmg":87091,"kills":1,"heal":8640,"taken":1172,"attacks":26},
-                  {"id":7,"uid":64,"defId":"chess_char_2_17_b","kind":"op","dmg":49110,"kills":1,"heal":269,"taken":681,"attacks":25},
-                  {"id":8,"uid":57,"defId":"chess_char_6_15_a","kind":"op","dmg":151465,"kills":3,"heal":0,"taken":6592,"attacks":79},
-                  {"id":11,"uid":null,"defId":"enemy_9012_acloon","kind":"token","dmg":440239,"kills":8,"heal":0,"taken":5256,"attacks":30},
+                  {"id":1,"uid":66,"defId":"chess_char_5_12_a","kind":"op","dmg":60268,"kills":1,"heal":0,"taken":2814,"attacks":22},
+                  {"id":2,"uid":47,"defId":"chess_char_4_15_b","kind":"op","dmg":0,"kills":0,"heal":6616,"taken":1833,"attacks":22},
+                  {"id":3,"uid":60,"defId":"chess_char_5_03_a","kind":"op","dmg":152301,"kills":5,"heal":4388,"taken":7069,"attacks":50},
+                  {"id":4,"uid":35,"defId":"chess_char_3_03_b","kind":"op","dmg":153370,"kills":0,"heal":0,"taken":2155,"attacks":66},
+                  {"id":5,"uid":39,"defId":"chess_char_6_03_b","kind":"op","dmg":93661,"kills":0,"heal":6110,"taken":862,"attacks":28},
+                  {"id":6,"uid":68,"defId":"chess_char_2_17_b","kind":"op","dmg":25338,"kills":0,"heal":28,"taken":815,"attacks":17},
+                  {"id":7,"uid":56,"defId":"chess_char_4_17_b","kind":"op","dmg":39215,"kills":1,"heal":0,"taken":273,"attacks":37},
+                  {"id":8,"uid":51,"defId":"chess_char_3_04_b","kind":"op","dmg":127366,"kills":2,"heal":0,"taken":2536,"attacks":28},
+                  {"id":11,"uid":null,"defId":"enemy_9012_acloon","kind":"token","dmg":334183,"kills":4,"heal":0,"taken":4424,"attacks":24},
                   {"id":13,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":14,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":15,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":17,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":18,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":19,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":20,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":21,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":22,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":23,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":26,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":27,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":28,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":29,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":30,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":31,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":32,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":33,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":34,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":36,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":37,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":38,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":39,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":40,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":41,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":42,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":43,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":44,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
+                  {"id":44,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":46,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":47,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
                 ]
               }
             ],
-            "gold": 178,
+            "gold": 183,
             "itemsEquipped": 8,
-            "kills": 297,
+            "kills": 295,
             "leaks": 0,
             "lpLost": 0,
             "merges": 6,
             "perfectRounds": 13,
-            "refreshes": 52
+            "refreshes": 48
           },
-          "lineup": ["3_04_b@12,6","4_15_b@10,5","3_03_b@10,6","5_12_a@10,8","4_17_b@9,3","6_03_b@9,5[3_04_e_a]","2_17_b@9,7","6_15_a@9,9[1_01_e_a]"],
-          "bonds": ["arcaneShip 0/2","kazimierzShip 0/2","kjeragShip 0/2","miraShip 1/36","preciShip 0/2","soloShip 1/0","steadShip 1/42","suntShip 2/0","swiftShip 0/2","visiShip 1/12","yanShip 2/136"]
+          "lineup": ["5_12_a@10,5","4_15_b@10,7","5_03_a@10,8","3_03_b@9,4","6_03_b@9,5[3_04_e_a]","2_17_b@9,6","4_17_b@9,7","3_04_b@9,9"],
+          "bonds": ["arcaneShip 0/2","kazimierzShip 0/2","kjeragShip 0/2","miraShip 0/36","preciShip 0/2","soloShip 1/0","steadShip 1/46","suntShip 2/0","swiftShip 0/2","victoriaShip 0/10","visiShip 0/12","yanShip 2/141"]
         }
       }
     },
@@ -685,23 +689,23 @@
           "reward": 400,
           "stats": {
             "activatedLayers": 248,
-            "bossDamage": 875436,
-            "dmgDealt": 3750167,
+            "bossDamage": 879163,
+            "dmgDealt": 3753893,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":126,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":10,"uid":96,"defId":"chess_char_6_16_a","kind":"op","dmg":13425,"kills":0,"heal":0,"taken":702,"attacks":18},
+                  {"id":9,"uid":124,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":10,"uid":95,"defId":"chess_char_6_16_a","kind":"op","dmg":12051,"kills":0,"heal":0,"taken":702,"attacks":18},
                   {"id":11,"uid":15,"defId":"chess_char_1_17_a","kind":"op","dmg":17482,"kills":0,"heal":0,"taken":229,"attacks":10},
-                  {"id":12,"uid":107,"defId":"chess_char_5_03_a","kind":"op","dmg":483466,"kills":3,"heal":517,"taken":517,"attacks":32},
+                  {"id":12,"uid":106,"defId":"chess_char_5_03_a","kind":"op","dmg":488292,"kills":2,"heal":517,"taken":557,"attacks":32},
                   {"id":13,"uid":57,"defId":"chess_char_4_11_a","kind":"op","dmg":398,"kills":0,"heal":0,"taken":0,"attacks":14},
-                  {"id":14,"uid":109,"defId":"chess_char_4_07_b","kind":"op","dmg":216037,"kills":0,"heal":0,"taken":0,"attacks":35},
-                  {"id":15,"uid":125,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":16,"uid":83,"defId":"chess_char_6_08_a","kind":"op","dmg":198099,"kills":0,"heal":741,"taken":741,"attacks":28},
-                  {"id":17,"uid":82,"defId":"chess_char_3_08_b","kind":"op","dmg":7170,"kills":0,"heal":0,"taken":0,"attacks":3},
-                  {"id":18,"uid":111,"defId":"chess_char_6_07_a","kind":"op","dmg":16652,"kills":0,"heal":0,"taken":0,"attacks":15}
+                  {"id":14,"uid":108,"defId":"chess_char_4_07_b","kind":"op","dmg":211863,"kills":0,"heal":0,"taken":0,"attacks":35},
+                  {"id":15,"uid":123,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":16,"uid":83,"defId":"chess_char_6_08_a","kind":"op","dmg":201443,"kills":0,"heal":741,"taken":741,"attacks":28},
+                  {"id":17,"uid":82,"defId":"chess_char_3_08_b","kind":"op","dmg":7725,"kills":0,"heal":0,"taken":0,"attacks":3},
+                  {"id":18,"uid":110,"defId":"chess_char_6_07_a","kind":"op","dmg":17200,"kills":0,"heal":0,"taken":0,"attacks":15}
                 ]
               }
             ],
@@ -729,22 +733,22 @@
           "reward": 400,
           "stats": {
             "activatedLayers": 206,
-            "bossDamage": 542064,
-            "dmgDealt": 3506304,
+            "bossDamage": 538337,
+            "dmgDealt": 3502581,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":128,"defId":"chess_char_3_04_b","kind":"op","dmg":120852,"kills":0,"heal":0,"taken":327,"attacks":32},
-                  {"id":2,"uid":129,"defId":"chess_char_6_16_a","kind":"op","dmg":14946,"kills":0,"heal":0,"taken":246,"attacks":18},
-                  {"id":3,"uid":102,"defId":"chess_char_5_03_a","kind":"op","dmg":161707,"kills":0,"heal":40,"taken":398,"attacks":31},
-                  {"id":4,"uid":115,"defId":"chess_char_4_15_b","kind":"op","dmg":0,"kills":0,"heal":358,"taken":0,"attacks":1},
-                  {"id":5,"uid":119,"defId":"chess_char_5_12_a","kind":"op","dmg":60308,"kills":0,"heal":0,"taken":0,"attacks":10},
-                  {"id":6,"uid":101,"defId":"chess_char_2_04_b","kind":"op","dmg":66505,"kills":1,"heal":0,"taken":0,"attacks":20},
-                  {"id":7,"uid":73,"defId":"chess_char_4_17_b","kind":"op","dmg":22992,"kills":0,"heal":0,"taken":0,"attacks":23},
-                  {"id":8,"uid":67,"defId":"chess_char_3_03_b","kind":"op","dmg":63001,"kills":0,"heal":0,"taken":0,"attacks":21},
-                  {"id":19,"uid":null,"defId":"enemy_9012_acloon","kind":"token","dmg":82233,"kills":0,"heal":0,"taken":1620,"attacks":2},
+                  {"id":1,"uid":126,"defId":"chess_char_3_04_b","kind":"op","dmg":120935,"kills":0,"heal":0,"taken":842,"attacks":33},
+                  {"id":2,"uid":127,"defId":"chess_char_6_16_a","kind":"op","dmg":15507,"kills":0,"heal":0,"taken":631,"attacks":18},
+                  {"id":3,"uid":101,"defId":"chess_char_5_03_a","kind":"op","dmg":173331,"kills":1,"heal":40,"taken":835,"attacks":32},
+                  {"id":4,"uid":113,"defId":"chess_char_4_15_b","kind":"op","dmg":0,"kills":0,"heal":795,"taken":0,"attacks":1},
+                  {"id":5,"uid":117,"defId":"chess_char_5_12_a","kind":"op","dmg":61071,"kills":0,"heal":0,"taken":0,"attacks":10},
+                  {"id":6,"uid":100,"defId":"chess_char_2_04_b","kind":"op","dmg":61400,"kills":1,"heal":0,"taken":0,"attacks":20},
+                  {"id":7,"uid":73,"defId":"chess_char_4_17_b","kind":"op","dmg":20909,"kills":0,"heal":0,"taken":0,"attacks":23},
+                  {"id":8,"uid":67,"defId":"chess_char_3_03_b","kind":"op","dmg":56574,"kills":0,"heal":0,"taken":0,"attacks":21},
+                  {"id":19,"uid":null,"defId":"enemy_9012_acloon","kind":"token","dmg":79092,"kills":0,"heal":0,"taken":1680,"attacks":2},
                   {"id":21,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":25,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":26,"uid":null,"defId":"token_10031_swire2_gdtrap","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
@@ -782,7 +786,7 @@
       "combat": "client",
       "boost": null,
       "setup": {"stageId":"act1autochess_m04","bossId":"boss_4","hiddenBossId":"boss_10","factions":["FLY","TIMES","REFLECTION"]},
-      "end": {"victory":false,"roundsPassed":13,"hiddenReached":false,"hiddenCleared":false,"reason":"defeat","teamLp":0,"bossPoolLeft":867837,"virtualMs":121400},
+      "end": {"victory":false,"roundsPassed":13,"hiddenReached":false,"hiddenCleared":false,"reason":"defeat","teamLp":0,"bossPoolLeft":871431,"virtualMs":121400},
       "rng": {"setup":25,"shop":928,"waves":0,"draft":73,"bots":19484,"meta":99},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
@@ -840,12 +844,12 @@
         {
           "round": 12,
           "ai_0": [1,13,13,0,0,5,8,"9d298b49",118,"arcaneShip 0/2, emptyShip 1/0, investShip 0/2, kjeragShip 0/8, preciShip 1/6, raidShip 0/9, sargonShip 0/2, siracusaShip 2/65, skillfulShip 0/9, soloShip 1/3, steadShip 0/17, suntShip 1/0, swiftShip 1/44",50,50,0,120],
-          "ai_1": [1,11,13,0,0,5,8,"9c2ebb5b",129,"arcaneShip 0/2, indomShip 0/10, kazimierzShip 2/92, miraShip 0/2, preciShip 0/2, raidShip 1/32, soloShip 1/3, steadShip 0/13, suntShip 1/0, swiftShip 0/10, visiShip 1/2",40,50,10,123]
+          "ai_1": [1,11,13,0,0,5,8,"f303d83b",107,"arcaneShip 0/2, indomShip 0/10, kazimierzShip 2/82, miraShip 0/2, preciShip 0/2, raidShip 1/20, soloShip 1/3, steadShip 0/13, suntShip 1/0, swiftShip 0/10, visiShip 1/2",35,50,15,123]
         },
         {
           "round": 13,
           "ai_0": [1,3,12,0,0,5,8,"15abeb73",146,"arcaneShip 1/14, investShip 0/2, kjeragShip 0/8, preciShip 0/6, raidShip 0/9, sargonShip 0/2, siracusaShip 2/77, skillfulShip 0/9, soloShip 1/3, steadShip 0/17, suntShip 1/0, swiftShip 1/52",38,49,11,133],
-          "ai_1": [1,1,12,0,0,5,8,"ae05198e",161,"arcaneShip 0/2, indomShip 0/10, kazimierzShip 2/118, kjeragShip 0/8, miraShip 0/2, preciShip 0/2, raidShip 1/40, soloShip 1/3, steadShip 0/13, suntShip 1/0, swiftShip 0/18, visiShip 0/2",27,49,22,137]
+          "ai_1": [1,1,12,0,0,5,8,"ae05198e",139,"arcaneShip 0/2, indomShip 0/10, kazimierzShip 2/108, kjeragShip 0/8, miraShip 0/2, preciShip 0/2, raidShip 1/28, soloShip 1/3, steadShip 0/13, suntShip 1/0, swiftShip 0/18, visiShip 0/2",26,49,23,137]
         }
       ],
       "players": {
@@ -862,7 +866,7 @@
           "stats": {
             "activatedLayers": 187,
             "bossDamage": 1800598,
-            "dmgDealt": 5914244,
+            "dmgDealt": 6025140,
             "faUnitStats": [
               {
                 "round": 14,
@@ -882,7 +886,7 @@
             ],
             "gold": 149,
             "itemsEquipped": 1,
-            "kills": 264,
+            "kills": 269,
             "leaks": 32,
             "lpLost": 22,
             "merges": 5,
@@ -903,36 +907,36 @@
           "trophies": 3,
           "reward": 340,
           "stats": {
-            "activatedLayers": 176,
-            "bossDamage": 1531565,
-            "dmgDealt": 5331533,
+            "activatedLayers": 154,
+            "bossDamage": 1527971,
+            "dmgDealt": 5215003,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":53,"defId":"chess_char_3_17_a","kind":"op","dmg":307874,"kills":0,"heal":0,"taken":9807,"attacks":126},
-                  {"id":2,"uid":87,"defId":"chess_char_4_20_a","kind":"op","dmg":136435,"kills":0,"heal":0,"taken":7529,"attacks":31},
-                  {"id":3,"uid":99,"defId":"chess_char_6_19_a","kind":"op","dmg":500535,"kills":2,"heal":0,"taken":7941,"attacks":74},
+                  {"id":1,"uid":53,"defId":"chess_char_3_17_a","kind":"op","dmg":304843,"kills":0,"heal":0,"taken":9807,"attacks":126},
+                  {"id":2,"uid":87,"defId":"chess_char_4_20_a","kind":"op","dmg":133127,"kills":0,"heal":0,"taken":7529,"attacks":31},
+                  {"id":3,"uid":99,"defId":"chess_char_6_19_a","kind":"op","dmg":498821,"kills":2,"heal":0,"taken":7941,"attacks":74},
                   {"id":4,"uid":110,"defId":"chess_char_6_03_a","kind":"op","dmg":163,"kills":0,"heal":16861,"taken":15651,"attacks":1},
                   {"id":5,"uid":28,"defId":"chess_char_1_18_b","kind":"op","dmg":153495,"kills":1,"heal":7683,"taken":18473,"attacks":146},
-                  {"id":6,"uid":96,"defId":"chess_char_4_19_b","kind":"op","dmg":368586,"kills":0,"heal":0,"taken":20032,"attacks":111},
-                  {"id":7,"uid":73,"defId":"chess_char_2_18_b","kind":"op","dmg":162438,"kills":0,"heal":0,"taken":18640,"attacks":34},
-                  {"id":8,"uid":109,"defId":"chess_char_3_12_b","kind":"op","dmg":248267,"kills":1,"heal":10345,"taken":18291,"attacks":83}
+                  {"id":6,"uid":96,"defId":"chess_char_4_19_b","kind":"op","dmg":366874,"kills":0,"heal":0,"taken":20032,"attacks":111},
+                  {"id":7,"uid":73,"defId":"chess_char_2_18_b","kind":"op","dmg":161139,"kills":0,"heal":0,"taken":18640,"attacks":34},
+                  {"id":8,"uid":109,"defId":"chess_char_3_12_b","kind":"op","dmg":255664,"kills":1,"heal":10345,"taken":18291,"attacks":83}
                 ]
               }
             ],
             "gold": 157,
             "itemsEquipped": 1,
-            "kills": 250,
-            "leaks": 55,
+            "kills": 244,
+            "leaks": 61,
             "lpLost": 29,
             "merges": 6,
             "perfectRounds": 7,
             "refreshes": 53
           },
           "lineup": ["3_17_a@11,5","4_20_a@11,6","6_19_a@11,8","6_03_a@10,5","1_18_b@10,7","4_19_b@10,8","2_18_b@9,4[6_09_e_a]","3_12_b@9,8"],
-          "bonds": ["arcaneShip 0/2","indomShip 0/10","kazimierzShip 2/120","kjeragShip 0/8","miraShip 0/2","preciShip 0/2","raidShip 1/40","soloShip 1/3","steadShip 1/13","suntShip 1/0","swiftShip 0/20","visiShip 0/2"]
+          "bonds": ["arcaneShip 0/2","indomShip 0/10","kazimierzShip 2/110","kjeragShip 0/8","miraShip 0/2","preciShip 0/2","raidShip 1/28","soloShip 1/3","steadShip 1/13","suntShip 1/0","swiftShip 0/20","visiShip 0/2"]
         }
       }
     },
@@ -947,7 +951,7 @@
       "boost": null,
       "setup": {"stageId":"act1autochess_m01","bossId":"boss_3","hiddenBossId":null,"factions":["TIMES","ELEMENT","REFLECTION"]},
       "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":132,"bossPoolLeft":0,"virtualMs":130000},
-      "rng": {"setup":16,"shop":1567,"waves":0,"draft":25,"bots":48982,"meta":33},
+      "rng": {"setup":16,"shop":1490,"waves":0,"draft":25,"bots":49077,"meta":31},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {
@@ -1008,38 +1012,38 @@
         },
         {
           "round": 9,
-          "ai_0": [1,27,12,0,0,5,8,"cf2cc6a2",105,"deputShip 2/30, kjeragShip 1/14, preciShip 0/21, sargonShip 0/2, steadShip 0/4, visiShip 1/18, yanShip 1/43",30,30,0,78],
+          "ai_0": [1,27,12,0,0,5,8,"e8747d9c",97,"deputShip 1/28, kjeragShip 1/12, preciShip 0/21, sargonShip 0/2, steadShip 0/4, visiShip 1/16, yanShip 1/41",30,30,0,78],
           "ai_1": [1,45,14,0,0,5,8,"ab15468a",40,"kjeragShip 0/2, preciShip 0/2, sargonShip 1/20, steadShip 1/2, visiShip 1/18",30,30,0,79],
           "ai_2": [1,29,14,0,0,5,8,"d9c50551",116,"deputShip 2/26, kjeragShip 0/2, sargonShip 0/8, steadShip 1/56, victoriaShip 1/34, visiShip 0/10",30,30,0,77],
           "ai_3": [1,31,12,0,0,5,7,"cc9a10f0",89,"indomShip 0/8, kjeragShip 0/8, preciShip 1/44, sargonShip 0/2, siracusaShip 1/15, swiftShip 1/22, visiShip 1/8",30,30,0,71]
         },
         {
           "round": 10,
-          "ai_0": [1,27,12,0,2,5,8,"5ae01d27",83,"deputShip 1/36, kjeragShip 1/27, preciShip 0/26, sargonShip 0/2, steadShip 0/8, visiShip 1/20, yanShip 0/43",29,29,0,90],
+          "ai_0": [1,27,12,0,0,5,8,"5ae01d27",77,"deputShip 1/34, kjeragShip 1/25, preciShip 0/26, sargonShip 0/2, steadShip 0/8, visiShip 1/18, yanShip 0/41",29,29,0,90],
           "ai_1": [1,45,12,0,0,5,8,"09306b06",31,"kjeragShip 0/2, preciShip 0/2, sargonShip 2/31, steadShip 0/2, visiShip 0/18",29,29,0,92],
           "ai_2": [1,29,12,0,0,5,8,"fbe5ca0a",91,"deputShip 2/30, kjeragShip 0/2, sargonShip 0/8, steadShip 0/56, victoriaShip 2/61, visiShip 0/10",29,29,0,90],
           "ai_3": [1,31,12,0,0,5,8,"636c4eb8",94,"indomShip 0/8, kjeragShip 0/16, preciShip 0/48, sargonShip 0/2, siracusaShip 2/56, swiftShip 1/30, visiShip 1/8",29,29,0,84]
         },
         {
           "round": 11,
-          "ai_0": [1,27,14,0,0,5,8,"4eca03cc",126,"deputShip 1/38, kjeragShip 1/31, preciShip 0/26, sargonShip 0/2, steadShip 1/10, visiShip 0/20, yanShip 1/47",28,28,0,106],
-          "ai_1": [1,45,12,0,0,5,8,"5244ace2",38,"kjeragShip 0/2, preciShip 0/2, sargonShip 2/38, steadShip 0/2, visiShip 0/18",28,28,0,104],
-          "ai_2": [1,29,12,0,0,5,8,"828a9fc5",155,"deputShip 0/30, indomShip 1/12, kjeragShip 0/2, sargonShip 0/8, steadShip 1/60, victoriaShip 2/83, visiShip 0/10",28,28,0,104],
-          "ai_3": [1,31,12,0,0,5,7,"2425d009",127,"indomShip 0/8, kjeragShip 0/16, preciShip 0/48, sargonShip 0/2, siracusaShip 1/97, swiftShip 1/30, visiShip 0/8",28,28,0,98]
+          "ai_0": [1,27,12,0,0,5,8,"4eca03cc",120,"deputShip 1/36, kjeragShip 1/29, preciShip 0/26, sargonShip 0/2, steadShip 1/10, visiShip 0/18, yanShip 1/45",28,28,0,104],
+          "ai_1": [1,45,12,0,0,5,8,"5f5c9213",60,"kjeragShip 0/2, preciShip 0/2, sargonShip 2/42, steadShip 0/2, visiShip 1/18",28,28,0,104],
+          "ai_2": [1,29,12,0,0,5,8,"6409c891",134,"deputShip 2/34, kjeragShip 0/2, sargonShip 0/8, steadShip 0/56, victoriaShip 2/100, visiShip 0/10",28,28,0,103],
+          "ai_3": [1,31,12,0,0,5,7,"efb93055",145,"indomShip 0/8, kjeragShip 0/32, preciShip 0/48, sargonShip 0/2, siracusaShip 1/99, swiftShip 1/46, visiShip 0/8",28,28,0,98]
         },
         {
           "round": 12,
-          "ai_0": [1,27,12,0,0,5,8,"dd6c95d2",121,"deputShip 1/42, kjeragShip 2/67, preciShip 0/26, sargonShip 0/2, steadShip 1/12, visiShip 0/20, yanShip 0/52",46,46,0,119],
-          "ai_1": [1,45,12,0,0,5,8,"e15616cc",49,"kjeragShip 0/2, preciShip 0/2, sargonShip 2/49, steadShip 0/2, visiShip 0/18",46,46,0,116],
-          "ai_2": [1,29,12,2,0,5,8,"7e22643a",167,"deputShip 2/34, indomShip 0/12, kjeragShip 0/2, sargonShip 0/8, steadShip 0/60, victoriaShip 2/107, visiShip 1/26",46,46,0,117],
-          "ai_3": [1,31,12,0,0,5,7,"b71835db",210,"indomShip 0/8, kjeragShip 0/16, preciShip 0/48, sargonShip 0/2, siracusaShip 1/180, swiftShip 1/30, visiShip 0/8",46,46,0,112]
+          "ai_0": [1,27,12,0,0,5,8,"493a0d18",126,"deputShip 1/38, kjeragShip 2/76, preciShip 0/31, sargonShip 0/2, steadShip 1/12, visiShip 0/18, yanShip 0/45",46,46,0,116],
+          "ai_1": [1,45,12,0,0,5,8,"7112cb4e",71,"kjeragShip 0/2, preciShip 0/2, sargonShip 2/53, steadShip 0/2, visiShip 1/18",46,46,0,117],
+          "ai_2": [1,29,12,0,0,5,8,"42987221",188,"deputShip 1/40, kjeragShip 0/2, sargonShip 0/8, steadShip 0/56, victoriaShip 2/148, visiShip 0/10",46,46,0,117],
+          "ai_3": [1,31,12,0,0,5,7,"658cd629",242,"indomShip 0/8, kjeragShip 0/32, preciShip 0/48, sargonShip 0/2, siracusaShip 1/196, swiftShip 1/46, visiShip 0/8",46,46,0,109]
         },
         {
           "round": 13,
-          "ai_0": [1,27,12,0,0,5,8,"2f9fd940",151,"deputShip 1/44, kjeragShip 2/93, preciShip 0/26, sargonShip 0/2, steadShip 1/14, visiShip 0/20, yanShip 0/52",32,32,0,133],
-          "ai_1": [1,45,12,0,0,5,8,"796de2b9",67,"deputShip 1/2, kjeragShip 0/2, preciShip 0/2, sargonShip 2/65, steadShip 0/2, visiShip 0/18",32,32,0,128],
-          "ai_2": [1,29,14,0,0,5,8,"8b25ac80",172,"deputShip 1/36, indomShip 0/12, kjeragShip 0/2, sargonShip 0/8, steadShip 0/60, victoriaShip 2/136, visiShip 0/26, yanShip 0/5",32,32,0,134],
-          "ai_3": [1,31,12,0,0,5,7,"b9b6f02c",287,"indomShip 0/8, kjeragShip 0/16, preciShip 0/48, sargonShip 0/2, siracusaShip 1/257, swiftShip 1/30, visiShip 0/8",32,32,0,124]
+          "ai_0": [1,27,12,0,0,5,8,"7aafe21f",103,"deputShip 0/38, kjeragShip 2/91, preciShip 0/31, sargonShip 0/2, steadShip 1/12, visiShip 0/18, yanShip 0/45",32,32,0,131],
+          "ai_1": [1,45,12,0,2,5,8,"2b2f9d0d",85,"deputShip 1/2, kjeragShip 0/2, preciShip 0/2, sargonShip 2/63, steadShip 0/2, visiShip 1/20",32,32,0,128],
+          "ai_2": [1,29,12,0,0,5,8,"2a690e1b",238,"deputShip 1/42, kjeragShip 0/2, sargonShip 0/8, steadShip 0/56, victoriaShip 2/196, visiShip 0/10",32,32,0,130],
+          "ai_3": [1,31,12,0,0,5,7,"5789a0b4",283,"indomShip 0/8, kjeragShip 0/32, preciShip 0/48, sargonShip 0/2, siracusaShip 1/275, swiftShip 0/46, visiShip 1/8",32,32,0,123]
         }
       ],
       "players": {
@@ -1054,36 +1058,36 @@
           "trophies": 3,
           "reward": 250,
           "stats": {
-            "activatedLayers": 211,
-            "bossDamage": 182915,
-            "dmgDealt": 1545982,
+            "activatedLayers": 155,
+            "bossDamage": 121290,
+            "dmgDealt": 1488421,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":123,"defId":"chess_char_1_02_b","kind":"op","dmg":820,"kills":0,"heal":0,"taken":0,"attacks":14},
-                  {"id":2,"uid":198,"defId":"chess_char_6_14_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":3,"uid":119,"defId":"chess_char_6_02_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":4,"uid":224,"defId":"chess_char_3_11_b","kind":"op","dmg":117314,"kills":0,"heal":0,"taken":0,"attacks":10},
-                  {"id":5,"uid":144,"defId":"chess_char_3_14_b","kind":"op","dmg":15495,"kills":0,"heal":0,"taken":0,"attacks":12},
-                  {"id":6,"uid":226,"defId":"chess_char_6_01_a","kind":"op","dmg":9483,"kills":0,"heal":0,"taken":0,"attacks":6},
-                  {"id":7,"uid":221,"defId":"chess_char_4_13_b","kind":"op","dmg":24221,"kills":0,"heal":0,"taken":0,"attacks":11},
-                  {"id":8,"uid":193,"defId":"chess_char_4_03_b","kind":"op","dmg":21343,"kills":1,"heal":0,"taken":0,"attacks":13}
+                  {"id":1,"uid":206,"defId":"chess_char_6_14_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":2,"uid":232,"defId":"chess_char_6_19_a","kind":"op","dmg":4599,"kills":0,"heal":0,"taken":0,"attacks":13},
+                  {"id":3,"uid":106,"defId":"chess_char_6_02_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":4,"uid":231,"defId":"chess_char_3_11_b","kind":"op","dmg":54337,"kills":0,"heal":0,"taken":0,"attacks":10},
+                  {"id":5,"uid":173,"defId":"chess_char_4_13_a","kind":"op","dmg":17422,"kills":0,"heal":0,"taken":0,"attacks":12},
+                  {"id":6,"uid":143,"defId":"chess_char_3_14_b","kind":"op","dmg":14134,"kills":0,"heal":0,"taken":0,"attacks":11},
+                  {"id":7,"uid":174,"defId":"chess_char_4_13_a","kind":"op","dmg":16308,"kills":1,"heal":0,"taken":0,"attacks":11},
+                  {"id":8,"uid":202,"defId":"chess_char_4_03_b","kind":"op","dmg":20252,"kills":0,"heal":0,"taken":0,"attacks":13}
                 ]
               }
             ],
-            "gold": 148,
-            "itemsEquipped": 10,
-            "kills": 275,
+            "gold": 146,
+            "itemsEquipped": 9,
+            "kills": 274,
             "leaks": 10,
             "lpLost": 0,
-            "merges": 8,
+            "merges": 7,
             "perfectRounds": 11,
-            "refreshes": 48
+            "refreshes": 50
           },
-          "lineup": ["1_02_b@12,8[3_02_e_a]","6_14_a@11,3","6_02_a@11,6","3_11_b@11,7","3_14_b@11,8[5_02_e_b+2_04_e_b]","6_01_a@10,7","4_13_b@10,8","4_03_b@9,8[5_02_e_a+5_02_e_b]"],
-          "bonds": ["deputShip 1/46","kjeragShip 2/122","preciShip 1/43","sargonShip 0/2","steadShip 0/14","visiShip 0/20","yanShip 0/52"]
+          "lineup": ["6_14_a@12,3","6_19_a@12,8","6_02_a@11,6","3_11_b@11,7","4_13_a@11,8","3_14_b@10,7[5_02_e_b+2_04_e_b]","4_13_a@10,8","4_03_b@9,8[5_02_e_a+5_02_e_b]"],
+          "bonds": ["deputShip 1/40","kjeragShip 2/115","preciShip 0/41","sargonShip 0/2","steadShip 0/14","swiftShip 0/8","visiShip 0/18","yanShip 0/45"]
         },
         "ai_1": {
           "alive": true,
@@ -1096,37 +1100,37 @@
           "trophies": 3,
           "reward": 250,
           "stats": {
-            "activatedLayers": 75,
-            "bossDamage": 27636,
-            "dmgDealt": 1443121,
+            "activatedLayers": 91,
+            "bossDamage": 82158,
+            "dmgDealt": 1519818,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":156,"defId":"chess_char_2_08_b","kind":"op","dmg":152,"kills":1,"heal":0,"taken":1755,"attacks":16},
-                  {"id":10,"uid":201,"defId":"chess_char_6_20_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":11,"uid":233,"defId":"chess_char_3_13_b","kind":"op","dmg":9938,"kills":0,"heal":0,"taken":0,"attacks":15},
-                  {"id":12,"uid":228,"defId":"chess_char_4_05_b","kind":"op","dmg":1839,"kills":0,"heal":0,"taken":0,"attacks":1},
-                  {"id":13,"uid":157,"defId":"chess_char_6_05_b","kind":"op","dmg":13660,"kills":1,"heal":0,"taken":0,"attacks":9},
-                  {"id":14,"uid":200,"defId":"chess_char_3_06_b","kind":"op","dmg":1518,"kills":0,"heal":0,"taken":0,"attacks":12},
-                  {"id":15,"uid":29,"defId":"chess_char_1_12_b","kind":"op","dmg":2709,"kills":0,"heal":0,"taken":0,"attacks":16},
-                  {"id":16,"uid":234,"defId":"chess_char_4_03_a","kind":"op","dmg":3590,"kills":0,"heal":0,"taken":582,"attacks":13},
+                  {"id":9,"uid":179,"defId":"chess_char_3_06_b","kind":"op","dmg":5027,"kills":1,"heal":20,"taken":926,"attacks":3},
+                  {"id":10,"uid":126,"defId":"chess_char_2_06_a","kind":"op","dmg":0,"kills":0,"heal":1011,"taken":0,"attacks":6},
+                  {"id":11,"uid":236,"defId":"chess_char_5_02_a","kind":"op","dmg":8559,"kills":0,"heal":18,"taken":0,"attacks":20},
+                  {"id":12,"uid":210,"defId":"chess_char_4_05_b","kind":"op","dmg":5101,"kills":0,"heal":8,"taken":131,"attacks":6},
+                  {"id":13,"uid":207,"defId":"chess_char_5_16_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":14,"uid":235,"defId":"chess_char_6_06_a","kind":"op","dmg":32384,"kills":0,"heal":0,"taken":0,"attacks":17},
+                  {"id":15,"uid":152,"defId":"chess_char_3_13_b","kind":"op","dmg":21997,"kills":0,"heal":0,"taken":0,"attacks":24},
+                  {"id":16,"uid":214,"defId":"chess_char_6_05_a","kind":"op","dmg":15553,"kills":0,"heal":43,"taken":274,"attacks":14},
                   {"id":27,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
                 ]
               }
             ],
             "gold": 146,
-            "itemsEquipped": 10,
+            "itemsEquipped": 13,
             "kills": 287,
             "leaks": 0,
             "lpLost": 0,
             "merges": 5,
             "perfectRounds": 13,
-            "refreshes": 53
+            "refreshes": 46
           },
-          "lineup": ["2_08_b@12,8[4_02_e_a+5_01_e_b]","6_20_a@11,3","3_13_b@11,6","4_05_b@11,7","6_05_b@10,7[5_02_e_a]","3_06_b@10,8[3_05_e_b+3_05_e_b]","1_12_b@9,8","4_03_a@9,9"],
-          "bonds": ["deputShip 2/6","kjeragShip 0/2","preciShip 0/2","sargonShip 2/69","steadShip 0/2","visiShip 0/18"]
+          "lineup": ["3_06_b@12,8[4_02_e_b+3_05_e_b]","2_06_a@11,6[3_05_e_a+3_05_e_b]","5_02_a@11,7","4_05_b@11,8","5_16_a@10,3","6_06_a@10,8[3_07_e_a]","3_13_b@9,8[5_01_e_b+6_09_e_a]","6_05_a@9,9"],
+          "bonds": ["deputShip 1/4","kjeragShip 0/2","preciShip 0/2","sargonShip 2/65","steadShip 0/2","visiShip 1/22"]
         },
         "ai_2": {
           "alive": true,
@@ -1139,36 +1143,36 @@
           "trophies": 3,
           "reward": 250,
           "stats": {
-            "activatedLayers": 229,
-            "bossDamage": 657807,
-            "dmgDealt": 2085593,
+            "activatedLayers": 258,
+            "bossDamage": 622216,
+            "dmgDealt": 2036242,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":159,"defId":"chess_char_2_10_b","kind":"op","dmg":169633,"kills":0,"heal":0,"taken":390,"attacks":17},
-                  {"id":10,"uid":218,"defId":"chess_char_5_03_b","kind":"op","dmg":217424,"kills":1,"heal":73,"taken":320,"attacks":16},
-                  {"id":11,"uid":244,"defId":"chess_char_6_08_a","kind":"op","dmg":8537,"kills":0,"heal":842,"taken":422,"attacks":17},
-                  {"id":12,"uid":241,"defId":"chess_char_6_07_a","kind":"op","dmg":11154,"kills":0,"heal":0,"taken":224,"attacks":13},
-                  {"id":13,"uid":243,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":247,"taken":0,"attacks":2},
-                  {"id":14,"uid":34,"defId":"chess_char_1_06_b","kind":"op","dmg":68759,"kills":0,"heal":211,"taken":0,"attacks":11},
-                  {"id":15,"uid":89,"defId":"chess_char_4_07_b","kind":"op","dmg":188060,"kills":1,"heal":0,"taken":17,"attacks":17},
-                  {"id":16,"uid":110,"defId":"chess_char_5_16_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
+                  {"id":9,"uid":89,"defId":"chess_char_4_07_b","kind":"op","dmg":230166,"kills":0,"heal":0,"taken":475,"attacks":17},
+                  {"id":10,"uid":161,"defId":"chess_char_6_07_a","kind":"op","dmg":103181,"kills":0,"heal":0,"taken":628,"attacks":14},
+                  {"id":11,"uid":241,"defId":"chess_char_6_08_a","kind":"op","dmg":8602,"kills":0,"heal":1072,"taken":63,"attacks":18},
+                  {"id":12,"uid":157,"defId":"chess_char_2_10_b","kind":"op","dmg":116712,"kills":1,"heal":0,"taken":359,"attacks":14},
+                  {"id":13,"uid":190,"defId":"chess_char_6_07_a","kind":"op","dmg":77843,"kills":0,"heal":0,"taken":398,"attacks":14},
+                  {"id":14,"uid":243,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":42,"taken":0,"attacks":2},
+                  {"id":15,"uid":34,"defId":"chess_char_1_06_b","kind":"op","dmg":85719,"kills":0,"heal":794,"taken":0,"attacks":15},
+                  {"id":16,"uid":111,"defId":"chess_char_5_16_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
                 ]
               }
             ],
-            "gold": 146,
-            "itemsEquipped": 15,
+            "gold": 145,
+            "itemsEquipped": 16,
             "kills": 283,
             "leaks": 0,
             "lpLost": 0,
             "merges": 7,
             "perfectRounds": 13,
-            "refreshes": 48
+            "refreshes": 47
           },
-          "lineup": ["2_10_b@12,8[3_03_e_b+3_10_e_b]","5_03_b@11,6[2_03_e_a+4_09_e_a]","6_08_a@11,7","6_07_a@11,8","2_05_b@10,3","1_06_b@10,7[4_03_e_a+3_03_e_b]","4_07_b@10,8[1_01_e_b+5_02_e_a]","5_16_a@9,3"],
-          "bonds": ["deputShip 1/38","indomShip 0/12","kjeragShip 0/2","sargonShip 0/8","steadShip 0/60","victoriaShip 2/163","visiShip 1/28","yanShip 0/20"]
+          "lineup": ["4_07_b@12,7[1_01_e_b+5_02_e_a]","6_07_a@12,8[3_03_e_a+3_03_e_b]","6_08_a@11,6","2_10_b@11,7[3_09_e_a+4_09_e_b]","6_07_a@11,8[2_03_e_b+6_09_e_a]","2_05_b@10,3","1_06_b@10,7[4_03_e_a+3_10_e_b]","5_16_a@9,3"],
+          "bonds": ["deputShip 1/44","kjeragShip 0/2","sargonShip 0/8","steadShip 0/56","victoriaShip 2/214","visiShip 0/10"]
         },
         "ai_3": {
           "alive": true,
@@ -1181,36 +1185,36 @@
           "trophies": 3,
           "reward": 250,
           "stats": {
-            "activatedLayers": 272,
-            "bossDamage": 271643,
-            "dmgDealt": 1797439,
+            "activatedLayers": 302,
+            "bossDamage": 314337,
+            "dmgDealt": 1874954,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":210,"defId":"chess_char_4_10_b","kind":"op","dmg":9396,"kills":0,"heal":0,"taken":0,"attacks":19},
-                  {"id":2,"uid":94,"defId":"chess_char_1_08_b","kind":"op","dmg":57995,"kills":1,"heal":0,"taken":0,"attacks":50},
-                  {"id":3,"uid":246,"defId":"chess_char_4_16_b","kind":"op","dmg":23978,"kills":0,"heal":0,"taken":0,"attacks":62},
-                  {"id":4,"uid":136,"defId":"chess_char_6_18_a","kind":"op","dmg":69730,"kills":0,"heal":0,"taken":0,"attacks":41},
-                  {"id":5,"uid":77,"defId":"chess_char_2_16_a","kind":"op","dmg":67097,"kills":0,"heal":0,"taken":0,"attacks":41},
-                  {"id":6,"uid":97,"defId":"chess_char_3_18_a","kind":"op","dmg":28298,"kills":0,"heal":0,"taken":0,"attacks":57},
-                  {"id":7,"uid":212,"defId":"chess_char_6_18_a","kind":"op","dmg":14310,"kills":0,"heal":0,"taken":0,"attacks":41},
-                  {"id":8,"uid":98,"defId":"chess_char_6_19_a","kind":"op","dmg":2288,"kills":0,"heal":0,"taken":125,"attacks":13}
+                  {"id":1,"uid":247,"defId":"chess_char_4_10_b","kind":"op","dmg":70972,"kills":0,"heal":0,"taken":0,"attacks":22},
+                  {"id":2,"uid":167,"defId":"chess_char_6_19_b","kind":"op","dmg":33158,"kills":0,"heal":0,"taken":0,"attacks":11},
+                  {"id":3,"uid":220,"defId":"chess_char_4_16_b","kind":"op","dmg":105813,"kills":0,"heal":0,"taken":0,"attacks":63},
+                  {"id":4,"uid":223,"defId":"chess_char_6_01_a","kind":"op","dmg":1812,"kills":0,"heal":0,"taken":0,"attacks":6},
+                  {"id":5,"uid":77,"defId":"chess_char_2_16_a","kind":"op","dmg":35135,"kills":0,"heal":0,"taken":0,"attacks":46},
+                  {"id":6,"uid":94,"defId":"chess_char_1_08_b","kind":"op","dmg":2310,"kills":0,"heal":0,"taken":0,"attacks":56},
+                  {"id":7,"uid":222,"defId":"chess_char_6_18_b","kind":"op","dmg":59690,"kills":0,"heal":0,"taken":0,"attacks":38},
+                  {"id":8,"uid":248,"defId":"chess_char_5_20_a","kind":"op","dmg":10513,"kills":2,"heal":0,"taken":0,"attacks":11}
                 ]
               }
             ],
-            "gold": 138,
-            "itemsEquipped": 16,
-            "kills": 291,
+            "gold": 136,
+            "itemsEquipped": 18,
+            "kills": 292,
             "leaks": 0,
             "lpLost": 0,
-            "merges": 7,
+            "merges": 9,
             "perfectRounds": 13,
-            "refreshes": 54
+            "refreshes": 47
           },
-          "lineup": ["4_10_b@12,3","1_08_b@12,7","4_16_b@12,8","6_18_a@11,6","2_16_a@11,7[5_02_e_a+4_06_e_a]","6_18_a@10,7","6_19_a@10,8"],
-          "bonds": ["indomShip 0/8","kjeragShip 0/16","preciShip 0/48","sargonShip 0/2","siracusaShip 1/272","swiftShip 0/30","visiShip 0/8"]
+          "lineup": ["4_10_b@12,3","6_19_b@12,7","4_16_b@12,8","6_01_a@11,6","2_16_a@11,7[5_02_e_a+4_06_e_a]","1_08_b@11,8","6_18_b@10,7[6_03_e_a]","5_20_a@10,8"],
+          "bonds": ["indomShip 0/8","kjeragShip 0/32","preciShip 0/48","sargonShip 0/2","siracusaShip 2/302","swiftShip 0/46","visiShip 0/8"]
         }
       }
     },
@@ -1310,15 +1314,15 @@
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":149,"defId":"chess_char_5_20_a","kind":"op","dmg":54400,"kills":1,"heal":0,"taken":0,"attacks":25},
+                  {"id":1,"uid":147,"defId":"chess_char_5_20_a","kind":"op","dmg":54400,"kills":1,"heal":0,"taken":0,"attacks":25},
                   {"id":2,"uid":29,"defId":"chess_char_1_08_b","kind":"op","dmg":131872,"kills":0,"heal":0,"taken":0,"attacks":132},
-                  {"id":3,"uid":154,"defId":"chess_char_6_18_a","kind":"op","dmg":78983,"kills":1,"heal":0,"taken":0,"attacks":0},
-                  {"id":4,"uid":117,"defId":"chess_char_6_08_a","kind":"op","dmg":18236,"kills":1,"heal":1195,"taken":0,"attacks":27},
-                  {"id":5,"uid":121,"defId":"chess_char_3_15_b","kind":"op","dmg":66677,"kills":0,"heal":0,"taken":0,"attacks":85},
-                  {"id":6,"uid":156,"defId":"chess_char_3_18_b","kind":"op","dmg":167830,"kills":2,"heal":0,"taken":0,"attacks":143},
-                  {"id":7,"uid":122,"defId":"token_10006_vodfox_doll","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":8,"uid":136,"defId":"chess_char_6_12_b","kind":"op","dmg":260631,"kills":1,"heal":0,"taken":0,"attacks":15},
-                  {"id":9,"uid":153,"defId":"chess_char_4_16_b","kind":"op","dmg":86694,"kills":1,"heal":72,"taken":1267,"attacks":148}
+                  {"id":3,"uid":152,"defId":"chess_char_6_18_a","kind":"op","dmg":78983,"kills":1,"heal":0,"taken":0,"attacks":0},
+                  {"id":4,"uid":116,"defId":"chess_char_6_08_a","kind":"op","dmg":18236,"kills":1,"heal":1195,"taken":0,"attacks":27},
+                  {"id":5,"uid":120,"defId":"chess_char_3_15_b","kind":"op","dmg":66677,"kills":0,"heal":0,"taken":0,"attacks":85},
+                  {"id":6,"uid":154,"defId":"chess_char_3_18_b","kind":"op","dmg":167830,"kills":2,"heal":0,"taken":0,"attacks":143},
+                  {"id":7,"uid":121,"defId":"token_10006_vodfox_doll","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":8,"uid":134,"defId":"chess_char_6_12_b","kind":"op","dmg":260631,"kills":1,"heal":0,"taken":0,"attacks":15},
+                  {"id":9,"uid":151,"defId":"chess_char_4_16_b","kind":"op","dmg":86694,"kills":1,"heal":72,"taken":1267,"attacks":148}
                 ]
               }
             ],
@@ -1353,16 +1357,16 @@
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":10,"uid":106,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":2755,"taken":0,"attacks":22},
-                  {"id":11,"uid":168,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":10,"uid":105,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":2755,"taken":0,"attacks":22},
+                  {"id":11,"uid":166,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":12,"uid":75,"defId":"chess_char_2_10_a","kind":"op","dmg":278483,"kills":0,"heal":253,"taken":3115,"attacks":47},
-                  {"id":13,"uid":161,"defId":"chess_char_4_14_b","kind":"op","dmg":58645,"kills":2,"heal":0,"taken":569,"attacks":17},
+                  {"id":13,"uid":159,"defId":"chess_char_4_14_b","kind":"op","dmg":58645,"kills":2,"heal":0,"taken":569,"attacks":17},
                   {"id":14,"uid":36,"defId":"chess_char_1_06_b","kind":"op","dmg":145248,"kills":1,"heal":4184,"taken":0,"attacks":27},
-                  {"id":15,"uid":109,"defId":"chess_char_3_08_b","kind":"op","dmg":100155,"kills":1,"heal":0,"taken":0,"attacks":11},
-                  {"id":16,"uid":165,"defId":"chess_char_6_05_a","kind":"op","dmg":49166,"kills":0,"heal":30,"taken":1138,"attacks":19},
-                  {"id":17,"uid":141,"defId":"chess_char_5_08_a","kind":"op","dmg":48268,"kills":0,"heal":0,"taken":0,"attacks":16},
-                  {"id":18,"uid":163,"defId":"chess_char_4_11_b","kind":"op","dmg":7685,"kills":0,"heal":2,"taken":2401,"attacks":7},
-                  {"id":19,"uid":169,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
+                  {"id":15,"uid":108,"defId":"chess_char_3_08_b","kind":"op","dmg":100155,"kills":1,"heal":0,"taken":0,"attacks":11},
+                  {"id":16,"uid":163,"defId":"chess_char_6_05_a","kind":"op","dmg":49166,"kills":0,"heal":30,"taken":1138,"attacks":19},
+                  {"id":17,"uid":139,"defId":"chess_char_5_08_a","kind":"op","dmg":48268,"kills":0,"heal":0,"taken":0,"attacks":16},
+                  {"id":18,"uid":161,"defId":"chess_char_4_11_b","kind":"op","dmg":7685,"kills":0,"heal":2,"taken":2401,"attacks":7},
+                  {"id":19,"uid":167,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
                 ]
               }
             ],
@@ -1481,18 +1485,18 @@
                 "round": 15,
                 "hidden": true,
                 "units": [
-                  {"id":1,"uid":37,"defId":"chess_char_2_01_b","kind":"op","dmg":490842,"kills":2,"heal":0,"taken":0,"attacks":84},
-                  {"id":2,"uid":43,"defId":"chess_char_4_14_b","kind":"op","dmg":1220550,"kills":2,"heal":0,"taken":612,"attacks":58},
-                  {"id":3,"uid":18,"defId":"chess_char_4_02_b","kind":"op","dmg":143442,"kills":3,"heal":0,"taken":3973,"attacks":46},
-                  {"id":4,"uid":24,"defId":"chess_char_5_16_a","kind":"op","dmg":0,"kills":0,"heal":14630,"taken":0,"attacks":58},
+                  {"id":1,"uid":24,"defId":"chess_char_5_16_a","kind":"op","dmg":0,"kills":0,"heal":18353,"taken":0,"attacks":80},
+                  {"id":2,"uid":43,"defId":"chess_char_4_14_b","kind":"op","dmg":1424609,"kills":0,"heal":0,"taken":21,"attacks":63},
+                  {"id":3,"uid":18,"defId":"chess_char_4_02_b","kind":"op","dmg":169458,"kills":2,"heal":0,"taken":6421,"attacks":64},
+                  {"id":4,"uid":37,"defId":"chess_char_2_01_b","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
                   {"id":5,"uid":28,"defId":"chess_char_5_07_a","kind":"op","dmg":416771,"kills":0,"heal":0,"taken":19847,"attacks":71},
-                  {"id":6,"uid":49,"defId":"chess_char_5_01_b","kind":"op","dmg":227464,"kills":0,"heal":5193,"taken":5362,"attacks":281},
-                  {"id":7,"uid":47,"defId":"chess_char_6_05_a","kind":"op","dmg":1234912,"kills":6,"heal":0,"taken":0,"attacks":73},
-                  {"id":8,"uid":61,"defId":"chess_char_4_04_b","kind":"op","dmg":135858,"kills":3,"heal":0,"taken":1610,"attacks":215}
+                  {"id":6,"uid":49,"defId":"chess_char_5_01_b","kind":"op","dmg":239912,"kills":0,"heal":5971,"taken":5971,"attacks":314},
+                  {"id":7,"uid":47,"defId":"chess_char_6_05_a","kind":"op","dmg":1468104,"kills":8,"heal":0,"taken":0,"attacks":80},
+                  {"id":8,"uid":61,"defId":"chess_char_4_04_b","kind":"op","dmg":150985,"kills":6,"heal":0,"taken":1510,"attacks":236}
                 ]
               }
             ],
-            "gold": 191,
+            "gold": 189,
             "itemsEquipped": 2,
             "kills": 374,
             "leaks": 0,
@@ -1501,7 +1505,7 @@
             "perfectRounds": 13,
             "refreshes": 59
           },
-          "lineup": ["2_01_b@12,6","4_14_b@12,7","4_02_b@12,8","5_16_a@11,5","5_07_a@11,7","5_01_b@11,8[3_01_e_b]","6_05_a@10,5","4_04_b@9,9"],
+          "lineup": ["5_16_a@12,6","4_14_b@12,7","4_02_b@12,8","2_01_b@11,5","5_07_a@11,7","5_01_b@11,8[3_01_e_b]","6_05_a@10,5","4_04_b@9,9"],
           "bonds": ["arcaneShip 1/307","deputShip 0/300","egirShip 0/300","emptyShip 0/300","indomShip 0/300","investShip 0/300","kazimierzShip 0/302","kjeragShip 0/305","lateranoShip 1/302","maniShip 0/300","miraShip 0/302","preciShip 1/353","raidShip 1/368","sargonShip 0/300","siracusaShip 0/312","skillfulShip 0/314","soloShip 1/300","steadShip 0/300","suntShip 2/300","swiftShip 1/358","victoriaShip 0/300","visiShip 1/314","yanShip 0/300"]
         }
       }
@@ -1517,7 +1521,7 @@
       "boost": null,
       "setup": {"stageId":"act1autochess_m01","bossId":"boss_5","hiddenBossId":"boss_10","factions":["DOT","INVISIBLE","REFLECTION"]},
       "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":54,"bossPoolLeft":0,"virtualMs":119900},
-      "rng": {"setup":25,"shop":754,"waves":0,"draft":34,"bots":23975,"meta":24},
+      "rng": {"setup":25,"shop":754,"waves":0,"draft":34,"bots":23964,"meta":24},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"h_0":[1,28,4,0,0,1,2,"748272f7",0,"soloShip 1/0",5,5,0,4],"ai_0":[1,26,4,0,0,1,2,"39bf8b60",0,"kazimierzShip 0/2, swiftShip 0/2",5,5,0,4]},
@@ -1554,32 +1558,32 @@
         {
           "round": 8,
           "h_0": [1,28,14,0,0,4,8,"5dc7aa13",105,"arcaneShip 1/14, deputShip 2/12, miraShip 0/2, preciShip 1/10, raidShip 0/8, siracusaShip 1/16, soloShip 1/8, swiftShip 1/20, visiShip 1/25, yanShip 0/2",15,15,0,67],
-          "ai_0": [1,26,12,0,0,4,8,"6631f3f1",22,"arcaneShip 1/8, kazimierzShip 0/4, preciShip 0/8, sargonShip 1/14, swiftShip 0/4",15,15,0,62]
+          "ai_0": [1,26,12,0,0,4,8,"6e109485",25,"arcaneShip 1/8, kazimierzShip 0/4, preciShip 0/8, sargonShip 1/17, swiftShip 0/4",15,15,0,62]
         },
         {
           "round": 9,
           "h_0": [1,28,12,0,0,5,8,"4a3b4971",117,"arcaneShip 1/20, deputShip 2/16, miraShip 0/2, preciShip 1/20, raidShip 0/8, siracusaShip 1/20, soloShip 1/12, swiftShip 1/29, visiShip 0/25, yanShip 0/2",23,23,0,81],
-          "ai_0": [1,26,12,0,0,5,8,"9f581cdd",32,"arcaneShip 1/8, kazimierzShip 0/4, preciShip 0/8, sargonShip 1/24, swiftShip 0/4",23,23,0,76]
+          "ai_0": [1,26,12,0,0,5,8,"9f581cdd",35,"arcaneShip 1/8, kazimierzShip 0/4, preciShip 0/8, sargonShip 1/27, swiftShip 0/4",23,23,0,76]
         },
         {
           "round": 10,
           "h_0": [1,28,12,0,0,5,8,"21855b02",150,"arcaneShip 2/28, deputShip 1/18, miraShip 0/2, preciShip 2/26, raidShip 0/8, siracusaShip 1/28, soloShip 1/14, swiftShip 1/36, visiShip 0/25, yanShip 0/12",31,31,0,94],
-          "ai_0": [1,26,12,0,0,5,8,"23f87e9f",54,"arcaneShip 1/8, kazimierzShip 0/4, lateranoShip 1/6, preciShip 2/12, sargonShip 1/28, suntShip 1/0, swiftShip 0/4",31,31,0,88]
+          "ai_0": [1,26,12,0,0,5,8,"23f87e9f",57,"arcaneShip 1/8, kazimierzShip 0/4, lateranoShip 1/6, preciShip 2/12, sargonShip 1/31, suntShip 1/0, swiftShip 0/4",31,31,0,88]
         },
         {
           "round": 11,
           "h_0": [1,28,12,0,0,5,8,"58330511",121,"arcaneShip 0/28, deputShip 0/18, miraShip 0/2, preciShip 1/30, raidShip 0/8, siracusaShip 2/37, soloShip 1/14, swiftShip 1/40, visiShip 0/25, yanShip 0/12",24,25,1,108],
-          "ai_0": [1,26,12,0,0,5,8,"55c435b1",42,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 0/12, sargonShip 2/42, suntShip 1/0, swiftShip 0/4",25,25,0,102]
+          "ai_0": [1,26,12,0,0,5,8,"55c435b1",45,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 0/12, sargonShip 2/45, suntShip 1/0, swiftShip 0/4",25,25,0,102]
         },
         {
           "round": 12,
           "h_0": [1,28,12,0,1,5,8,"8dcc2eed",141,"arcaneShip 0/28, deputShip 0/18, miraShip 0/2, preciShip 1/34, raidShip 0/8, siracusaShip 2/49, soloShip 1/14, swiftShip 1/44, visiShip 0/25, yanShip 0/12",22,31,9,119],
-          "ai_0": [1,26,12,0,0,5,8,"4e1eacd0",60,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 0/12, sargonShip 2/60, soloShip 1/0, suntShip 2/0, swiftShip 0/4",31,31,0,116]
+          "ai_0": [1,26,12,0,0,5,8,"f69e4864",63,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 0/12, sargonShip 2/63, soloShip 1/0, suntShip 2/0, swiftShip 0/4",31,31,0,116]
         },
         {
           "round": 13,
           "h_0": [1,28,13,0,0,5,8,"cc9bc436",181,"arcaneShip 0/30, deputShip 0/18, miraShip 0/2, preciShip 1/40, raidShip 0/8, siracusaShip 2/79, soloShip 1/14, swiftShip 1/48, visiShip 0/25, yanShip 0/12",34,57,23,133],
-          "ai_0": [1,26,12,0,0,5,8,"31198b8f",98,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 1/16, sargonShip 2/74, soloShip 1/0, suntShip 2/0, swiftShip 1/8",57,57,0,128]
+          "ai_0": [1,26,12,0,0,5,8,"d34cf1c9",101,"arcaneShip 0/8, kazimierzShip 0/4, lateranoShip 0/6, preciShip 1/16, sargonShip 2/77, soloShip 1/0, suntShip 2/0, swiftShip 1/8",57,57,0,128]
         }
       ],
       "players": {
@@ -1595,36 +1599,36 @@
           "reward": 400,
           "stats": {
             "activatedLayers": 225,
-            "bossDamage": 204657,
-            "dmgDealt": 2867055,
+            "bossDamage": 321090,
+            "dmgDealt": 2856005,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":60,"defId":"chess_char_4_10_b","kind":"op","dmg":80168,"kills":2,"heal":0,"taken":1165,"attacks":36},
-                  {"id":2,"uid":1,"defId":"chess_char_1_08_a","kind":"op","dmg":18460,"kills":0,"heal":0,"taken":2262,"attacks":29},
-                  {"id":3,"uid":36,"defId":"chess_char_4_14_a","kind":"op","dmg":18689,"kills":0,"heal":0,"taken":1404,"attacks":12},
-                  {"id":4,"uid":90,"defId":"chess_char_5_20_a","kind":"op","dmg":40112,"kills":0,"heal":0,"taken":1160,"attacks":73},
-                  {"id":5,"uid":97,"defId":"token_10006_vodfox_doll","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":6,"uid":35,"defId":"chess_char_3_18_a","kind":"op","dmg":65453,"kills":1,"heal":0,"taken":5842,"attacks":57},
-                  {"id":7,"uid":61,"defId":"chess_char_3_15_a","kind":"op","dmg":26086,"kills":1,"heal":0,"taken":1482,"attacks":81},
-                  {"id":8,"uid":51,"defId":"chess_char_4_16_a","kind":"op","dmg":92251,"kills":3,"heal":0,"taken":4987,"attacks":153},
-                  {"id":9,"uid":96,"defId":"chess_char_5_07_a","kind":"op","dmg":66950,"kills":1,"heal":0,"taken":10556,"attacks":19},
-                  {"id":24,"uid":null,"defId":"char_605_cmedic","kind":"token","dmg":0,"kills":0,"heal":4935,"taken":791,"attacks":19}
+                  {"id":1,"uid":60,"defId":"chess_char_4_10_b","kind":"op","dmg":58863,"kills":1,"heal":0,"taken":0,"attacks":43},
+                  {"id":2,"uid":96,"defId":"chess_char_5_07_a","kind":"op","dmg":103119,"kills":2,"heal":3791,"taken":19788,"attacks":37},
+                  {"id":3,"uid":1,"defId":"chess_char_1_08_a","kind":"op","dmg":40554,"kills":0,"heal":0,"taken":945,"attacks":85},
+                  {"id":4,"uid":90,"defId":"chess_char_5_20_a","kind":"op","dmg":50967,"kills":0,"heal":0,"taken":0,"attacks":57},
+                  {"id":5,"uid":36,"defId":"chess_char_4_14_a","kind":"op","dmg":4422,"kills":0,"heal":0,"taken":1404,"attacks":7},
+                  {"id":6,"uid":97,"defId":"token_10006_vodfox_doll","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":7,"uid":61,"defId":"chess_char_3_15_a","kind":"op","dmg":57402,"kills":0,"heal":0,"taken":0,"attacks":75},
+                  {"id":8,"uid":51,"defId":"chess_char_4_16_a","kind":"op","dmg":54060,"kills":0,"heal":0,"taken":4915,"attacks":94},
+                  {"id":9,"uid":35,"defId":"chess_char_3_18_a","kind":"op","dmg":27732,"kills":2,"heal":0,"taken":1022,"attacks":38},
+                  {"id":24,"uid":null,"defId":"char_605_cmedic","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0}
                 ]
               }
             ],
             "gold": 146,
             "itemsEquipped": 4,
-            "kills": 279,
+            "kills": 272,
             "leaks": 33,
             "lpLost": 0,
             "merges": 1,
             "perfectRounds": 10,
             "refreshes": 49
           },
-          "lineup": ["4_10_b@12,3[6_05_e_a]","1_08_a@12,6[4_03_e_a]","4_14_a@11,6","5_20_a@11,7","3_18_a@10,4","3_15_a@10,7","4_16_a@10,8","5_07_a@9,4"],
+          "lineup": ["4_10_b@12,3[6_05_e_a]","5_07_a@12,6","1_08_a@12,7[4_03_e_a]","5_20_a@11,6","4_14_a@11,7","3_15_a@10,7","4_16_a@10,8","3_18_a@9,9"],
           "bonds": ["arcaneShip 1/42","deputShip 0/18","miraShip 0/2","preciShip 0/40","raidShip 1/8","siracusaShip 2/109","soloShip 1/14","swiftShip 1/52","visiShip 0/25","yanShip 0/12"]
         },
         "ai_0": {
@@ -1638,23 +1642,23 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 114,
-            "bossDamage": 575343,
-            "dmgDealt": 4133961,
+            "activatedLayers": 117,
+            "bossDamage": 458910,
+            "dmgDealt": 3905556,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":10,"uid":85,"defId":"chess_char_6_05_a","kind":"op","dmg":134684,"kills":1,"heal":0,"taken":5799,"attacks":70},
-                  {"id":11,"uid":99,"defId":"chess_char_5_02_a","kind":"op","dmg":177834,"kills":4,"heal":2271,"taken":7990,"attacks":131},
-                  {"id":12,"uid":56,"defId":"chess_char_6_01_a","kind":"op","dmg":144700,"kills":3,"heal":0,"taken":3224,"attacks":26},
-                  {"id":13,"uid":66,"defId":"chess_char_3_13_b","kind":"op","dmg":160908,"kills":1,"heal":0,"taken":5285,"attacks":129},
-                  {"id":14,"uid":55,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":22314,"taken":1611,"attacks":24},
-                  {"id":15,"uid":101,"defId":"chess_char_4_14_b","kind":"op","dmg":51528,"kills":1,"heal":0,"taken":2651,"attacks":18},
-                  {"id":16,"uid":80,"defId":"chess_char_3_06_b","kind":"op","dmg":30031,"kills":1,"heal":0,"taken":6574,"attacks":0},
-                  {"id":17,"uid":84,"defId":"chess_char_6_06_b","kind":"op","dmg":151880,"kills":0,"heal":181,"taken":1453,"attacks":41},
-                  {"id":25,"uid":null,"defId":"char_613_acmedc","kind":"token","dmg":0,"kills":0,"heal":10323,"taken":1916,"attacks":17}
+                  {"id":10,"uid":85,"defId":"chess_char_6_05_a","kind":"op","dmg":105882,"kills":1,"heal":0,"taken":5050,"attacks":41},
+                  {"id":11,"uid":56,"defId":"chess_char_6_01_a","kind":"op","dmg":159782,"kills":3,"heal":0,"taken":3732,"attacks":25},
+                  {"id":12,"uid":99,"defId":"chess_char_5_02_a","kind":"op","dmg":117443,"kills":2,"heal":5636,"taken":6961,"attacks":82},
+                  {"id":13,"uid":66,"defId":"chess_char_3_13_b","kind":"op","dmg":117688,"kills":0,"heal":0,"taken":1544,"attacks":100},
+                  {"id":14,"uid":101,"defId":"chess_char_4_14_b","kind":"op","dmg":31448,"kills":1,"heal":0,"taken":404,"attacks":14},
+                  {"id":15,"uid":55,"defId":"chess_char_2_06_b","kind":"op","dmg":0,"kills":0,"heal":15016,"taken":2240,"attacks":20},
+                  {"id":16,"uid":80,"defId":"chess_char_3_06_b","kind":"op","dmg":1246,"kills":0,"heal":0,"taken":419,"attacks":0},
+                  {"id":17,"uid":84,"defId":"chess_char_6_06_b","kind":"op","dmg":89669,"kills":0,"heal":349,"taken":2855,"attacks":18},
+                  {"id":25,"uid":null,"defId":"char_613_acmedc","kind":"token","dmg":0,"kills":0,"heal":9155,"taken":0,"attacks":10}
                 ]
               }
             ],
@@ -1667,8 +1671,8 @@
             "perfectRounds": 13,
             "refreshes": 36
           },
-          "lineup": ["6_05_a@12,4[3_01_e_a+6_04_e_a]","5_02_a@12,5[4_12_e_a+6_07_e_a]","6_01_a@12,8[6_02_e_b+1_01_e_a]","3_13_b@11,4[5_07_e_a+6_05_e_a]","2_06_b@11,6[2_04_e_a]","4_14_b@11,7","3_06_b@9,3[4_02_e_a+4_10_e_a]","6_06_b@9,4[4_06_e_a+4_05_e_a]"],
-          "bonds": ["arcaneShip 0/8","kazimierzShip 0/4","lateranoShip 0/6","preciShip 2/24","sargonShip 2/74","soloShip 1/0","suntShip 2/0","swiftShip 1/16"]
+          "lineup": ["6_05_a@12,4[3_01_e_a+6_04_e_a]","6_01_a@12,8[6_02_e_b+1_01_e_a]","5_02_a@11,4[4_12_e_a+6_07_e_a]","3_13_b@11,6[5_07_e_a+6_05_e_a]","4_14_b@11,7","2_06_b@10,7[2_04_e_a]","3_06_b@9,3[4_02_e_a+6_03_e_a]","6_06_b@9,4[4_06_e_a+4_05_e_a]"],
+          "bonds": ["arcaneShip 0/8","kazimierzShip 0/4","lateranoShip 0/6","preciShip 2/24","sargonShip 2/77","soloShip 1/0","suntShip 2/0","swiftShip 1/16"]
         }
       },
       "standIns": {
@@ -1701,7 +1705,7 @@
       "boost": null,
       "setup": {"stageId":"act1autochess_m03","bossId":"boss_7","hiddenBossId":"boss_10","factions":["ELEMENT","INVISIBLE","REFLECTION"]},
       "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":60,"bossPoolLeft":0,"virtualMs":118400},
-      "rng": {"setup":25,"shop":1051,"waves":0,"draft":34,"bots":22756,"meta":41},
+      "rng": {"setup":25,"shop":1038,"waves":0,"draft":34,"bots":23149,"meta":41},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"h_0":[1,31,4,0,0,5,1,"a45c4ad2",0,"soloShip 1/0",5,5,0,4],"ai_0":[1,29,4,0,0,1,2,"080bac5c",0,"sargonShip 0/2",5,5,0,4]},
@@ -1709,57 +1713,57 @@
         {
           "round": 3,
           "h_0": [1,31,6,0,0,5,3,"ed3926dd",11,"siracusaShip 1/8, soloShip 1/3",7,7,0,15],
-          "ai_0": [1,29,6,0,0,1,6,"90446d4e",0,"sargonShip 0/8, soloShip 1/0",7,7,0,15]
+          "ai_0": [1,29,6,0,0,1,7,"4474d0cc",0,"sargonShip 0/10, soloShip 1/0",7,7,0,15]
         },
         {
           "round": 4,
-          "h_0": [1,31,7,0,0,5,5,"dc3adc42",23,"siracusaShip 1/20, soloShip 1/3",20,20,0,22],
-          "ai_0": [1,29,7,0,0,1,8,"85647dba",5,"kjeragShip 0/2, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",20,20,0,22]
+          "h_0": [1,31,7,0,0,5,5,"5394a8d4",23,"siracusaShip 1/20, soloShip 1/3",20,20,0,22],
+          "ai_0": [1,29,7,0,0,1,8,"61a41f13",5,"kjeragShip 0/2, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",20,20,0,22]
         },
         {
           "round": 5,
-          "h_0": [1,31,8,0,0,5,7,"3cbfdb1d",23,"siracusaShip 1/20, soloShip 1/3",27,27,0,30],
-          "ai_0": [1,29,8,0,0,2,8,"422a18ab",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",27,27,0,30]
+          "h_0": [1,31,8,0,0,5,7,"4e3cdf5a",23,"siracusaShip 1/20, soloShip 1/3",27,27,0,30],
+          "ai_0": [1,29,8,0,0,2,8,"423aead3",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",27,27,0,30]
         },
         {
           "round": 6,
-          "h_0": [1,31,9,0,1,5,7,"ea61b142",85,"siracusaShip 2/82, soloShip 1/3, swiftShip 0/6, visiShip 1/0",22,22,0,39],
-          "ai_0": [1,29,9,0,1,3,8,"27089d75",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",24,22,0,39]
+          "h_0": [1,31,9,0,1,5,7,"adc48898",83,"siracusaShip 2/80, soloShip 1/3, swiftShip 0/6, visiShip 1/0",22,22,0,39],
+          "ai_0": [1,29,9,0,1,3,8,"fc49d004",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",24,22,0,39]
         },
         {
           "round": 7,
-          "h_0": [1,31,11,0,1,5,7,"363e341b",149,"arcaneShip 1/6, raidShip 1/16, siracusaShip 2/122, soloShip 1/3, swiftShip 0/6, visiShip 1/2",26,26,0,50],
-          "ai_0": [1,29,11,0,1,4,8,"77ff111f",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",28,26,0,51]
+          "h_0": [1,31,11,0,1,5,7,"ee74ded8",139,"arcaneShip 1/6, raidShip 1/16, siracusaShip 2/112, soloShip 1/3, swiftShip 0/6, visiShip 1/2",26,26,0,50],
+          "ai_0": [1,29,11,0,1,4,8,"e6df2080",10,"indomShip 0/3, kjeragShip 1/5, miraShip 0/2, sargonShip 0/10, soloShip 1/3, steadShip 1/2, suntShip 1/0, visiShip 0/2",28,26,0,51]
         },
         {
           "round": 8,
-          "h_0": [1,31,12,0,0,5,7,"f04c3efc",208,"arcaneShip 1/12, miraShip 1/0, raidShip 1/40, siracusaShip 2/153, soloShip 1/3, swiftShip 0/6, visiShip 0/2",18,18,0,63],
+          "h_0": [1,31,12,0,0,5,7,"bb140035",198,"arcaneShip 1/12, miraShip 1/0, raidShip 1/40, siracusaShip 2/143, soloShip 1/3, swiftShip 0/6, visiShip 0/2",18,18,0,63],
           "ai_0": [1,29,12,0,0,4,8,"3931e02f",30,"deputShip 1/2, indomShip 0/3, kjeragShip 1/12, miraShip 0/2, sargonShip 0/10, skillfulShip 1/7, soloShip 1/5, steadShip 0/2, suntShip 1/2, victoriaShip 1/2, visiShip 0/2",18,18,0,63]
         },
         {
           "round": 9,
-          "h_0": [1,31,12,0,0,5,7,"730ef88a",274,"arcaneShip 1/18, kazimierzShip 0/8, kjeragShip 0/8, miraShip 1/6, raidShip 1/56, siracusaShip 1/194, soloShip 0/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",23,23,0,76],
+          "h_0": [1,31,12,0,0,5,7,"70482fb2",266,"arcaneShip 1/18, kazimierzShip 0/8, kjeragShip 0/8, miraShip 1/6, raidShip 1/56, siracusaShip 1/186, soloShip 0/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",23,23,0,76],
           "ai_0": [1,29,12,0,0,5,8,"7439a3b6",36,"deputShip 1/4, indomShip 0/3, kjeragShip 2/19, miraShip 0/2, preciShip 0/5, sargonShip 0/10, skillfulShip 1/9, soloShip 0/5, steadShip 0/2, suntShip 0/2, victoriaShip 1/4, visiShip 0/2",23,23,0,77]
         },
         {
           "round": 10,
-          "h_0": [1,31,12,0,0,5,7,"96e7db91",340,"arcaneShip 1/24, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/72, siracusaShip 1/244, soloShip 0/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",31,31,0,89],
-          "ai_0": [1,29,12,0,0,5,8,"e50e5180",74,"arcaneShip 0/2, deputShip 1/6, indomShip 0/6, kazimierzShip 0/8, kjeragShip 2/47, miraShip 0/2, preciShip 0/22, sargonShip 0/10, skillfulShip 1/11, soloShip 0/5, steadShip 0/2, suntShip 1/4, swiftShip 0/8, victoriaShip 1/6, visiShip 0/2",31,31,0,90]
+          "h_0": [1,31,12,0,0,5,7,"60cf463b",336,"arcaneShip 1/24, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/72, siracusaShip 1/240, soloShip 0/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",31,31,0,89],
+          "ai_0": [1,29,12,0,0,5,8,"3d60e48a",74,"arcaneShip 0/2, deputShip 1/6, indomShip 0/6, kazimierzShip 0/8, kjeragShip 2/47, miraShip 0/2, preciShip 0/22, sargonShip 0/10, skillfulShip 1/11, soloShip 0/5, steadShip 0/2, suntShip 1/4, swiftShip 0/8, victoriaShip 1/6, visiShip 0/2",31,31,0,90]
         },
         {
           "round": 11,
-          "h_0": [1,31,12,0,0,5,7,"c6b4d5c5",396,"arcaneShip 1/30, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/88, siracusaShip 1/278, soloShip 0/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",19,19,0,100],
-          "ai_0": [1,29,12,0,0,5,8,"552510e9",75,"arcaneShip 0/2, deputShip 1/8, indomShip 0/6, kazimierzShip 0/8, kjeragShip 2/54, miraShip 0/2, preciShip 0/22, sargonShip 0/10, skillfulShip 0/11, soloShip 1/7, steadShip 0/2, suntShip 1/6, swiftShip 0/8, victoriaShip 0/6, visiShip 0/2",19,19,0,102]
+          "h_0": [1,31,12,0,0,5,7,"d66fcea0",397,"arcaneShip 1/30, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/88, siracusaShip 1/276, soloShip 1/3, swiftShip 0/14, visiShip 0/2, yanShip 0/6",19,19,0,100],
+          "ai_0": [1,29,12,0,0,5,8,"2ae9c715",75,"arcaneShip 0/2, deputShip 1/8, indomShip 0/6, kazimierzShip 0/8, kjeragShip 2/54, miraShip 0/2, preciShip 0/22, sargonShip 0/10, skillfulShip 0/11, soloShip 1/7, steadShip 0/2, suntShip 1/6, swiftShip 0/8, victoriaShip 0/6, visiShip 0/2",19,19,0,102]
         },
         {
           "round": 12,
-          "h_0": [1,31,12,0,0,5,7,"9dc1998a",488,"arcaneShip 1/36, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/120, siracusaShip 1/332, soloShip 0/3, suntShip 1/0, swiftShip 0/14, visiShip 0/2, yanShip 0/6",33,33,0,113],
-          "ai_0": [1,29,12,0,0,5,8,"40a2abb2",117,"arcaneShip 0/2, deputShip 1/10, indomShip 0/12, kazimierzShip 0/8, kjeragShip 2/71, miraShip 0/2, preciShip 1/24, sargonShip 0/10, skillfulShip 0/16, soloShip 0/7, steadShip 0/2, suntShip 2/8, swiftShip 0/8, victoriaShip 0/6, visiShip 1/4",32,33,1,116]
+          "h_0": [1,31,12,0,0,5,7,"056b4ff6",486,"arcaneShip 1/36, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/120, siracusaShip 1/330, soloShip 0/3, suntShip 1/0, swiftShip 0/14, visiShip 0/2, yanShip 0/6",33,33,0,113],
+          "ai_0": [1,29,12,0,0,5,8,"40a2abb2",117,"arcaneShip 0/2, deputShip 1/10, indomShip 0/12, kazimierzShip 0/8, kjeragShip 2/71, miraShip 0/2, preciShip 1/24, sargonShip 0/10, skillfulShip 0/16, soloShip 0/7, steadShip 0/2, suntShip 2/8, swiftShip 0/8, victoriaShip 0/6, visiShip 1/4",32,33,1,115]
         },
         {
           "round": 13,
-          "h_0": [1,31,12,0,0,5,8,"dc116ab9",583,"arcaneShip 1/42, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 1/152, siracusaShip 2/386, soloShip 1/3, suntShip 1/0, swiftShip 0/14, visiShip 0/2, yanShip 0/14",50,50,0,126],
-          "ai_0": [1,29,12,0,0,5,8,"5fb64982",136,"arcaneShip 0/2, deputShip 1/12, indomShip 0/12, kazimierzShip 0/8, kjeragShip 2/80, miraShip 0/2, preciShip 1/28, sargonShip 0/10, skillfulShip 0/16, soloShip 0/7, steadShip 0/4, suntShip 2/10, swiftShip 0/8, victoriaShip 0/6, visiShip 1/6",44,50,6,128]
+          "h_0": [1,31,12,0,0,6,7,"4e1f4958",443,"arcaneShip 1/42, kazimierzShip 0/8, kjeragShip 0/8, miraShip 0/6, raidShip 0/136, siracusaShip 1/398, soloShip 1/3, suntShip 1/0, swiftShip 0/14, visiShip 0/2, yanShip 0/6",50,50,0,126],
+          "ai_0": [1,29,12,0,0,5,8,"5fb64982",144,"arcaneShip 0/2, deputShip 1/12, indomShip 0/12, kazimierzShip 0/8, kjeragShip 2/83, miraShip 0/2, preciShip 1/33, sargonShip 0/10, skillfulShip 0/16, soloShip 0/7, steadShip 0/4, suntShip 2/10, swiftShip 0/8, victoriaShip 0/6, visiShip 1/6",42,50,8,129]
         }
       ],
       "players": {
@@ -1774,36 +1778,36 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 598,
-            "bossDamage": 978988,
-            "dmgDealt": 4293787,
+            "activatedLayers": 594,
+            "bossDamage": 1027320,
+            "dmgDealt": 4404776,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":62,"defId":"chess_char_6_18_a","kind":"op","dmg":184707,"kills":0,"heal":0,"taken":0,"attacks":94},
-                  {"id":10,"uid":61,"defId":"chess_char_1_07_b","kind":"op","dmg":160867,"kills":1,"heal":0,"taken":0,"attacks":89},
-                  {"id":11,"uid":37,"defId":"chess_char_4_10_a","kind":"op","dmg":90956,"kills":0,"heal":0,"taken":0,"attacks":50},
-                  {"id":12,"uid":111,"defId":"chess_char_6_07_b","kind":"op","dmg":62368,"kills":0,"heal":0,"taken":1029,"attacks":37},
-                  {"id":13,"uid":1,"defId":"chess_char_1_08_a","kind":"op","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":14,"uid":43,"defId":"chess_char_5_07_a","kind":"op","dmg":42236,"kills":0,"heal":0,"taken":5577,"attacks":16},
-                  {"id":15,"uid":90,"defId":"chess_char_2_16_b","kind":"op","dmg":352726,"kills":0,"heal":0,"taken":0,"attacks":111},
-                  {"id":16,"uid":108,"defId":"chess_char_4_16_b","kind":"op","dmg":179928,"kills":4,"heal":1016,"taken":1016,"attacks":148}
+                  {"id":9,"uid":109,"defId":"chess_char_5_10_a","kind":"op","dmg":33713,"kills":0,"heal":0,"taken":0,"attacks":38},
+                  {"id":10,"uid":33,"defId":"chess_char_6_18_a","kind":"op","dmg":127485,"kills":0,"heal":0,"taken":0,"attacks":77},
+                  {"id":11,"uid":61,"defId":"chess_char_1_07_b","kind":"op","dmg":284106,"kills":0,"heal":0,"taken":0,"attacks":61},
+                  {"id":12,"uid":62,"defId":"chess_char_6_18_a","kind":"op","dmg":127527,"kills":0,"heal":0,"taken":0,"attacks":77},
+                  {"id":13,"uid":37,"defId":"chess_char_4_10_a","kind":"op","dmg":57393,"kills":0,"heal":0,"taken":0,"attacks":34},
+                  {"id":14,"uid":108,"defId":"chess_char_4_16_a","kind":"op","dmg":179102,"kills":0,"heal":0,"taken":0,"attacks":102},
+                  {"id":15,"uid":43,"defId":"chess_char_5_07_a","kind":"op","dmg":53911,"kills":3,"heal":1278,"taken":2033,"attacks":10},
+                  {"id":16,"uid":91,"defId":"chess_char_2_16_b","kind":"op","dmg":305774,"kills":2,"heal":190,"taken":2390,"attacks":77}
                 ]
               }
             ],
             "gold": 139,
             "itemsEquipped": 17,
-            "kills": 296,
+            "kills": 298,
             "leaks": 0,
             "lpLost": 0,
-            "merges": 4,
+            "merges": 2,
             "perfectRounds": 13,
-            "refreshes": 80
+            "refreshes": 81
           },
-          "lineup": ["6_18_a@11,7","1_07_b@11,8","4_10_a@10,6[6_09_e_a+6_01_e_a]","6_07_b@10,8","5_07_a@9,7","2_16_b@9,8","4_16_b@9,9[4_06_e_b]"],
-          "bonds": ["arcaneShip 1/48","kazimierzShip 0/8","kjeragShip 0/8","miraShip 0/6","raidShip 1/152","siracusaShip 1/398","soloShip 0/3","suntShip 1/0","swiftShip 0/14","visiShip 0/2","yanShip 0/14"]
+          "lineup": ["5_10_a@12,8","6_18_a@11,7","1_07_b@11,8","6_18_a@10,5","4_10_a@10,6[6_09_e_a+6_01_e_a]","4_16_a@10,8[4_06_e_b]","5_07_a@9,8","2_16_b@9,9"],
+          "bonds": ["arcaneShip 1/48","kazimierzShip 0/8","kjeragShip 0/8","miraShip 0/6","raidShip 1/136","siracusaShip 2/410","soloShip 0/3","suntShip 1/0","swiftShip 0/14","visiShip 0/2","yanShip 0/6"]
         },
         "ai_0": {
           "alive": true,
@@ -1816,36 +1820,36 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 128,
-            "bossDamage": 596012,
-            "dmgDealt": 3516114,
+            "activatedLayers": 176,
+            "bossDamage": 547680,
+            "dmgDealt": 3408399,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":49,"defId":"chess_char_4_03_b","kind":"op","dmg":162065,"kills":0,"heal":0,"taken":2455,"attacks":28},
-                  {"id":2,"uid":118,"defId":"chess_char_6_10_a","kind":"op","dmg":15721,"kills":0,"heal":0,"taken":0,"attacks":19},
-                  {"id":3,"uid":99,"defId":"chess_char_2_03_b","kind":"op","dmg":72279,"kills":0,"heal":0,"taken":1536,"attacks":18},
-                  {"id":4,"uid":94,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":12471,"taken":0,"attacks":16},
-                  {"id":5,"uid":116,"defId":"chess_char_4_13_b","kind":"op","dmg":69659,"kills":0,"heal":0,"taken":0,"attacks":19},
-                  {"id":6,"uid":75,"defId":"chess_char_3_11_b","kind":"op","dmg":226901,"kills":0,"heal":0,"taken":0,"attacks":16},
-                  {"id":7,"uid":76,"defId":"chess_char_6_19_a","kind":"op","dmg":103167,"kills":2,"heal":0,"taken":1323,"attacks":20},
-                  {"id":8,"uid":117,"defId":"chess_char_6_06_a","kind":"op","dmg":12855,"kills":0,"heal":0,"taken":7637,"attacks":16}
+                  {"id":1,"uid":95,"defId":"chess_char_2_05_b","kind":"op","dmg":0,"kills":0,"heal":4498,"taken":776,"attacks":8},
+                  {"id":2,"uid":23,"defId":"chess_char_1_06_b","kind":"op","dmg":27604,"kills":0,"heal":1899,"taken":0,"attacks":13},
+                  {"id":3,"uid":111,"defId":"chess_char_4_13_b","kind":"op","dmg":69223,"kills":0,"heal":0,"taken":706,"attacks":13},
+                  {"id":4,"uid":100,"defId":"chess_char_2_03_b","kind":"op","dmg":65076,"kills":0,"heal":0,"taken":0,"attacks":13},
+                  {"id":5,"uid":49,"defId":"chess_char_4_03_b","kind":"op","dmg":144936,"kills":1,"heal":0,"taken":0,"attacks":20},
+                  {"id":6,"uid":75,"defId":"chess_char_3_11_b","kind":"op","dmg":237017,"kills":0,"heal":0,"taken":0,"attacks":13},
+                  {"id":7,"uid":115,"defId":"chess_char_6_08_a","kind":"op","dmg":11324,"kills":0,"heal":0,"taken":1265,"attacks":13},
+                  {"id":8,"uid":114,"defId":"chess_char_6_19_a","kind":"op","dmg":5568,"kills":0,"heal":0,"taken":3651,"attacks":16}
                 ]
               }
             ],
-            "gold": 144,
+            "gold": 145,
             "itemsEquipped": 7,
-            "kills": 292,
-            "leaks": 7,
+            "kills": 289,
+            "leaks": 9,
             "lpLost": 0,
             "merges": 8,
             "perfectRounds": 11,
-            "refreshes": 41
+            "refreshes": 39
           },
-          "lineup": ["4_03_b@12,8[3_01_e_b+3_03_e_b]","6_10_a@11,7","2_03_b@11,8","2_05_b@10,5","4_13_b@10,6","3_11_b@10,7[3_07_e_a]","6_19_a@10,8","6_06_a@9,8"],
-          "bonds": ["arcaneShip 0/2","deputShip 0/12","indomShip 1/12","kazimierzShip 0/8","kjeragShip 2/94","miraShip 0/2","preciShip 0/28","sargonShip 0/10","skillfulShip 0/26","soloShip 0/7","steadShip 0/8","suntShip 2/10","swiftShip 1/12","victoriaShip 0/6","visiShip 0/6"]
+          "lineup": ["2_05_b@12,7","1_06_b@12,8","4_13_b@11,7","2_03_b@11,8","4_03_b@10,5[3_01_e_b+3_03_e_b]","3_11_b@10,6[4_03_e_a]","6_08_a@9,7","6_19_a@9,9"],
+          "bonds": ["arcaneShip 0/2","deputShip 1/14","indomShip 0/12","kazimierzShip 0/16","kjeragShip 2/107","miraShip 0/2","preciShip 1/35","sargonShip 0/10","skillfulShip 0/26","soloShip 0/7","steadShip 0/8","suntShip 2/12","swiftShip 0/16","victoriaShip 1/8","visiShip 0/6"]
         }
       },
       "diy": {
@@ -1869,9 +1873,9 @@
           [10,"5_diy1_a 5_diy1_a 5_diy2_a",""],
           [11,"5_diy1_a 5_diy2_a",""],
           [12,"5_diy1_a 5_diy1_a 5_diy2_a 5_diy2_a",""],
-          [13,"",""]
+          [13,"5_diy2_a",""]
         ],
-        "stock": {"chess_char_5_diy1_a":16,"chess_char_5_diy2_a":16,"chess_char_6_diy1_a":10,"chess_char_6_diy2_a":9}
+        "stock": {"chess_char_5_diy1_a":16,"chess_char_5_diy2_a":16,"chess_char_6_diy1_a":10,"chess_char_6_diy2_a":10}
       }
     },
     "coop2-NORMAL-1-coverage-standins": {
@@ -1925,7 +1929,7 @@
         },
         {
           "round": 8,
-          "h_0": [1,27,11,0,0,4,8,"12513091",29,"arcaneShip 0/2, kazimierzShip 0/4, miraShip 1/10, preciShip 1/8, sargonShip 1/6, steadShip 1/5, swiftShip 0/4, visiShip 0/4, yanShip 0/6",19,19,0,63],
+          "h_0": [1,27,11,0,0,4,8,"4b1e21a1",29,"arcaneShip 0/2, kazimierzShip 0/4, miraShip 1/10, preciShip 1/8, sargonShip 1/6, steadShip 1/5, swiftShip 0/4, visiShip 0/4, yanShip 0/6",19,19,0,63],
           "ai_0": [1,45,11,0,1,4,8,"949f6584",55,"deputShip 0/4, kazimierzShip 1/20, kjeragShip 0/2, lateranoShip 1/2, miraShip 0/2, preciShip 1/22, sargonShip 0/10, soloShip 1/2, steadShip 0/2, swiftShip 1/9, visiShip 0/2",19,19,0,64]
         },
         {
@@ -1967,20 +1971,20 @@
           "reward": 400,
           "stats": {
             "activatedLayers": 231,
-            "bossDamage": 385947,
-            "dmgDealt": 3020246,
+            "bossDamage": 386991,
+            "dmgDealt": 2993636,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":61,"defId":"chess_char_5_02_a","kind":"op","dmg":61039,"kills":0,"heal":5851,"taken":0,"attacks":36},
+                  {"id":1,"uid":61,"defId":"chess_char_5_02_a","kind":"op","dmg":61039,"kills":0,"heal":5641,"taken":0,"attacks":36},
                   {"id":2,"uid":82,"defId":"chess_char_5_02_a","kind":"op","dmg":63809,"kills":2,"heal":9309,"taken":791,"attacks":36},
-                  {"id":3,"uid":50,"defId":"chess_char_3_13_b","kind":"op","dmg":84382,"kills":2,"heal":0,"taken":1544,"attacks":44},
+                  {"id":3,"uid":50,"defId":"chess_char_3_13_b","kind":"op","dmg":83214,"kills":2,"heal":0,"taken":1544,"attacks":44},
                   {"id":4,"uid":77,"defId":"chess_char_6_05_a","kind":"op","dmg":105639,"kills":0,"heal":0,"taken":1669,"attacks":57},
                   {"id":5,"uid":43,"defId":"chess_char_4_14_a","kind":"op","dmg":14391,"kills":0,"heal":0,"taken":946,"attacks":10},
                   {"id":6,"uid":67,"defId":"chess_char_5_18_a","kind":"op","dmg":77415,"kills":0,"heal":0,"taken":2273,"attacks":48},
-                  {"id":7,"uid":76,"defId":"chess_char_3_06_b","kind":"op","dmg":16988,"kills":0,"heal":0,"taken":3399,"attacks":19},
+                  {"id":7,"uid":76,"defId":"chess_char_3_06_b","kind":"op","dmg":19200,"kills":0,"heal":0,"taken":3399,"attacks":19},
                   {"id":8,"uid":87,"defId":"chess_char_6_06_a","kind":"op","dmg":50288,"kills":1,"heal":0,"taken":4328,"attacks":28}
                 ]
               }
@@ -2009,14 +2013,14 @@
           "reward": 400,
           "stats": {
             "activatedLayers": 209,
-            "bossDamage": 394053,
-            "dmgDealt": 3011605,
+            "bossDamage": 393009,
+            "dmgDealt": 3010561,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":39,"defId":"chess_char_4_20_b","kind":"op","dmg":85272,"kills":0,"heal":0,"taken":0,"attacks":12},
+                  {"id":9,"uid":39,"defId":"chess_char_4_20_b","kind":"op","dmg":84228,"kills":1,"heal":0,"taken":0,"attacks":12},
                   {"id":10,"uid":32,"defId":"chess_char_3_17_a","kind":"op","dmg":72505,"kills":0,"heal":0,"taken":1309,"attacks":30},
                   {"id":11,"uid":80,"defId":"chess_char_6_01_a","kind":"op","dmg":66634,"kills":0,"heal":0,"taken":1302,"attacks":11},
                   {"id":12,"uid":74,"defId":"chess_char_6_08_a","kind":"op","dmg":17394,"kills":0,"heal":4561,"taken":190,"attacks":19},
@@ -2055,8 +2059,8 @@
       "combat": "client",
       "boost": null,
       "setup": {"stageId":"act2autochess_m03","bossId":"boss_4","hiddenBossId":"boss_9","factions":["FLY","TIMES","REFLECTION"]},
-      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":72,"bossPoolLeft":0,"virtualMs":122900},
-      "rng": {"setup":25,"shop":933,"waves":0,"draft":40,"bots":26627,"meta":57},
+      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":72,"bossPoolLeft":0,"virtualMs":121400},
+      "rng": {"setup":25,"shop":926,"waves":0,"draft":40,"bots":26907,"meta":77},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {"round":1,"h_0":[1,45,4,0,0,5,1,"88189064",0,"",5,5,0,4],"ai_0":[1,27,0,0,0,1,0,"811c9dc5",0,"",0,5,5,0]},
@@ -2083,38 +2087,38 @@
         },
         {
           "round": 7,
-          "h_0": [1,45,11,0,1,5,8,"1a820671",78,"emptyShip 1/0, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 1/4, steadShip 0/1, swiftShip 1/22, victoriaShip 1/47, yanShip 1/5",28,26,0,50],
+          "h_0": [1,45,11,0,1,5,8,"ef14cb32",78,"emptyShip 1/0, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 1/4, steadShip 0/1, swiftShip 1/22, victoriaShip 1/47, yanShip 1/5",28,26,0,50],
           "ai_0": [1,27,12,0,4,4,8,"87c4d461",111,"arcaneShip 1/14, deputShip 1/20, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 1/16, swiftShip 1/61, yanShip 0/1",26,26,0,53]
         },
         {
           "round": 8,
-          "h_0": [1,45,12,0,0,5,8,"028518bb",96,"arcaneShip 1/8, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 1/4, skillfulShip 1/8, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 1/71, yanShip 1/5",22,22,0,64],
+          "h_0": [1,45,12,0,0,5,8,"684d6821",90,"arcaneShip 1/8, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/6, skillfulShip 1/13, soloShip 1/0, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/63, visiShip 0/2, yanShip 0/5",22,22,0,64],
           "ai_0": [1,27,15,0,4,4,8,"0d33b823",114,"arcaneShip 1/18, deputShip 0/24, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 1/19, swiftShip 1/67, visiShip 1/10, yanShip 0/1",12,22,10,68]
         },
         {
           "round": 9,
-          "h_0": [1,45,12,0,1,5,8,"631a5fc0",124,"arcaneShip 0/8, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 0/10, skillfulShip 1/18, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 1/95, yanShip 1/11",19,19,0,79],
+          "h_0": [1,45,12,0,0,5,8,"fe8cb593",126,"arcaneShip 1/16, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/6, skillfulShip 1/21, soloShip 1/0, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/83, visiShip 0/2, yanShip 0/5",19,19,0,77],
           "ai_0": [1,27,16,0,3,5,8,"b66dee08",141,"arcaneShip 0/18, deputShip 0/24, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 1/39, siracusaShip 0/6, swiftShip 1/78, visiShip 1/24, yanShip 0/1",19,19,0,85]
         },
         {
           "round": 10,
-          "h_0": [1,45,13,0,2,5,8,"ee6e699c",181,"arcaneShip 1/18, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 0/10, skillfulShip 1/28, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/135, yanShip 0/16",13,13,0,95],
-          "ai_0": [1,27,15,0,0,5,8,"47445419",161,"arcaneShip 1/28, deputShip 1/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 1/49, miraShip 1/10, preciShip 1/6, siracusaShip 0/6, suntShip 1/2, swiftShip 0/78, visiShip 1/32, yanShip 0/7",11,13,2,106]
+          "h_0": [1,45,12,0,2,5,8,"a6612ce7",162,"arcaneShip 1/24, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/6, skillfulShip 1/29, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/103, visiShip 0/2, yanShip 0/5",13,13,0,90],
+          "ai_0": [1,27,15,0,2,5,8,"80bac4c3",192,"arcaneShip 1/26, deputShip 0/32, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/48, preciShip 1/6, siracusaShip 0/6, suntShip 1/0, swiftShip 1/84, visiShip 1/28, yanShip 0/1",13,13,0,103]
         },
         {
           "round": 11,
-          "h_0": [1,45,14,0,0,5,8,"2ea3af77",241,"arcaneShip 1/28, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 0/10, skillfulShip 1/38, steadShip 0/1, suntShip 2/0, swiftShip 0/22, victoriaShip 2/175, yanShip 0/16",18,18,0,110],
-          "ai_0": [1,27,12,0,0,5,8,"303af9bd",129,"arcaneShip 1/28, deputShip 0/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 1/57, miraShip 0/10, preciShip 2/10, siracusaShip 0/6, suntShip 1/2, swiftShip 0/78, visiShip 1/32, yanShip 0/7",15,18,3,119]
+          "h_0": [1,45,14,0,0,5,8,"17f532d3",169,"arcaneShip 1/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/6, skillfulShip 0/29, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/123, visiShip 1/6, yanShip 0/5",18,18,0,105],
+          "ai_0": [1,27,14,0,0,5,8,"85f825db",143,"arcaneShip 1/28, deputShip 1/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/79, preciShip 0/6, siracusaShip 0/6, suntShip 2/2, swiftShip 0/84, visiShip 0/28, yanShip 0/1",18,18,0,118]
         },
         {
           "round": 12,
-          "h_0": [1,45,12,0,0,5,8,"636b734d",312,"arcaneShip 1/36, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 0/10, skillfulShip 1/46, steadShip 0/1, suntShip 2/0, swiftShip 0/22, victoriaShip 2/230, yanShip 0/21",30,30,0,122],
-          "ai_0": [1,27,12,2,0,5,8,"cd917943",283,"arcaneShip 1/28, deputShip 0/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/93, miraShip 1/18, preciShip 1/18, siracusaShip 0/6, suntShip 1/2, swiftShip 1/84, visiShip 1/40, yanShip 0/13",30,30,0,133]
+          "h_0": [1,45,14,0,0,6,8,"4e264728",262,"arcaneShip 1/44, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/10, skillfulShip 1/39, soloShip 1/0, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/155, visiShip 1/14, yanShip 0/5",30,30,0,121],
+          "ai_0": [1,27,12,0,2,5,8,"a6fac744",221,"arcaneShip 1/34, deputShip 1/40, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/107, preciShip 0/6, siracusaShip 0/6, suntShip 2/4, swiftShip 0/84, visiShip 1/36, yanShip 0/1",30,30,0,132]
         },
         {
           "round": 13,
-          "h_0": [1,45,12,0,0,5,8,"02b76126",388,"arcaneShip 1/44, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, miraShip 0/10, skillfulShip 1/54, steadShip 0/1, suntShip 2/0, swiftShip 0/22, victoriaShip 2/290, yanShip 0/31",43,43,0,136],
-          "ai_0": [1,27,14,0,0,5,8,"5eb76fcf",268,"arcaneShip 1/28, deputShip 0/34, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/117, miraShip 0/18, preciShip 2/33, siracusaShip 0/6, suntShip 1/2, swiftShip 1/88, visiShip 0/40, yanShip 0/13",43,43,0,150]
+          "h_0": [1,45,12,0,0,6,8,"b25e5f4b",318,"arcaneShip 1/54, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/13, miraShip 1/20, skillfulShip 1/49, steadShip 0/1, suntShip 1/0, swiftShip 0/22, victoriaShip 2/195, visiShip 0/14, yanShip 0/11",43,43,0,137],
+          "ai_0": [1,27,14,0,0,5,8,"f5410f35",211,"arcaneShip 1/34, deputShip 0/40, investShip 0/8, kazimierzShip 0/2, kjeragShip 0/8, lateranoShip 2/119, preciShip 1/18, siracusaShip 0/6, suntShip 2/4, swiftShip 0/84, visiShip 1/36, yanShip 0/1",39,43,4,146]
         }
       ],
       "players": {
@@ -2129,38 +2133,38 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 424,
-            "bossDamage": 1200045,
-            "dmgDealt": 4999338,
+            "activatedLayers": 392,
+            "bossDamage": 1102399,
+            "dmgDealt": 4898153,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":53,"defId":"chess_char_6_16_a","kind":"op","dmg":11876,"kills":0,"heal":150,"taken":154,"attacks":13},
-                  {"id":10,"uid":92,"defId":"chess_char_2_10_b","kind":"op","dmg":346401,"kills":0,"heal":0,"taken":165,"attacks":23},
-                  {"id":11,"uid":154,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":12,"uid":96,"defId":"chess_char_6_08_a","kind":"op","dmg":17132,"kills":0,"heal":1183,"taken":0,"attacks":22},
-                  {"id":13,"uid":31,"defId":"chess_char_3_08_b","kind":"op","dmg":68260,"kills":0,"heal":0,"taken":304,"attacks":4},
-                  {"id":14,"uid":138,"defId":"chess_char_5_03_b","kind":"op","dmg":632201,"kills":3,"heal":0,"taken":321,"attacks":32},
-                  {"id":15,"uid":155,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
-                  {"id":16,"uid":90,"defId":"chess_char_5_diy1_b","kind":"op","dmg":128662,"kills":0,"heal":0,"taken":0,"attacks":8},
-                  {"id":17,"uid":49,"defId":"chess_char_3_03_b","kind":"op","dmg":46805,"kills":0,"heal":0,"taken":394,"attacks":25},
-                  {"id":18,"uid":114,"defId":"chess_char_4_11_b","kind":"op","dmg":52232,"kills":0,"heal":0,"taken":492,"attacks":8}
+                  {"id":9,"uid":50,"defId":"chess_char_2_10_b","kind":"op","dmg":291854,"kills":0,"heal":0,"taken":113,"attacks":30},
+                  {"id":10,"uid":142,"defId":"chess_char_6_14_a","kind":"op","dmg":0,"kills":0,"heal":1563,"taken":128,"attacks":9},
+                  {"id":11,"uid":53,"defId":"chess_char_6_16_a","kind":"op","dmg":16571,"kills":0,"heal":0,"taken":106,"attacks":18},
+                  {"id":12,"uid":31,"defId":"chess_char_3_08_b","kind":"op","dmg":19983,"kills":0,"heal":0,"taken":493,"attacks":9},
+                  {"id":13,"uid":144,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":14,"uid":71,"defId":"chess_char_4_07_a","kind":"op","dmg":253080,"kills":0,"heal":0,"taken":0,"attacks":39},
+                  {"id":15,"uid":141,"defId":"chess_char_6_07_b","kind":"op","dmg":451607,"kills":3,"heal":0,"taken":891,"attacks":34},
+                  {"id":16,"uid":143,"defId":"token_10041_cathy_catsld","kind":"token","dmg":0,"kills":0,"heal":0,"taken":0,"attacks":0},
+                  {"id":17,"uid":113,"defId":"chess_char_4_11_b","kind":"op","dmg":0,"kills":0,"heal":0,"taken":427,"attacks":0},
+                  {"id":18,"uid":85,"defId":"chess_char_5_diy1_b","kind":"op","dmg":154960,"kills":0,"heal":0,"taken":784,"attacks":11}
                 ]
               }
             ],
-            "gold": 148,
-            "itemsEquipped": 28,
-            "kills": 327,
+            "gold": 149,
+            "itemsEquipped": 22,
+            "kills": 326,
             "leaks": 0,
             "lpLost": 0,
-            "merges": 7,
+            "merges": 5,
             "perfectRounds": 13,
-            "refreshes": 53
+            "refreshes": 51
           },
-          "lineup": ["6_16_a@12,7[4_06_e_b+2_03_e_b]","2_10_b@12,8[3_03_e_a+3_10_e_b]","6_08_a@11,6","3_08_b@11,7[2_03_e_b+6_09_e_a]","5_03_b@11,8[1_01_e_b+4_03_e_b]","5_diy1_b@10,7[4_11_e_b+3_05_e_a]","3_03_b@10,8[3_10_e_b]","4_11_b@9,9[4_09_e_b+3_09_e_a]"],
-          "bonds": ["arcaneShip 1/52","investShip 0/8","kazimierzShip 0/2","kjeragShip 0/8","miraShip 0/10","skillfulShip 1/62","steadShip 0/1","suntShip 2/0","swiftShip 0/22","victoriaShip 2/310","yanShip 0/31"]
+          "lineup": ["2_10_b@12,8[1_01_e_a+2_03_e_b]","6_14_a@11,6","6_16_a@11,7[3_09_e_b]","3_08_b@11,8","4_07_a@10,7[4_09_e_b+4_03_e_b]","6_07_b@10,8[4_10_e_a+3_10_e_b]","4_11_b@9,4[6_10_e_a+2_03_e_a]","5_diy1_b@9,9[4_09_e_a+5_07_e_a]"],
+          "bonds": ["arcaneShip 1/62","investShip 0/8","kazimierzShip 0/2","kjeragShip 0/13","miraShip 1/34","skillfulShip 1/57","steadShip 0/1","suntShip 2/0","swiftShip 0/22","victoriaShip 2/239","visiShip 0/14","yanShip 0/17"]
         },
         "ai_0": {
           "alive": true,
@@ -2173,36 +2177,36 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 284,
-            "bossDamage": 217455,
-            "dmgDealt": 3478450,
+            "activatedLayers": 189,
+            "bossDamage": 315101,
+            "dmgDealt": 3668302,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":5,"defId":"chess_char_4_14_a","kind":"op","dmg":23598,"kills":0,"heal":0,"taken":165,"attacks":5},
-                  {"id":2,"uid":145,"defId":"chess_char_6_01_a","kind":"op","dmg":10349,"kills":0,"heal":0,"taken":206,"attacks":5},
-                  {"id":3,"uid":83,"defId":"chess_char_4_02_b","kind":"op","dmg":28782,"kills":0,"heal":0,"taken":165,"attacks":5},
-                  {"id":4,"uid":117,"defId":"chess_char_2_01_b","kind":"op","dmg":24486,"kills":1,"heal":0,"taken":206,"attacks":6},
-                  {"id":5,"uid":104,"defId":"chess_char_2_15_b","kind":"op","dmg":17629,"kills":0,"heal":0,"taken":165,"attacks":5},
-                  {"id":6,"uid":58,"defId":"chess_char_3_01_b","kind":"op","dmg":72033,"kills":1,"heal":0,"taken":206,"attacks":16},
-                  {"id":7,"uid":157,"defId":"chess_char_3_07_b","kind":"op","dmg":11608,"kills":0,"heal":0,"taken":206,"attacks":11},
-                  {"id":8,"uid":144,"defId":"chess_char_1_01_b","kind":"op","dmg":45841,"kills":0,"heal":0,"taken":206,"attacks":26}
+                  {"id":1,"uid":102,"defId":"chess_char_4_02_a","kind":"op","dmg":16065,"kills":0,"heal":0,"taken":113,"attacks":7},
+                  {"id":2,"uid":106,"defId":"chess_char_2_01_b","kind":"op","dmg":36297,"kills":0,"heal":0,"taken":142,"attacks":9},
+                  {"id":3,"uid":133,"defId":"chess_char_4_14_b","kind":"op","dmg":36784,"kills":0,"heal":0,"taken":113,"attacks":7},
+                  {"id":4,"uid":134,"defId":"chess_char_6_09_a","kind":"op","dmg":11460,"kills":0,"heal":0,"taken":120,"attacks":3},
+                  {"id":5,"uid":96,"defId":"chess_char_2_15_b","kind":"op","dmg":26249,"kills":0,"heal":0,"taken":113,"attacks":7},
+                  {"id":6,"uid":59,"defId":"chess_char_3_01_b","kind":"op","dmg":131402,"kills":0,"heal":0,"taken":142,"attacks":24},
+                  {"id":7,"uid":91,"defId":"chess_char_3_07_b","kind":"op","dmg":13370,"kills":1,"heal":0,"taken":0,"attacks":11},
+                  {"id":8,"uid":92,"defId":"chess_char_6_13_a","kind":"op","dmg":108929,"kills":1,"heal":359,"taken":359,"attacks":36}
                 ]
               }
             ],
-            "gold": 163,
-            "itemsEquipped": 2,
-            "kills": 251,
-            "leaks": 26,
+            "gold": 164,
+            "itemsEquipped": 1,
+            "kills": 252,
+            "leaks": 25,
             "lpLost": 0,
-            "merges": 4,
-            "perfectRounds": 8,
-            "refreshes": 51
+            "merges": 6,
+            "perfectRounds": 9,
+            "refreshes": 54
           },
-          "lineup": ["4_14_a@12,7","6_01_a@11,6","4_02_b@11,7","2_01_b@11,8","2_15_b@10,4","3_01_b@10,5","3_07_b@10,7","1_01_b@9,9"],
-          "bonds": ["arcaneShip 1/28","deputShip 0/34","investShip 0/8","kazimierzShip 0/2","kjeragShip 0/8","lateranoShip 2/125","miraShip 0/18","preciShip 2/37","siracusaShip 0/6","suntShip 2/2","swiftShip 1/92","visiShip 0/40","yanShip 0/13"]
+          "lineup": ["4_02_a@12,7","2_01_b@12,8","4_14_b@11,7","6_09_a@11,8","2_15_b@10,4","3_01_b@10,5[5_03_e_a]","3_07_b@10,8","6_13_a@9,9"],
+          "bonds": ["arcaneShip 1/34","deputShip 0/40","investShip 0/8","kazimierzShip 0/2","kjeragShip 0/8","lateranoShip 2/125","preciShip 1/26","siracusaShip 0/6","suntShip 2/4","swiftShip 0/84","visiShip 0/36","yanShip 0/1"]
         }
       },
       "diy": {
@@ -2221,12 +2225,12 @@
           [5,"5_diy2_a","5_diy1_a→char_112_siege"],
           [6,"","5_diy1_a→char_112_siege"],
           [7,"","5_diy1_a→char_112_siege"],
-          [8,"5_diy2_a",""],
-          [9,"5_diy1_a 5_diy2_a",""],
-          [10,"5_diy1_a","5_diy1_b→char_112_siege"],
-          [11,"5_diy1_a","5_diy1_b→char_112_siege"],
-          [12,"5_diy2_a","5_diy1_b→char_112_siege"],
-          [13,"5_diy2_a","5_diy1_b→char_112_siege"]
+          [8,"5_diy2_a","5_diy1_a→char_112_siege"],
+          [9,"5_diy2_a","5_diy1_a→char_112_siege"],
+          [10,"5_diy1_a 5_diy1_a","5_diy1_b→char_112_siege"],
+          [11,"5_diy2_a","5_diy1_b→char_112_siege"],
+          [12,"5_diy2_a 6_diy2_a","5_diy1_b→char_112_siege"],
+          [13,"","5_diy1_b→char_112_siege"]
         ],
         "stock": {"chess_char_5_diy1_a":13,"chess_char_5_diy2_a":16,"chess_char_6_diy1_a":10,"chess_char_6_diy2_a":10}
       }
@@ -2241,8 +2245,8 @@
       "combat": "client",
       "boost": null,
       "setup": {"stageId":"act1autochess_m03","bossId":"boss_5","hiddenBossId":"boss_8","factions":["TIMES","DOT","INVISIBLE"]},
-      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":58,"bossPoolLeft":0,"virtualMs":118400},
-      "rng": {"setup":25,"shop":674,"waves":0,"draft":40,"bots":23527,"meta":23},
+      "end": {"victory":true,"roundsPassed":14,"hiddenReached":false,"hiddenCleared":false,"reason":"victory","teamLp":60,"bossPoolLeft":0,"virtualMs":118400},
+      "rng": {"setup":25,"shop":713,"waves":0,"draft":40,"bots":23525,"meta":23},
       "errors": {"engine":0,"logged":0,"sim":0,"dispatcher":0},
       "rounds": [
         {
@@ -2297,18 +2301,18 @@
         },
         {
           "round": 11,
-          "h_0": [1,24,12,0,0,5,8,"3261306f",124,"arcaneShip 1/28, deputShip 1/8, kazimierzShip 0/4, miraShip 1/42, preciShip 0/12, sargonShip 1/26, skillfulShip 1/18, steadShip 0/2, suntShip 1/2, swiftShip 0/4, visiShip 0/8, yanShip 0/30",17,24,7,104],
+          "h_0": [1,24,12,0,0,5,8,"3261306f",124,"arcaneShip 1/28, deputShip 1/8, kazimierzShip 0/4, miraShip 1/42, preciShip 0/12, sargonShip 1/26, skillfulShip 1/18, steadShip 0/2, suntShip 1/2, swiftShip 0/4, visiShip 0/8, yanShip 0/30",18,24,6,104],
           "ai_0": [1,45,12,0,0,5,8,"cc3598cf",123,"deputShip 0/4, kazimierzShip 2/58, kjeragShip 0/2, lateranoShip 0/8, miraShip 0/2, preciShip 1/40, sargonShip 0/10, siracusaShip 0/6, soloShip 1/2, steadShip 0/2, suntShip 1/0, swiftShip 1/23, visiShip 0/2",24,24,0,110]
         },
         {
           "round": 12,
-          "h_0": [1,24,12,0,0,5,8,"3047b4ce",198,"arcaneShip 1/48, deputShip 2/12, kazimierzShip 0/4, miraShip 1/48, preciShip 0/14, sargonShip 1/54, skillfulShip 1/30, steadShip 0/2, suntShip 1/6, swiftShip 0/4, visiShip 0/8, yanShip 0/30",31,31,0,116],
-          "ai_0": [1,45,12,0,0,5,8,"3349af96",139,"deputShip 0/4, kazimierzShip 2/79, kjeragShip 0/2, lateranoShip 0/8, miraShip 0/2, preciShip 1/50, raidShip 1/8, sargonShip 0/10, siracusaShip 0/6, soloShip 1/2, steadShip 0/2, suntShip 1/0, swiftShip 0/23, visiShip 0/2",21,31,10,125]
+          "h_0": [1,24,12,0,0,5,8,"3047b4ce",190,"arcaneShip 1/48, deputShip 2/12, kazimierzShip 0/4, miraShip 1/48, preciShip 0/14, sargonShip 1/46, skillfulShip 1/30, steadShip 0/2, suntShip 1/6, swiftShip 0/4, visiShip 0/8, yanShip 0/30",31,31,0,116],
+          "ai_0": [1,45,12,0,0,5,8,"4faf4c13",126,"deputShip 0/4, kazimierzShip 2/72, kjeragShip 0/2, lateranoShip 0/8, miraShip 0/2, preciShip 1/44, raidShip 1/8, sargonShip 0/10, siracusaShip 0/6, soloShip 1/2, steadShip 0/2, suntShip 1/0, swiftShip 0/23, visiShip 0/2",20,31,11,125]
         },
         {
           "round": 13,
-          "h_0": [1,19,12,0,0,5,8,"06f65ea0",198,"arcaneShip 1/62, deputShip 1/14, kazimierzShip 0/4, miraShip 0/48, preciShip 0/18, sargonShip 2/74, skillfulShip 1/40, steadShip 0/2, suntShip 1/8, swiftShip 0/4, visiShip 0/8, yanShip 0/30",110,35,5,129],
-          "ai_0": [1,39,12,0,0,5,8,"fb605424",200,"deputShip 0/4, kazimierzShip 2/99, kjeragShip 0/2, lateranoShip 0/8, miraShip 0/2, preciShip 1/60, raidShip 1/16, sargonShip 0/10, siracusaShip 0/6, soloShip 1/2, steadShip 0/2, suntShip 2/0, swiftShip 1/23, visiShip 0/2",109,35,6,139]
+          "h_0": [1,19,12,0,0,5,8,"06f65ea0",190,"arcaneShip 1/62, deputShip 1/14, kazimierzShip 0/4, miraShip 0/48, preciShip 0/18, sargonShip 2/66, skillfulShip 1/40, steadShip 0/2, suntShip 1/8, swiftShip 0/4, visiShip 0/8, yanShip 0/30",110,35,5,129],
+          "ai_0": [1,41,12,0,0,5,8,"41655aa2",187,"deputShip 0/4, kazimierzShip 2/92, kjeragShip 0/2, lateranoShip 0/8, miraShip 0/2, preciShip 1/54, raidShip 1/16, sargonShip 0/10, siracusaShip 0/6, soloShip 1/2, steadShip 0/2, suntShip 2/0, swiftShip 1/23, visiShip 0/2",111,35,4,138]
         }
       ],
       "players": {
@@ -2323,79 +2327,79 @@
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 228,
-            "bossDamage": 374216,
-            "dmgDealt": 3164431,
+            "activatedLayers": 220,
+            "bossDamage": 365533,
+            "dmgDealt": 3275600,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":1,"uid":103,"defId":"chess_char_5_18_a","kind":"op","dmg":35095,"kills":0,"heal":0,"taken":0,"attacks":55},
-                  {"id":2,"uid":68,"defId":"chess_char_3_13_b","kind":"op","dmg":181919,"kills":2,"heal":0,"taken":0,"attacks":61},
-                  {"id":3,"uid":104,"defId":"chess_char_2_06_a","kind":"op","dmg":0,"kills":0,"heal":12586,"taken":1336,"attacks":15},
-                  {"id":4,"uid":100,"defId":"chess_char_4_05_a","kind":"op","dmg":55446,"kills":0,"heal":34,"taken":1245,"attacks":27},
-                  {"id":5,"uid":49,"defId":"chess_char_6_16_a","kind":"op","dmg":32812,"kills":1,"heal":0,"taken":1911,"attacks":39},
-                  {"id":6,"uid":52,"defId":"chess_char_2_15_a","kind":"op","dmg":16403,"kills":1,"heal":0,"taken":757,"attacks":13},
-                  {"id":7,"uid":86,"defId":"chess_char_6_06_a","kind":"op","dmg":67793,"kills":0,"heal":0,"taken":5351,"attacks":27},
-                  {"id":8,"uid":66,"defId":"chess_char_3_06_b","kind":"op","dmg":36101,"kills":0,"heal":0,"taken":2769,"attacks":0},
-                  {"id":28,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":976,"attacks":0}
+                  {"id":1,"uid":101,"defId":"chess_char_2_06_a","kind":"op","dmg":0,"kills":0,"heal":16614,"taken":0,"attacks":20},
+                  {"id":2,"uid":68,"defId":"chess_char_3_13_b","kind":"op","dmg":185154,"kills":1,"heal":0,"taken":1373,"attacks":71},
+                  {"id":3,"uid":50,"defId":"chess_char_4_05_a","kind":"op","dmg":72155,"kills":1,"heal":0,"taken":1326,"attacks":24},
+                  {"id":4,"uid":49,"defId":"chess_char_6_16_a","kind":"op","dmg":49716,"kills":3,"heal":0,"taken":2748,"attacks":49},
+                  {"id":5,"uid":66,"defId":"chess_char_3_06_b","kind":"op","dmg":16840,"kills":0,"heal":0,"taken":1499,"attacks":0},
+                  {"id":6,"uid":86,"defId":"chess_char_6_06_a","kind":"op","dmg":90158,"kills":0,"heal":0,"taken":2586,"attacks":58},
+                  {"id":7,"uid":100,"defId":"chess_char_5_18_a","kind":"op","dmg":27699,"kills":0,"heal":0,"taken":2459,"attacks":90},
+                  {"id":8,"uid":52,"defId":"chess_char_2_15_a","kind":"op","dmg":46326,"kills":1,"heal":0,"taken":10460,"attacks":20},
+                  {"id":25,"uid":null,"defId":"token_10011_beewax_oblisk","kind":"token","dmg":0,"kills":0,"heal":0,"taken":2907,"attacks":0}
                 ]
               }
             ],
             "gold": 144,
-            "itemsEquipped": 6,
-            "kills": 391,
-            "leaks": 12,
+            "itemsEquipped": 5,
+            "kills": 393,
+            "leaks": 11,
             "lpLost": 8,
             "merges": 6,
             "perfectRounds": 11,
-            "refreshes": 34
+            "refreshes": 37
           },
-          "lineup": ["5_18_a@12,5","3_13_b@11,6","2_06_a@10,4","4_05_a@10,5","6_16_a@10,6","2_15_a@9,3","6_06_a@9,5","3_06_b@9,6[5_03_e_a+3_05_e_b]"],
-          "bonds": ["arcaneShip 1/74","deputShip 1/16","kazimierzShip 0/4","miraShip 0/48","preciShip 0/18","sargonShip 2/76","skillfulShip 1/52","steadShip 0/2","suntShip 1/10","swiftShip 0/4","visiShip 0/8","yanShip 0/30"]
+          "lineup": ["2_06_a@11,7","3_13_b@10,6","4_05_a@10,7","6_16_a@10,8","3_06_b@9,3[3_05_e_a+5_03_e_a]","6_06_a@9,5","5_18_a@9,6","2_15_a@9,9"],
+          "bonds": ["arcaneShip 1/74","deputShip 1/16","kazimierzShip 0/4","miraShip 0/48","preciShip 0/18","sargonShip 2/68","skillfulShip 1/52","steadShip 0/2","suntShip 1/10","swiftShip 0/4","visiShip 0/8","yanShip 0/30"]
         },
         "ai_0": {
           "alive": true,
           "victory": true,
           "roundsPassed": 14,
           "eliminatedRound": null,
-          "lp": 39,
+          "lp": 41,
           "bandId": "band_sarkazb",
           "title": {"id":"comment_1","name":"卫戍之星","picId":"comment_icon_1","text":"对敌方领袖造成伤害最高（仅胜利时）"},
           "trophies": 4,
           "reward": 400,
           "stats": {
-            "activatedLayers": 179,
-            "bossDamage": 405784,
-            "dmgDealt": 3056245,
+            "activatedLayers": 193,
+            "bossDamage": 414467,
+            "dmgDealt": 3118418,
             "faUnitStats": [
               {
                 "round": 14,
                 "hidden": false,
                 "units": [
-                  {"id":9,"uid":91,"defId":"chess_char_4_20_b","kind":"op","dmg":102002,"kills":2,"heal":0,"taken":0,"attacks":15},
-                  {"id":10,"uid":80,"defId":"chess_char_3_17_b","kind":"op","dmg":135332,"kills":3,"heal":0,"taken":1776,"attacks":35},
-                  {"id":11,"uid":59,"defId":"chess_char_6_01_a","kind":"op","dmg":73514,"kills":0,"heal":0,"taken":1926,"attacks":12},
-                  {"id":12,"uid":108,"defId":"chess_char_6_08_a","kind":"op","dmg":26221,"kills":0,"heal":13001,"taken":2778,"attacks":22},
-                  {"id":13,"uid":94,"defId":"chess_char_2_12_b","kind":"op","dmg":29139,"kills":0,"heal":0,"taken":4250,"attacks":20},
-                  {"id":14,"uid":55,"defId":"chess_char_1_19_b","kind":"op","dmg":72159,"kills":0,"heal":0,"taken":4992,"attacks":33},
-                  {"id":15,"uid":107,"defId":"chess_char_3_12_b","kind":"op","dmg":107675,"kills":2,"heal":564,"taken":2409,"attacks":21},
-                  {"id":16,"uid":83,"defId":"chess_char_6_17_a","kind":"op","dmg":49465,"kills":1,"heal":0,"taken":4083,"attacks":13}
+                  {"id":9,"uid":91,"defId":"chess_char_4_20_b","kind":"op","dmg":96519,"kills":2,"heal":0,"taken":1561,"attacks":16},
+                  {"id":10,"uid":80,"defId":"chess_char_3_17_b","kind":"op","dmg":130212,"kills":0,"heal":0,"taken":1854,"attacks":43},
+                  {"id":11,"uid":59,"defId":"chess_char_6_01_a","kind":"op","dmg":77594,"kills":0,"heal":0,"taken":1274,"attacks":7},
+                  {"id":12,"uid":45,"defId":"chess_char_1_01_b","kind":"op","dmg":26698,"kills":0,"heal":0,"taken":1563,"attacks":51},
+                  {"id":13,"uid":102,"defId":"chess_char_3_12_a","kind":"op","dmg":76945,"kills":1,"heal":1882,"taken":5627,"attacks":28},
+                  {"id":14,"uid":94,"defId":"chess_char_2_12_b","kind":"op","dmg":37681,"kills":2,"heal":0,"taken":1773,"attacks":25},
+                  {"id":15,"uid":55,"defId":"chess_char_1_19_b","kind":"op","dmg":38093,"kills":0,"heal":0,"taken":2168,"attacks":16},
+                  {"id":16,"uid":83,"defId":"chess_char_6_17_a","kind":"op","dmg":64807,"kills":1,"heal":0,"taken":2968,"attacks":13}
                 ]
               }
             ],
-            "gold": 152,
+            "gold": 154,
             "itemsEquipped": 3,
             "kills": 366,
-            "leaks": 16,
-            "lpLost": 6,
-            "merges": 7,
+            "leaks": 15,
+            "lpLost": 4,
+            "merges": 6,
             "perfectRounds": 11,
-            "refreshes": 36
+            "refreshes": 39
           },
-          "lineup": ["4_20_b@11,6","3_17_b@10,4","6_01_a@10,5","6_08_a@10,7","2_12_b@9,4","1_19_b@9,5","3_12_b@9,6","6_17_a@9,7[4_05_e_b]"],
-          "bonds": ["deputShip 0/4","kazimierzShip 2/101","kjeragShip 0/2","lateranoShip 0/8","miraShip 0/2","preciShip 2/60","raidShip 1/16","sargonShip 0/10","siracusaShip 0/6","soloShip 1/2","steadShip 0/2","suntShip 2/0","swiftShip 0/23","visiShip 0/2"]
+          "lineup": ["4_20_b@11,6","3_17_b@10,4","6_01_a@10,5","1_01_b@10,7","3_12_a@9,4","2_12_b@9,5","1_19_b@9,6","6_17_a@9,7[4_05_e_b]"],
+          "bonds": ["deputShip 0/4","kazimierzShip 2/96","kjeragShip 0/2","lateranoShip 0/8","miraShip 0/2","preciShip 1/54","raidShip 1/16","sargonShip 0/10","siracusaShip 0/6","soloShip 1/2","steadShip 0/2","suntShip 2/0","swiftShip 1/25","visiShip 0/2"]
         }
       },
       "standIns": {
