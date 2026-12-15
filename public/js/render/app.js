@@ -2764,7 +2764,7 @@ export async function createFieldView(host, options = {}) {
         ? inspectSpotlight.hovered
         : (inspectSpotlight?.dimNonSelected ? inspectSpotlight.selected : null);
       for (const [key, v] of views) {
-        if (v._inspectDimApplied && Number.isFinite(v._inspectBaseAlpha)) {
+        if (v._inspectDimApplied && Number.isFinite(v._inspectBaseAlpha) && v.root) {
           v.root.alpha = v._inspectBaseAlpha;
           v._inspectDimApplied = false;
         }
@@ -2776,8 +2776,11 @@ export async function createFieldView(host, options = {}) {
           if (tw.t >= 1) v._tween = null;
         }
         v.update(udt, cam, clock);
-        v._inspectBaseAlpha = v.root.alpha;
-        if (activeSpot) {
+        // (fork, 2026-12-15) a DeviceView (a crate / turret box without a model) has no root container: the spotlight
+        // skips it. Reading v.root.alpha threw "v.root is undefined" every frame on a 规程 map with a box, and every
+        // view after the box in the map stopped updating (enemies invisible, effects frozen)
+        if (v.root) v._inspectBaseAlpha = v.root.alpha;
+        if (activeSpot && v.root) {
           const sk = unitSpotlightFactor(key, v, activeSpot);
           if (sk < 1) {
             v.root.alpha = v._inspectBaseAlpha * sk;
@@ -3091,6 +3094,7 @@ export async function createFieldView(host, options = {}) {
     const dim = Number.isFinite(inspectSpotlight?.dimAlpha) ? Math.max(0.04, Math.min(1, inspectSpotlight.dimAlpha)) : 0.22;
     const spineTarget = target?.kind === 'spine' ? resolveUnit(target.unitKey) : null;
     for (const [key, v] of views) {
+      if (!v.root) continue;   // a DeviceView: no root (see frame)
       const base = Number.isFinite(v._inspectBaseAlpha) ? v._inspectBaseAlpha : (Number.isFinite(v.alpha) ? v.alpha : 1);
       const factor = unitSpotlightFactor(key, v, target);
       if (factor < 1) {
@@ -3854,7 +3858,7 @@ export async function createFieldView(host, options = {}) {
       tiles.project(cam, true);
       const activeSpot = activeSpotlightTarget();
       for (const [key, v] of views) {
-        if (v._inspectDimApplied && Number.isFinite(v._inspectBaseAlpha)) {
+        if (v._inspectDimApplied && Number.isFinite(v._inspectBaseAlpha) && v.root) {
           v.root.alpha = v._inspectBaseAlpha;
           v._inspectDimApplied = false;
         }
@@ -3862,6 +3866,7 @@ export async function createFieldView(host, options = {}) {
         if (frozen || mode !== 'battle') {
           v.update(0, cam, clock);
         }
+        if (!v.root) continue;   // a DeviceView: no root (see frame)
         v._inspectBaseAlpha = v.root.alpha;
         if (activeSpot) {
           const sk = unitSpotlightFactor(key, v, activeSpot);
