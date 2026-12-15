@@ -250,3 +250,16 @@ test('the session cache forgets a failure when reset, and the real drawer does n
     resetStageThumbCache();
   }
 });
+
+// (fork, 2026-12-14) the board's warm-up (board3d/scene.js, YuriRestia 2026-12-13) holds the first frame back up to 2 s
+// and applies a scene pack only once warmed: the thumbnail's one immediate render drew nothing and the briefing kept
+// the cells. The thumbnail's board opts out.
+test('the thumbnail renders without the board\'s warm-up', () => {
+  const thumb = read('public/js/ui/stageThumb.js');
+  assert.match(thumb, /new BoardScene\(THREE, pack, \{[\s\S]*?warm: false,[\s\S]*?\}\);/);
+  const scene = read('public/js/render/board3d/scene.js');
+  assert.match(scene, /this\.warmUp = opts\.warm !== false;/);
+  assert.match(scene, /_canWarm\(\) \{\s*return this\.warmUp && typeof this\.renderer\.compileAsync === 'function';/);
+  assert.doesNotMatch(scene.replace(/_canWarm\(\) \{[^}]*\}/, ''), /typeof this\.renderer\.compileAsync [!=]== 'function'/,
+    'every warm-up gate goes through _canWarm');
+});

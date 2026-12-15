@@ -271,6 +271,9 @@ export class BoardScene {
     this._texTimer = null;
     this._texWaiters = [];
     this._holdUntil = 0;          // performance.now() until which the first board is not drawn (its programs build)
+    // (fork) opts.warm false: no warm-up — a one-shot render (ui/stageThumb.js, the 确认本局信息 map) draws at once, with
+    // its scene pack applied as set; the warm-up held that frame back and the briefing showed the cells (2026-12-14)
+    this.warmUp = opts.warm !== false;
     this._baseWarmed = false;
     this._wantPack = new Map();   // stage id → the scene pack last asked for (applied once warmed)
     this._warmedPacks = new WeakSet();
@@ -290,6 +293,11 @@ export class BoardScene {
     let done;
     const cap = new Promise((r) => { done = setTimeout(r, capMs); });
     return Promise.race([R.compileAsync(root, this.camera, this.scene).catch(() => {}), cap]).finally(() => clearTimeout(done));
+  }
+
+  /** Whether this board warms its programs and textures ahead of their first draw (a renderer with compileAsync). */
+  _canWarm() {
+    return this.warmUp && typeof this.renderer.compileAsync === 'function';
   }
 
   /** Upload a texture before its first draw: one a timer tick (renderer.initTexture), off the frames' own work. */
@@ -537,7 +545,7 @@ export class BoardScene {
     this._warmDevices();
     // (fork, 2026-12-13) the first board's programs build in the background and its textures go up one a tick; it is
     // drawn once they are ready (at most 2 s later) — not in one frame of up to a second (see the constructor)
-    if (!this._baseWarmed && typeof this.renderer.compileAsync === 'function') {
+    if (!this._baseWarmed && this._canWarm()) {
       this._baseWarmed = true;
       this._holdUntil = performance.now() + 2000;
       for (const t of Object.values(this.tex)) this._queueTexture(t);
@@ -553,7 +561,7 @@ export class BoardScene {
   setScenePack(id, pack) {
     if (this.destroyed || typeof id !== 'string' || !id) return false;
     this._wantPack.set(id, pack || null);
-    if (pack && typeof this.renderer.compileAsync === 'function' && !this._warmedPacks.has(pack)) {
+    if (pack && this._canWarm() && !this._warmedPacks.has(pack)) {
       if (!this._warmingPacks.has(pack)) {
         this._warmingPacks.add(pack);
         this._warmPack(pack).catch(() => {}).then(() => {
@@ -960,7 +968,7 @@ export class BoardScene {
     const dropOld = () => { for (const m of old) m.dispose(); old.length = 0; };
     this._deviceWarm = [];
     if (this._deviceWarmRoot) { this.dynamic.remove(this._deviceWarmRoot); this._deviceWarmRoot.traverse((o) => o.geometry?.dispose()); this._deviceWarmRoot = null; }
-    if (typeof this.renderer.compileAsync !== 'function') { dropOld(); return; }
+    if (!this._canWarm()) { dropOld(); return; }
     const T = this.THREE;
     const root = new T.Group();
     for (const crate of [false, !!this.clientCrateGeometry()].filter((v, i) => i === 0 || v)) {

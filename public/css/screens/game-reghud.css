@@ -48,6 +48,7 @@
 
 /* Freeze (blue) and refresh (gold) sit on the right end of the group. */
 .shopbar--reg .shopbar__tools { gap: .06rem .08rem; }
+.shopbar--reg .shopbar__info, .shopbar--reg .shopbar__acts { gap: .08rem; }
 .shopbar--reg .toolbtn {
   position: relative; overflow: visible;
   justify-content: center; gap: .04rem;
@@ -158,9 +159,9 @@
 .shopbar--reg .toolbtn--ice.is-on > .toolbtn__img { background-image: var(--reg-frozen-icon-on, var(--reg-frozen-icon, none)); }
 .shopbar--reg .toolbtn--amber > .toolbtn__img { background-image: var(--reg-refresh-icon, none); }
 .shopbar--reg .toolbtn > .toolbtn__lbl { position: relative; z-index: 1; }
-.shopbar--reg .shopbar__tools { grid-template-columns: auto auto auto; }
 /* (fork, GitHub #132) the shared deck button (牌库): no official pack has a plate for it, so it stays the 盟约 bar's mint
-   pill, smaller, laid out in the flow whatever the theme (the [data-reg-theme] rules above place plate words absolutely) */
+   pill, smaller, laid out in the flow whatever the theme (the [data-reg-theme] rules above place plate words absolutely).
+   The two lines as 盟约's (game-shop.css .shopbar__info / .shopbar__acts): 牌库 and the count, then 冻结 and 刷新 */
 .shopbar--reg .toolbtn.toolbtn--deck,
 .shopbar--reg[data-reg-theme] .toolbtn.toolbtn--deck {
   width: auto; min-width: 0; max-width: none; height: .5rem; max-height: none;

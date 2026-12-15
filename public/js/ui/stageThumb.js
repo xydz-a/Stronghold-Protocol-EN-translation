@@ -152,6 +152,8 @@ export async function renderStageThumb(stageId, opts) {
       shadows: false,
       environment: quality !== 'low',
       preserveDrawingBuffer: true,
+      // one frame, drawn now: no warm-up holding it back or applying the scene pack later (board3d/scene.js warmUp)
+      warm: false,
     });
     board.setArea(AREAS.normal);
     // Same order as the match (render/app.js: setStage, then useOfficialScene → setScenePack), and the same field: a
