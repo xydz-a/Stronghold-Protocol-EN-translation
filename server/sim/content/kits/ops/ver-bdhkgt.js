@@ -4,29 +4,26 @@
 // 初出荒野: the ATK bonus is the first deployment of this life only. [ASSUMED] runtime_cost has no battle
 // effect — this mode does not charge a deploy fee the talent can reduce (same reading as 历阵锐枪芬).
 // Module 小石头: trait.bb.def_penetrate_fixed is flat DEF ignore while the key is present (陨星).
-// 掷旧尘 stops her attacks and pulses a wheel. [ASSUMED] There is no travel-speed key, so the wheel
-// appears on the farthest tile of her current attack range along her facing (one tile ahead when the
-// range is empty) and ends when the skill ends or she leaves. It does not keep spinning after her.
+// 掷旧尘 stops her attacks and pulses a wheel. There is no travel-speed or distance key: the wheel appears
+// WHEEL_TILES tiles ahead along her facing — the owner's observation of the official game (2026-12-16), one tile past
+// her 3-10 range's farthest (4); it was that farthest tile before — kept on the board, and ends when the skill ends or
+// she leaves. It does not keep spinning after her.
 
 import { num, statBuff, talentBb, traitBb, up } from '../shared/tier1.js';
 import { COLS, kitSkills, posDur } from '../shared/version.js';
+import { ROWS } from '../../../constants.js';
 
 const S1 = 'skchr_bdhkgt_1';
 const S2 = 'skchr_bdhkgt_2';
 
-function wheelTile(unit) {
+const WHEEL_TILES = 5;
+
+export function wheelTile(unit) {
   const fr = unit.fwd?.[0] ?? 0;
   const fc = unit.fwd?.[1] ?? 1;
-  let best = null;
-  let bestAlong = 0;
-  for (const k of unit.rangeKeys || []) {
-    const r = Math.floor(k / COLS);
-    const c = k % COLS;
-    const along = (r - unit.tileR) * fr + (c - unit.tileC) * fc;
-    if (along > bestAlong) { bestAlong = along; best = [r, c]; }
-  }
-  if (best) return best;
-  return [unit.tileR + fr, unit.tileC + fc];
+  const r = Math.max(0, Math.min(ROWS - 1, unit.tileR + fr * WHEEL_TILES));
+  const c = Math.max(0, Math.min(COLS - 1, unit.tileC + fc * WHEEL_TILES));
+  return [r, c];
 }
 
 function bdhkgt(_bb, chess, def) {

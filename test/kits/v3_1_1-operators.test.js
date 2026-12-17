@@ -321,14 +321,15 @@ test('bdhkgt S2 pulses the wheel along her facing, slows, and stops when she lea
   assert.equal(s2.bb.move_speed, -0.5);
   assert.equal(s2.bb.interval, 1);
   const h = battle([op(1, ID.bdhkgt, 3, 1)], { timeLimit: 20 });
-  const on = foe(h.battle, 9, 7);
-  const near = foe(h.battle, 9, 6);
+  // (fork, 2026-12-16) 5 tiles ahead (ver-bdhkgt.js WHEEL_TILES): col 3 → col 8
+  const on = foe(h.battle, 9, 8);
+  const near = foe(h.battle, 9, 7);
   // Row 8 is not a road on the flat stage, so an enemy spawned there is pushed to the
-  // road edge (about half a tile) and falls inside 1.3. Row 10 col 6 is a road tile,
+  // road edge (about half a tile) and falls inside 1.3. Row 10 col 7 is a road tile,
   // √2 from the landing tile.
-  const diag = foe(h.battle, 10, 6);
+  const diag = foe(h.battle, 10, 7);
   const far = foe(h.battle, 9, 1);
-  const fly = foe(h.battle, 9, 7, { motion: 'FLY' });
+  const fly = foe(h.battle, 9, 8, { motion: 'FLY' });
   h.battle.on('battleStart', () => {
     const u = h.unit(1);
     u.atkCd = 999;
