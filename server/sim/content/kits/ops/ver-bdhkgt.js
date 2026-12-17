@@ -4,26 +4,29 @@
 // 初出荒野: the ATK bonus is the first deployment of this life only. [ASSUMED] runtime_cost has no battle
 // effect — this mode does not charge a deploy fee the talent can reduce (same reading as 历阵锐枪芬).
 // Module 小石头: trait.bb.def_penetrate_fixed is flat DEF ignore while the key is present (陨星).
-// 掷旧尘 stops her attacks and pulses a wheel. There is no travel-speed or distance key: the wheel appears
-// WHEEL_TILES tiles ahead along her facing — the owner's observation of the official game (2026-12-16), one tile past
-// her 3-10 range's farthest (4); it was that farthest tile before — kept on the board, and ends when the skill ends or
-// she leaves. It does not keep spinning after her.
+// 掷旧尘 stops her attacks and pulses a wheel. There is no distance key: the wheel lands on her facing line one tile
+// short of her range's farthest tile, so its 1.3 splash reaches the edge of her range (the owner, from the official
+// game, 2026-12-16; it was the farthest tile before). One tile ahead when the range is empty. It ends when the
+// skill ends or she leaves. It does not keep spinning after her.
 
 import { num, statBuff, talentBb, traitBb, up } from '../shared/tier1.js';
 import { COLS, kitSkills, posDur } from '../shared/version.js';
-import { ROWS } from '../../../constants.js';
 
 const S1 = 'skchr_bdhkgt_1';
 const S2 = 'skchr_bdhkgt_2';
 
-const WHEEL_TILES = 5;
-
 export function wheelTile(unit) {
   const fr = unit.fwd?.[0] ?? 0;
   const fc = unit.fwd?.[1] ?? 1;
-  const r = Math.max(0, Math.min(ROWS - 1, unit.tileR + fr * WHEEL_TILES));
-  const c = Math.max(0, Math.min(COLS - 1, unit.tileC + fc * WHEEL_TILES));
-  return [r, c];
+  let far = 0;
+  for (const k of unit.rangeKeys || []) {
+    const dr = Math.floor(k / COLS) - unit.tileR;
+    const dc = (k % COLS) - unit.tileC;
+    if (dr * fc - dc * fr !== 0) continue; // off her facing line
+    far = Math.max(far, dr * fr + dc * fc);
+  }
+  const d = Math.max(1, far - 1);
+  return [unit.tileR + fr * d, unit.tileC + fc * d];
 }
 
 function bdhkgt(_bb, chess, def) {

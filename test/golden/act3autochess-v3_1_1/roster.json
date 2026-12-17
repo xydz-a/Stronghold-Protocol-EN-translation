@@ -2221,40 +2221,40 @@
       "rngDraws": 140,
       "errors": {"count":0,"kinds":[]},
       "players": {
-        "p1": {"killed":31,"total":66,"perfect":false,"leaks":35,"leaksUncounted":0,"coins":4,"dmg":851626,"bossDmg":0,"heal":78721,"deaths":6,"layerGains":{"deputShip":12}}
+        "p1": {"killed":31,"total":66,"perfect":false,"leaks":35,"leaksUncounted":0,"coins":4,"dmg":852381,"bossDmg":0,"heal":78701,"deaths":6,"layerGains":{"deputShip":12}}
       },
       "units": [
         ["p1",1,"op","chess_char_3_01_a",0,null,0,0,80,0,16919,7648,0,29,1],
         ["p1",2,"op","chess_char_3_04_a",1,null,220.9,1,1,0,0,1890,0,0,0],
-        ["p1",3,"op","chess_char_2_21_b",1,"none",2891.9,1,4,2,35481,1222,680,27,2],
-        ["p1",4,"op","chess_char_3_07_a",0,null,3376.87,1,7,4,63711,764,696,46,1],
-        ["p1",5,"op","chess_char_2_22_b",1,"none",494.95,1,5,7,354129,1512,0,80,2],
+        ["p1",3,"op","chess_char_2_21_b",1,"none",2891.9,1,4,2,31867,1201,660,25,2],
+        ["p1",4,"op","chess_char_3_07_a",0,null,3376.87,1,7,4,60709,764,696,44,1],
+        ["p1",5,"op","chess_char_2_22_b",1,"none",494.95,1,5,7,354480,1512,0,80,2],
         ["p1",6,"op","chess_char_2_23_b",1,"none",0,0,8,2,44869,5753,1295,45,2],
-        ["p1",7,"op","chess_char_2_24_b",1,"none",1700.6,1,6,3,38476,439,0,12,1],
+        ["p1",7,"op","chess_char_2_24_b",1,"none",1700.6,1,6,3,45925,439,0,12,1],
         ["p1",8,"op","chess_char_3_02_a",0,null,1898.6,1,81,8,163726,3925,520,26,3],
         ["p1",9,"op","chess_char_3_03_a",0,null,0,0,10,0,0,18280,35406,48,2],
-        ["p1",10,"op","chess_char_3_05_a",0,null,1712.92,1,11,4,98778,32670,6092,92,7],
+        ["p1",10,"op","chess_char_3_05_a",0,null,1712.92,1,11,4,98428,32670,6092,92,7],
         ["p1",11,"op","chess_char_3_06_a",0,null,1535.27,1,12,0,0,19872,34032,106,1],
-        ["p1",12,"op","chess_char_3_08_a",0,null,898.75,1,2,1,35535,567,0,76,2]
+        ["p1",12,"op","chess_char_3_08_a",0,null,898.75,1,2,1,35459,567,0,76,2]
       ],
       "enemies": {
         "enemy_10003_trwlpl_2": [1,0,1,0,27959],
         "enemy_1010_demon": [1,0,1,1942,15230],
         "enemy_1067_snslime_2": [1,1,0,1190,13074],
-        "enemy_1116_liprr": [39,28,10,46959,522275],
-        "enemy_1116_liprr_2": [12,1,11,1287,131519],
+        "enemy_1116_liprr": [39,28,10,46938,522275],
+        "enemy_1116_liprr_2": [12,1,11,1259,132275],
         "enemy_1121_lifbos": [6,0,5,1006,83189],
         "enemy_1168_dumage": [1,0,1,4700,7880],
         "enemy_1210_msfden_2": [1,0,1,0,48],
         "enemy_1288_duskls": [1,0,1,0,8164],
         "enemy_1389_winbab_2": [1,0,1,13772,4385],
-        "enemy_1509_mousek": [1,0,0,23686,37887],
+        "enemy_1509_mousek": [1,0,0,23714,37887],
         "enemy_9016_acstmr": [1,1,0,0,17]
       },
-      "hooks": [1,81,4200,868,843,1606,1602,5702,37,69,24,24,0,23572,755,33,66,32,1,37,2,0,0],
-      "events": {"atk":1451,"bounty":2,"cast":7,"deploy":15,"die":37,"dmg":1589,"engage":9,"fx":62,"heal":205,"layer":2,"leak":32,"rate":305,"skill":48,"spawn":78,"status":898},
+      "hooks": [1,81,4200,863,838,1605,1601,5698,37,69,24,24,0,23572,759,33,66,32,1,37,2,0,0],
+      "events": {"atk":1446,"bounty":2,"cast":7,"deploy":15,"die":37,"dmg":1588,"engage":9,"fx":62,"heal":205,"layer":2,"leak":32,"rate":303,"skill":48,"spawn":78,"status":905},
       "fx": {"displace":12,"explode":1,"garrison":2,"liberate":13,"phase":15,"shell":3,"shieldBreak":1,"takeoff":1,"telegraph":4,"zone":10},
-      "snaps": "6dd16bf1 e859470d 1e835695 cd2d2144 64d0f11d cc9a5cd2 561e43b7 a054389a bad662a0 f58d9ff1 1a446d1b 61569d99 cc3fc3bf a9a842be"
+      "snaps": "6dd16bf1 e859470d 1e835695 cd2d2144 64d0f11d cc9a5cd2 561e43b7 a054389a bad662a0 f58d9ff1 1a446d1b 78a0eb64 d4c8ce8f a90431e1"
     },
     "roster-033": {
       "about": "pass 1 band 3: chess_char_3_10_a chess_char_3_12_a chess_char_3_13_a chess_char_3_19_a chess_char_3_11_a chess_char_3_20_a chess_char_3_18_a chess_char_3_09_a chess_char_3_14_a chess_char_3_15_a chess_char_3_16_a chess_char_3_17_a token_10018_robrta_mach token_10018_robrta_mach token_10028_vigil_wolf",
